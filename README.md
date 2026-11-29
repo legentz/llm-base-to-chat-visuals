@@ -13,9 +13,16 @@ sources on the References page.
 
 ## Chapters
 
-1. Base vs Instruct · 2. Chat templates & SFT · 3. LoRA & QLoRA · 4. Reward models & RLHF ·
-2. DPO & friends · 6. RLVR & GRPO · 7. Distillation · 8. Abliteration · 9. Model merging ·
-3. A Hugging Face family tree
+1. Base vs Instruct
+2. Chat templates & SFT
+3. LoRA & QLoRA
+4. Reward models & RLHF
+5. DPO & friends
+6. RLVR & GRPO
+7. Distillation
+8. Abliteration
+9. Model merging
+10. A Hugging Face family tree
 
 ## Run locally
 

@@ -17,6 +17,7 @@
 		yLabel = 'loss',
 		xLabel = 'training step',
 		yMax = undefined,
+		yMin = 0,
 		height = 180
 	}: {
 		series: Series[];
@@ -24,6 +25,7 @@
 		yLabel?: string;
 		xLabel?: string;
 		yMax?: number;
+		yMin?: number;
 		height?: number;
 	} = $props();
 
@@ -38,7 +40,7 @@
 	);
 	const y = $derived(
 		scaleLinear()
-			.domain([0, top])
+			.domain([yMin, top])
 			.range([height - m.b, m.t])
 			.nice()
 	);
