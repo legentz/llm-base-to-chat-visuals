@@ -63,7 +63,7 @@ export const chapters: Chapter[] = [
 		short: 'RLHF',
 		blurb: 'Learn a reward from human comparisons, then optimise against it with PPO.',
 		stage: 'alignment',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'dpo',

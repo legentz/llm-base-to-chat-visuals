@@ -244,6 +244,137 @@ export const references: Reference[] = [
 		url: 'https://arxiv.org/abs/2405.09673',
 		venue: 'TMLR 2024',
 		cite: 'Biderman et al., 2024'
+	},
+	{
+		id: 'christiano-prefs',
+		authors: 'Paul Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei',
+		year: 2017,
+		title: 'Deep Reinforcement Learning from Human Preferences',
+		url: 'https://arxiv.org/abs/1706.03741',
+		venue: 'NeurIPS 2017',
+		cite: 'Christiano et al., 2017'
+	},
+	{
+		id: 'ziegler-prefs',
+		authors:
+			'Daniel M. Ziegler, Nisan Stiennon, Jeffrey Wu, Tom B. Brown, Alec Radford, Dario Amodei, Paul Christiano, Geoffrey Irving',
+		year: 2019,
+		title: 'Fine-Tuning Language Models from Human Preferences',
+		url: 'https://arxiv.org/abs/1909.08593',
+		cite: 'Ziegler et al., 2019'
+	},
+	{
+		id: 'stiennon-summarize',
+		authors:
+			'Nisan Stiennon, Long Ouyang, Jeff Wu, Daniel M. Ziegler, Ryan Lowe, Chelsea Voss, Alec Radford, Dario Amodei, Paul Christiano',
+		year: 2020,
+		title: 'Learning to summarize from human feedback',
+		url: 'https://arxiv.org/abs/2009.01325',
+		venue: 'NeurIPS 2020',
+		cite: 'Stiennon et al., 2020'
+	},
+	{
+		id: 'ppo',
+		authors: 'John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov',
+		year: 2017,
+		title: 'Proximal Policy Optimization Algorithms',
+		url: 'https://arxiv.org/abs/1707.06347',
+		cite: 'Schulman et al., 2017'
+	},
+	{
+		id: 'gae',
+		authors: 'John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, Pieter Abbeel',
+		year: 2015,
+		title: 'High-Dimensional Continuous Control Using Generalized Advantage Estimation',
+		url: 'https://arxiv.org/abs/1506.02438',
+		venue: 'ICLR 2016',
+		cite: 'Schulman et al., 2015'
+	},
+	{
+		id: 'rlhf-details',
+		authors:
+			'Shengyi Huang, Michael Noukhovitch, Arian Hosseini, Kashif Rasul, Weixun Wang, Lewis Tunstall',
+		year: 2024,
+		title: 'The N+ Implementation Details of RLHF with PPO: A Case Study on TL;DR Summarization',
+		url: 'https://arxiv.org/abs/2403.17031',
+		cite: 'Huang et al., 2024'
+	},
+	{
+		id: 'rm-overoptimization',
+		authors: 'Leo Gao, John Schulman, Jacob Hilton',
+		year: 2022,
+		title: 'Scaling Laws for Reward Model Overoptimization',
+		url: 'https://arxiv.org/abs/2210.10760',
+		venue: 'ICML 2023',
+		cite: 'Gao et al., 2022'
+	},
+	{
+		id: 'rlhf-length',
+		authors: 'Prasann Singhal, Tanya Goyal, Jiacheng Xu, Greg Durrett',
+		year: 2023,
+		title: 'A Long Way to Go: Investigating Length Correlations in RLHF',
+		url: 'https://arxiv.org/abs/2310.03716',
+		venue: 'COLM 2024',
+		cite: 'Singhal et al., 2023'
+	},
+	{
+		id: 'sycophancy',
+		authors: 'Mrinank Sharma, Meg Tong, Tomasz Korbak, et al.',
+		year: 2023,
+		title: 'Towards Understanding Sycophancy in Language Models',
+		url: 'https://arxiv.org/abs/2310.13548',
+		venue: 'ICLR 2024',
+		cite: 'Sharma et al., 2023'
+	},
+	{
+		id: 'constitutional-ai',
+		authors: 'Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, et al.',
+		year: 2022,
+		title: 'Constitutional AI: Harmlessness from AI Feedback',
+		url: 'https://arxiv.org/abs/2212.08073',
+		cite: 'Bai et al., 2022'
+	},
+	{
+		id: 'llama2',
+		authors: 'Hugo Touvron, Louis Martin, Kevin Stone, et al.',
+		year: 2023,
+		title: 'Llama 2: Open Foundation and Fine-Tuned Chat Models',
+		url: 'https://arxiv.org/abs/2307.09288',
+		cite: 'Touvron et al., 2023'
+	},
+	{
+		id: 'dpo',
+		authors:
+			'Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, Chelsea Finn',
+		year: 2023,
+		title: 'Direct Preference Optimization: Your Language Model is Secretly a Reward Model',
+		url: 'https://arxiv.org/abs/2305.18290',
+		venue: 'NeurIPS 2023',
+		cite: 'Rafailov et al., 2023'
+	},
+	{
+		id: 'deepseekmath',
+		authors: 'Zhihong Shao, Peiyi Wang, Qihao Zhu, et al.',
+		year: 2024,
+		title: 'DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models',
+		url: 'https://arxiv.org/abs/2402.03300',
+		cite: 'Shao et al., 2024'
+	},
+	{
+		id: 'trl-reward',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'Reward Trainer (TRL documentation)',
+		url: 'https://huggingface.co/docs/trl/reward_trainer',
+		cite: 'TRL docs, Reward Trainer'
+	},
+	{
+		id: 'trl-ppo-removed',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'TRL v1.13.0 release notes (PPOTrainer removed)',
+		url: 'https://github.com/huggingface/trl/releases/tag/v1.13.0',
+		cite: 'TRL v1.13.0 release notes'
 	}
 ];
 

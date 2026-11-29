@@ -20,6 +20,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - `src/routes/<slug>/+page.svelte`: one folder per chapter, wrapped in `ChapterShell` (title, `hero` snippet = the
   interactive visual, children = article).
 - `src/lib/components/`: shared visuals and helpers (`Cite`, `Tex`, `ChapterShell`, `SiteHeader`, …).
+  `PairLoss` (−log σ(Δ) explorer, labels are props) was built for ch.4 and is meant to be reused for the DPO margin.
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
 - `docs/research/<chapter>.md`: verified notes with sources, written before the chapter is built. Items marked
@@ -30,6 +31,15 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Data is **illustrative**, not recorded model output. The UI must say so (`.illustrative` class) wherever we show
   "model outputs" or training curves.
 - SFT loss averages cross-entropy over **assistant tokens only** (mask = 0 on system/user/template tokens).
+- RLHF: reward model = Bradley–Terry, loss −log σ(r_win − r_lose), so only reward _differences_ are identified.
+  RL objective E[r] − β·KL(πθ‖πref); per token: −β·(log πθ − log πref) on every token, RM score on the last
+  token only. Optimum π\* ∝ πref·exp(r/β) (larger β = closer to the reference). Symbols on the site: r_φ reward
+  model, πθ policy (the InstructGPT paper uses them the other way round).
+- RLHF toy (`math/rlhf.ts`, `data/rlhf.ts`): labelers = hidden utility 3·correct − 0.375·(tokens/100 − 2)², RM linear
+  in (correct, tokens/100), policy = categorical over 8 canned answers with an exact natural-gradient step that
+  stays in the tilted family (λ_t = (1 − (1 − ηβ)^t)/β, needs ηβ ≤ 1). The story (RM trained on SFT-like answers
+  prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
+  is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
 - GRPO advantage = (r_i − mean(r)) / std(r) **within a group** of samples of the same prompt (Dr. GRPO drops the std).
 - LoRA: ΔW = (α/r)·B·A, B initialised to 0, so ΔW = 0 at step 0. Trainable params per matrix = r·(d_in + d_out).
@@ -65,6 +75,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Visual check without the Chrome extension: `npx http-server@14.1.1 build -p 4174 -s` then headless Chrome
   `--screenshot`. Headless Chrome won't go below 500px wide, so test 390px mobile through a same-origin wrapper
   (`build/_mobile.html` with a 390px iframe). `vite preview` dies when `build/` is rebuilt under it.
+  The same kind of wrapper can drive a lab before the screenshot: set a `.scrub input` value and dispatch `input`,
+  click buttons, force light theme with `documentElement.dataset.theme = 'light'`. Delete the wrappers afterwards.
 
 ## Traps already hit
 
@@ -81,3 +93,4 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Headless screenshots with a very tall window (≳2000px) of the 390px iframe wrapper render shifted/cropped on the
   left: an artifact, not a layout bug. Check overflow via DOM (`scrollWidth`) or screenshot ≤1300px tall.
 - `paths.relative: true` → built HTML uses `./`-relative links, so the same build works at any base path.
+- A display formula wider than the prose column scrolls inside `.tex-block`; split it with `\begin{aligned}` instead.

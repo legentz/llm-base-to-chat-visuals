@@ -1,0 +1,343 @@
+<script lang="ts">
+	import ChapterShell from '#lib/components/ChapterShell.svelte';
+	import Cite from '#lib/components/Cite.svelte';
+	import PairLoss from '#lib/components/PairLoss.svelte';
+	import Tex from '#lib/components/Tex.svelte';
+	import ClipDemo from './ClipDemo.svelte';
+	import RewardStrip from './RewardStrip.svelte';
+	import RlhfLab from './RlhfLab.svelte';
+</script>
+
+<ChapterShell slug="rlhf">
+	{#snippet hero()}
+		<RlhfLab />
+	{/snippet}
+
+	<h2>Why learn from comparisons?</h2>
+	<p>
+		SFT imitates demonstrations, so it can be no better than the people who wrote them, and it never
+		learns which of two acceptable answers people would rather read. Writing the ideal answer is
+		hard. Saying which of two answers is better is easy. Reinforcement learning from human feedback
+		(RLHF) builds on that asymmetry: collect comparisons, fit a model that predicts them, and use
+		that model as the reward for reinforcement learning. The idea comes from deep RL, where a reward
+		function was learned from human comparisons of short clips of behaviour
+		<Cite id="christiano-prefs" />. It was then carried over to language models, first for stylistic
+		continuation and summarisation <Cite id="ziegler-prefs" />
+		<Cite id="stiennon-summarize" />, and then for general instruction following with InstructGPT,
+		where labelers preferred the outputs of a 1.3B model trained this way to those of the 175B GPT-3
+		<Cite id="instructgpt" />.
+	</p>
+
+	<h2>The three-step recipe</h2>
+	<p>InstructGPT's pipeline is still the reference description <Cite id="instructgpt" />:</p>
+	<ol>
+		<li>
+			<strong>SFT</strong> on labeler-written demonstrations (about 13k training prompts). The
+			result is the starting policy, and later the frozen reference <Tex
+				expr={String.raw`\pi_\text{ref}`}
+			/>.
+		</li>
+		<li>
+			<strong>Reward model.</strong> For each of about 33k prompts, labelers rank between 4 and 9 model
+			outputs. A separate model is trained to predict those rankings.
+		</li>
+		<li>
+			<strong>Reinforcement learning.</strong> The policy is optimised with PPO against the reward model
+			on about 31k prompts. No human labels are needed here.
+		</li>
+	</ol>
+	<p>
+		Steps 2 and 3 can be repeated: new comparisons are collected on the current best policy, a new
+		reward model is trained, then a new policy. In InstructGPT most comparisons came from the
+		supervised policies and some from PPO policies <Cite id="instructgpt" />. The demo above plays
+		steps 2 and 3 on a toy where the “people” are a hidden utility function, so you can see what the
+		reward model gets right and what it gets wrong.
+	</p>
+
+	<h2>Step 2: a reward model from comparisons</h2>
+	<p>
+		The reward model <Tex expr={String.raw`r_\phi(x, y)`} /> reads a prompt and a response and outputs
+		one number. In InstructGPT it is a 6B language model whose final unembedding layer is replaced by
+		a scalar output <Cite id="instructgpt" />. It is trained so that the difference between two
+		rewards predicts which response the labeler preferred:
+	</p>
+	<Tex
+		display
+		expr={String.raw`\begin{aligned} P(y_w \succ y_l \mid x) &= \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \\[4pt] \mathcal{L}_\text{RM}(\phi) &= -\,\mathbb{E}_{(x,\,y_w,\,y_l)}\Big[\log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big)\Big] \end{aligned}`}
+	/>
+	<p>
+		This is the Bradley–Terry model of paired comparisons, the same form used by the original
+		preference-learning work <Cite id="christiano-prefs" /> and by today's tooling: TRL's
+		<code>RewardTrainer</code> takes a dataset with <code>chosen</code> and <code>rejected</code>
+		fields and minimises exactly this loss <Cite id="trl-reward" />. The whole loss is a function of
+		one number, the reward gap:
+	</p>
+	<PairLoss />
+	<p>Three practical consequences follow.</p>
+	<ul>
+		<li>
+			<strong>Only differences are learned.</strong> Adding a constant to every reward leaves the
+			loss unchanged, so the absolute scale is arbitrary. InstructGPT shifts the trained reward
+			model so that labeler demonstrations score 0 on average before RL starts <Cite
+				id="instructgpt"
+			/>. The demo does something similar: every score is shown relative to the average SFT answer.
+		</li>
+		<li>
+			<strong>Rankings become pairs.</strong> A ranking of <Tex expr="K" /> responses gives
+			<Tex expr={String.raw`\tbinom{K}{2}`} /> comparisons. They are strongly correlated, so InstructGPT
+			trains on all the pairs from one prompt as a single batch element instead of shuffling them into
+			the dataset, which overfits <Cite id="instructgpt" />.
+		</li>
+		<li>
+			<strong>Labels are noisy, and that caps accuracy.</strong> InstructGPT's training labelers
+			agreed with each other 72.6 ± 1.5% of the time, and its reward model predicted the preferences
+			of held-out labelers with 69.6 ± 0.9% accuracy <Cite id="instructgpt" />. A reward model near
+			70% is not a weak one. It is close to what the labels allow. The dashed line in the demo is
+			the same ceiling for the toy labelers.
+		</li>
+	</ul>
+
+	<h2>Step 3: optimise the policy, on a leash</h2>
+	<p>
+		The policy <Tex expr={String.raw`\pi_\theta`} /> now generates responses, the reward model scores
+		them, and RL raises the probability of high-scoring responses. Left alone, that would drift far from
+		sensible text, so the objective pays a price for moving away from the SFT model. InstructGPT's objective
+		(its PPO-ptx variant) is <Cite id="instructgpt" />:
+	</p>
+	<Tex
+		display
+		expr={String.raw`\mathbb{E}_{x \sim D,\; y \sim \pi_\theta(\cdot \mid x)}\left[\, r_\phi(x, y) - \beta \log \frac{\pi_\theta(y \mid x)}{\pi_\text{ref}(y \mid x)} \right] \;+\; \gamma\, \mathbb{E}_{x \sim D_\text{pretrain}}\big[\log \pi_\theta(x)\big]`}
+	/>
+	<p>
+		The first term is the reward. The second, in expectation, is
+		<Tex expr={String.raw`\beta \cdot \mathrm{KL}(\pi_\theta \,\|\, \pi_\text{ref})`} />: the leash.
+		The third mixes in ordinary pretraining log-likelihood to limit regressions on public NLP
+		benchmarks. InstructGPT used <Tex expr={String.raw`\beta = 0.02`} /> and
+		<Tex expr={String.raw`\gamma = 27.8`} />
+		<Cite id="instructgpt" />. These numbers only mean something relative to the scale of the reward
+		model's scores, which is why the toy's
+		<Tex expr={String.raw`\beta`} /> values look so different.
+	</p>
+
+	<h3>What the leash allows</h3>
+	<p>
+		Without the pretraining term, the best possible policy for this objective has a closed form
+		<Cite id="dpo" />:
+	</p>
+	<Tex
+		display
+		expr={String.raw`\pi^*(y \mid x) = \frac{1}{Z(x)}\; \pi_\text{ref}(y \mid x)\, \exp\!\big(r_\phi(x, y) / \beta\big)`}
+	/>
+	<p>
+		The optimum is the reference policy, re-weighted by exponentiated reward. A large
+		<Tex expr={String.raw`\beta`} /> re-weights gently; as
+		<Tex expr={String.raw`\beta \to 0`} /> all the probability goes to whichever response the reward model
+		scores highest. In the toy the policy's exact updates stay inside this family at every step, so <Tex
+			expr={String.raw`\beta`}
+		/> decides only how far along one fixed path training goes. Change
+		<Tex expr={String.raw`\beta`} /> in the demo and the two curves don't move; only the marker “settles
+		here” does. This formula is also where the next chapter starts: DPO turns it around to read a reward
+		out of a policy.
+	</p>
+
+	<h3>Rewards, token by token</h3>
+	<p>
+		For the RL algorithm, a response is an episode and each token is an action. Implementations give
+		every token its share of the KL penalty and add the reward model's score once, on the final
+		token, because the reward model only judges complete responses
+		<Cite id="rlhf-details" />:
+	</p>
+	<Tex
+		display
+		expr={String.raw`r_t = -\beta\,\big[\log \pi_\theta(a_t \mid s_t) - \log \pi_\text{ref}(a_t \mid s_t)\big] \;+\; \mathbb{1}[t = T]\; r_\phi(x, y)`}
+	/>
+	<RewardStrip />
+	<p>
+		Computing this takes two forward passes per sampled response, one through the policy and one
+		through the frozen reference, plus one through the reward model.
+	</p>
+
+	<h3>PPO's clipped step</h3>
+	<p>
+		Policy-gradient methods raise the probability of actions with a positive
+		<em>advantage</em>
+		<Tex expr={String.raw`\hat{A}_t`} /> (they did better than expected) and lower the others. Sampled
+		text is expensive, so PPO reuses each batch for several gradient steps, and keeps those steps honest
+		by clipping the probability ratio
+		<Tex
+			expr={String.raw`\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\theta_\text{old}}(a_t \mid s_t)`}
+		/>
+		<Cite id="ppo" />:
+	</p>
+	<Tex
+		display
+		expr={String.raw`L^\text{CLIP}(\theta) = \hat{\mathbb{E}}_t\Big[\min\big(\rho_t\, \hat{A}_t,\;\; \operatorname{clip}(\rho_t,\, 1 - \epsilon,\, 1 + \epsilon)\, \hat{A}_t\big)\Big]`}
+	/>
+	<ClipDemo />
+	<p>
+		The PPO paper suggests <Tex expr={String.raw`\epsilon = 0.2`} />
+		<Cite id="ppo" />, and InstructGPT used the same value <Cite id="instructgpt" />. “Better than
+		expected” needs an expectation: a second network, the <strong>value function</strong> or critic,
+		predicts the return from each position, and advantages are computed from it with generalised
+		advantage estimation <Cite id="gae" />. In InstructGPT the value function is another 6B model,
+		initialised from the reward model <Cite id="instructgpt" />. So PPO-based RLHF keeps four
+		networks in memory: the policy and the critic, both trained, plus the frozen reference and the
+		frozen reward model. The toy above skips the sampling, the critic and the clipping by computing
+		the expected update exactly, which is only possible because its policy chooses among eight
+		answers.
+	</p>
+
+	<h2>When the reward model is wrong</h2>
+	<p>
+		In the demo, train the reward model on SFT answers only and look at its scores. It agrees with
+		the labelers about as often as the labelers' noise allows, and it has learned that longer
+		answers are better. On its training data that is true: the SFT model writes short answers, and
+		the labelers like more detail, up to about 200 tokens. Beyond that they like padding less and
+		less, but the reward model has never seen such answers and keeps extrapolating. Its favourite is
+		H, the 430-token padded answer.
+	</p>
+	<p>
+		Now press play in step 3 with a small <Tex expr={String.raw`\beta`} />. At first everything
+		improves: probability moves from the wrong answers to the correct ones. Then the policy finds H.
+		The reward model's score keeps rising, the labelers' utility peaks and falls well below where
+		SFT started, and mean length climbs from 68 tokens to over 400. The policy has moved to a region
+		where the reward model has no data and is wrong, and nothing in the training signal can tell.
+		This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law. Raise
+		<Tex expr={String.raw`\beta`} /> to around 0.5 to 0.75 and training settles near the peak instead.
+	</p>
+	<p>
+		The same shape shows up with real models. Gao et al. replaced humans with a fixed “gold” reward
+		model, trained smaller proxy reward models on its labels, and optimised policies against the
+		proxies. Measured against the distance
+		<Tex expr={String.raw`d = \sqrt{\mathrm{KL}(\pi \,\|\, \pi_\text{init})}`} />, the proxy score
+		keeps growing while the gold score rises, peaks and declines. For RL they fit the gold score
+		with
+		<Cite id="rm-overoptimization" />
+	</p>
+	<Tex
+		display
+		expr={String.raw`R_\text{RL}(d) = d\,\big(\alpha_\text{RL} - \beta_\text{RL} \log d\big)`}
+	/>
+	<p>Their findings match what the toy lets you try:</p>
+	<ul>
+		<li>
+			<strong>The KL penalty acts like early stopping.</strong> It makes the gold score converge
+			earlier but does not change the frontier of gold score against KL distance (the authors note
+			this could be sensitive to hyperparameters) <Cite id="rm-overoptimization" />. In the toy this
+			holds exactly.
+		</li>
+		<li>
+			<strong>More comparison data helps.</strong> Reward models trained on more data give better
+			gold scores and less overoptimisation, and larger reward models give better gold scores
+			overall
+			<Cite id="rm-overoptimization" />.
+		</li>
+		<li>
+			<strong>Where the data comes from matters.</strong> Switch the demo to “+ answers of any
+			length”: with comparisons that cover long answers the length shortcut disappears, and so does
+			the collapse. The toy's two-weight reward model still cannot express “200 tokens is best”, so
+			the policy settles on short correct answers: better than SFT, short of ideal. In practice this
+			coverage comes from iterating steps 2 and 3, with new comparisons collected on the outputs of
+			the current policy <Cite id="instructgpt" />. Llama 2-Chat was refined over five RLHF
+			versions, with rejection-sampling fine-tuning alone in the early ones and PPO applied on top
+			later, using two separate reward models for helpfulness and safety <Cite id="llama2" />.
+		</li>
+	</ul>
+	<p>
+		The shortcuts that real reward models learn are well documented. Length is the best known: one
+		study found that improvements in reward were largely driven by longer responses, and that a
+		reward based on length alone reproduced most of RLHF's improvement over the SFT model
+		<Cite id="rlhf-length" />. Sycophancy is another: both people and preference models prefer
+		convincingly written responses that agree with the user's mistaken view over correct ones a
+		non-negligible fraction of the time, so optimising for their approval can trade away
+		truthfulness
+		<Cite id="sycophancy" />.
+	</p>
+
+	<h2>Feedback from a model instead of people</h2>
+	<p>
+		The comparisons don't have to come from humans. Constitutional AI replaces them with a model
+		applying written principles, in two phases. In the supervised phase the model critiques and
+		revises its own responses against a principle, and is fine-tuned on the revisions. In the RL
+		phase a model judges which of two samples better follows the principles, a preference model is
+		trained on those AI-generated labels, and it becomes the reward for RL. The authors call this RL
+		from AI feedback, RLAIF <Cite id="constitutional-ai" />. Everything in this chapter about
+		Bradley–Terry losses, the KL leash and overoptimisation applies unchanged. Only the source of
+		the labels differs.
+	</p>
+
+	<h2>Where PPO-based RLHF stands now</h2>
+	<p>
+		The ideas of this chapter are everywhere in post-training. The specific machinery, a learned
+		reward model plus PPO with a critic, has been losing ground in open recipes to simpler
+		alternatives:
+	</p>
+	<ul>
+		<li>
+			<strong>For preferences, DPO.</strong> Llama 2 used rejection sampling and PPO
+			<Cite id="llama2" />. For Llama 3, Meta explored PPO but found that DPO needed less compute
+			for large models and performed better, especially on instruction-following benchmarks
+			<Cite id="llama3" />. Tülu 3 also does its preference stage with DPO <Cite id="tulu3" />.
+		</li>
+		<li>
+			<strong>For checkable rewards, PPO without the critic.</strong> Tülu 3 still used PPO, with a
+			value model, for its final stage of RL with verifiable rewards <Cite id="tulu3" />. GRPO drops
+			the critic and estimates the baseline from a group of sampled responses to the same prompt,
+			which cuts the training resources PPO needs <Cite id="deepseekmath" />.
+		</li>
+		<li>
+			<strong>Tooling followed.</strong> Hugging Face TRL removed its <code>PPOTrainer</code> in
+			v1.13.0 (September 2026) as unmaintained <Cite id="trl-ppo-removed" />, while it still ships a
+			trainer for Bradley–Terry reward models <Cite id="trl-reward" />.
+		</li>
+	</ul>
+	<table>
+		<thead
+			><tr><th>Method</th><th>Trained</th><th>Also in memory</th><th>Learning signal</th></tr
+			></thead
+		>
+		<tbody>
+			<tr>
+				<td>RLHF with PPO <Cite id="instructgpt" /></td>
+				<td>policy, value function</td>
+				<td>frozen reference, frozen reward model</td>
+				<td>learned reward model, on sampled responses</td>
+			</tr>
+			<tr>
+				<td>DPO <Cite id="dpo" /></td>
+				<td>policy</td>
+				<td>frozen reference</td>
+				<td>fixed preference pairs, no sampling</td>
+			</tr>
+			<tr>
+				<td>GRPO <Cite id="deepseekmath" /></td>
+				<td>policy</td>
+				<td>no critic</td>
+				<td>reward of each sample relative to its group</td>
+			</tr>
+		</tbody>
+	</table>
+	<p>
+		The next chapter takes the closed-form optimum from this one and removes the reward model and
+		the RL loop altogether. The chapter after that keeps the RL loop and replaces the reward model
+		with a checker that cannot be flattered.
+	</p>
+</ChapterShell>
+
+<style>
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 14px;
+		display: block;
+		overflow-x: auto;
+		margin: 1em 0;
+	}
+	th,
+	td {
+		text-align: left;
+		padding: 6px 8px;
+		border-bottom: 1px solid var(--line);
+		vertical-align: top;
+	}
+</style>
