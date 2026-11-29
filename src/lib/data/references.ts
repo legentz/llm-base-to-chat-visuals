@@ -251,7 +251,6 @@ export const references: Reference[] = [
 		year: 2017,
 		title: 'Deep Reinforcement Learning from Human Preferences',
 		url: 'https://arxiv.org/abs/1706.03741',
-		venue: 'NeurIPS 2017',
 		cite: 'Christiano et al., 2017'
 	},
 	{
@@ -287,7 +286,6 @@ export const references: Reference[] = [
 		year: 2015,
 		title: 'High-Dimensional Continuous Control Using Generalized Advantage Estimation',
 		url: 'https://arxiv.org/abs/1506.02438',
-		venue: 'ICLR 2016',
 		cite: 'Schulman et al., 2015'
 	},
 	{
@@ -305,7 +303,6 @@ export const references: Reference[] = [
 		year: 2022,
 		title: 'Scaling Laws for Reward Model Overoptimization',
 		url: 'https://arxiv.org/abs/2210.10760',
-		venue: 'ICML 2023',
 		cite: 'Gao et al., 2022'
 	},
 	{
@@ -323,7 +320,6 @@ export const references: Reference[] = [
 		year: 2023,
 		title: 'Towards Understanding Sycophancy in Language Models',
 		url: 'https://arxiv.org/abs/2310.13548',
-		venue: 'ICLR 2024',
 		cite: 'Sharma et al., 2023'
 	},
 	{
@@ -349,7 +345,6 @@ export const references: Reference[] = [
 		year: 2023,
 		title: 'Direct Preference Optimization: Your Language Model is Secretly a Reward Model',
 		url: 'https://arxiv.org/abs/2305.18290',
-		venue: 'NeurIPS 2023',
 		cite: 'Rafailov et al., 2023'
 	},
 	{

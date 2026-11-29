@@ -91,6 +91,17 @@ Checked against full text (arXiv PDFs run through pdftotext) or the official rep
 
 Contradictions with sections above: (a) "InstructGPT numeric beta UNVERIFIED" -> beta = 0.02, gamma = 27.8; (b) K = 4..9 and batch-element detail are verified (no longer "from memory"); (c) "Per-token implementation (standard in TRL ...)" -> TRL's PPOTrainer is gone, reword as "standard in the TL;DR reproduction (Huang et al. 2024) and OpenAI code"; (d) the Gao bullet "Bigger RM / more RM data = later and higher peak" is only directly supported for data ("less goodharting") and for higher gold scores with RM size, not for a clearly "later" peak; (e) Tulu 3 beta 70B: appendix says 0.7, Table 21 caption 0.07 (the existing note already flags this; confirmed).
 
+## Addendum 2: independent review, 2026-11-29
+
+A separate reviewer re-fetched the primary sources for the chapter text. Beyond the addendum above:
+
+- InstructGPT RM accuracy: compare like with like. Training labelers agree 72.6 ± 1.5% (held-out labelers 77.3 ± 1.3%); RMs score 72.4 ± 0.4% on their training labeler group and 69.6 ± 0.9% on the held-out group.
+- VERIFIED Qwen3 report (arXiv 2505.09388), Sec 4.4 "General RL": three reward types, rule-based, an LLM judge with a reference answer, and a reward model trained on human preference data. So learned reward models are still in use; what is receding in open recipes is PPO with a critic.
+- VERIFIED Olmo 3 (arXiv 2512.13961): OlmoRL "builds upon GRPO" (supersedes the UNVERIFIED mark above).
+- TRL v1.13.0 notes give the reasons for removing PPO as lack of maintenance and near-zero use; no causal link to the wider trend is stated.
+- The toy's policy update is a natural-gradient step (logit_i += η·A_i), not the plain gradient (π_i·A_i): say so in captions.
+- Not verified: venues NeurIPS 2017 (Christiano), ICML 2023 (Gao), ICLR 2024 (Sharma), NeurIPS 2023 (DPO), ICLR 2016 (GAE) are not printed on the arXiv abs pages.
+
 ## References
 
 - Ouyang, L., Wu, J., Jiang, X., et al. (2022). Training language models to follow instructions with human feedback. https://arxiv.org/abs/2203.02155

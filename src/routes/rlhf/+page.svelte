@@ -90,10 +90,11 @@
 		</li>
 		<li>
 			<strong>Labels are noisy, and that caps accuracy.</strong> InstructGPT's training labelers
-			agreed with each other 72.6 ± 1.5% of the time, and its reward model predicted the preferences
-			of held-out labelers with 69.6 ± 0.9% accuracy <Cite id="instructgpt" />. A reward model near
-			70% is not a weak one. It is close to what the labels allow. The dashed line in the demo is
-			the same ceiling for the toy labelers.
+			agreed with each other 72.6 ± 1.5% of the time. Its reward models predicted the preferences of
+			labelers in their own training group with 72.4 ± 0.4% accuracy, and of held-out labelers with
+			69.6 ± 0.9% <Cite id="instructgpt" />. Accuracy near the level of agreement between labelers
+			is not a sign of a weak model: the labels themselves are that noisy. The dashed line in the
+			demo is the same kind of ceiling for the toy labelers.
 		</li>
 	</ul>
 
@@ -110,9 +111,9 @@
 	/>
 	<p>
 		The first term is the reward. The second, in expectation, is
-		<Tex expr={String.raw`\beta \cdot \mathrm{KL}(\pi_\theta \,\|\, \pi_\text{ref})`} />: the leash.
-		The third mixes in ordinary pretraining log-likelihood to limit regressions on public NLP
-		benchmarks. InstructGPT used <Tex expr={String.raw`\beta = 0.02`} /> and
+		<Tex expr={String.raw`-\beta \cdot \mathrm{KL}(\pi_\theta \,\|\, \pi_\text{ref})`} />, a
+		penalty: the leash. The third mixes in ordinary pretraining log-likelihood to limit regressions
+		on public NLP benchmarks. InstructGPT used <Tex expr={String.raw`\beta = 0.02`} /> and
 		<Tex expr={String.raw`\gamma = 27.8`} />
 		<Cite id="instructgpt" />. These numbers only mean something relative to the scale of the reward
 		model's scores, which is why the toy's
@@ -121,8 +122,8 @@
 
 	<h3>What the leash allows</h3>
 	<p>
-		Without the pretraining term, the best possible policy for this objective has a closed form
-		<Cite id="dpo" />:
+		Without the pretraining term, the best possible policy for this objective has a closed form,
+		written out in the DPO paper <Cite id="dpo" />:
 	</p>
 	<Tex
 		display
@@ -135,7 +136,7 @@
 		scores highest. In the toy the policy's exact updates stay inside this family at every step, so <Tex
 			expr={String.raw`\beta`}
 		/> decides only how far along one fixed path training goes. Change
-		<Tex expr={String.raw`\beta`} /> in the demo and the two curves don't move; only the marker “settles
+		<Tex expr={String.raw`\beta`} /> in the demo and the two curves don't move; only the marker “converges
 		here” does. This formula is also where the next chapter starts: DPO turns it around to read a reward
 		out of a policy.
 	</p>
@@ -153,8 +154,9 @@
 	/>
 	<RewardStrip />
 	<p>
-		Computing this takes two forward passes per sampled response, one through the policy and one
-		through the frozen reference, plus one through the reward model.
+		Computing the rewards takes a forward pass through the policy, one through the frozen reference
+		and one through the reward model for every sampled response. PPO then adds a fourth network, the
+		value function described next.
 	</p>
 
 	<h3>PPO's clipped step</h3>
@@ -180,11 +182,11 @@
 		expected” needs an expectation: a second network, the <strong>value function</strong> or critic,
 		predicts the return from each position, and advantages are computed from it with generalised
 		advantage estimation <Cite id="gae" />. In InstructGPT the value function is another 6B model,
-		initialised from the reward model <Cite id="instructgpt" />. So PPO-based RLHF keeps four
-		networks in memory: the policy and the critic, both trained, plus the frozen reference and the
-		frozen reward model. The toy above skips the sampling, the critic and the clipping by computing
-		the expected update exactly, which is only possible because its policy chooses among eight
-		answers.
+		initialised from the reward model <Cite id="instructgpt" />. So an InstructGPT-style setup keeps
+		four networks in memory: the policy and the critic, both trained, plus the frozen reference and
+		the frozen reward model. The toy above skips the sampling, the critic and the clipping by
+		computing the expected update exactly, which is only possible because its policy chooses among
+		eight answers.
 	</p>
 
 	<h2>When the reward model is wrong</h2>
@@ -202,7 +204,8 @@
 		The reward model's score keeps rising, the labelers' utility peaks and falls well below where
 		SFT started, and mean length climbs from 68 tokens to over 400. The policy has moved to a region
 		where the reward model has no data and is wrong, and nothing in the training signal can tell.
-		This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law. Raise
+		This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law
+		<Cite id="rm-overoptimization" />. Raise
 		<Tex expr={String.raw`\beta`} /> to around 0.5 to 0.75 and training settles near the peak instead.
 	</p>
 	<p>
@@ -224,7 +227,7 @@
 			<strong>The KL penalty acts like early stopping.</strong> It makes the gold score converge
 			earlier but does not change the frontier of gold score against KL distance (the authors note
 			this could be sensitive to hyperparameters) <Cite id="rm-overoptimization" />. In the toy this
-			holds exactly.
+			holds by construction: it is a property of the closed-form optimum, not a measurement.
 		</li>
 		<li>
 			<strong>More comparison data helps.</strong> Reward models trained on more data give better
@@ -261,16 +264,17 @@
 		revises its own responses against a principle, and is fine-tuned on the revisions. In the RL
 		phase a model judges which of two samples better follows the principles, a preference model is
 		trained on those AI-generated labels, and it becomes the reward for RL. The authors call this RL
-		from AI feedback, RLAIF <Cite id="constitutional-ai" />. Everything in this chapter about
-		Bradley–Terry losses, the KL leash and overoptimisation applies unchanged. Only the source of
-		the labels differs.
+		from AI feedback, RLAIF <Cite id="constitutional-ai" />. The human input shrinks to the list of
+		principles. The Bradley–Terry loss, the KL leash and overoptimisation work the same way, but now
+		the labelling model's own biases end up in the reward too.
 	</p>
 
 	<h2>Where PPO-based RLHF stands now</h2>
 	<p>
-		The ideas of this chapter are everywhere in post-training. The specific machinery, a learned
-		reward model plus PPO with a critic, has been losing ground in open recipes to simpler
-		alternatives:
+		The ideas of this chapter are everywhere in post-training, and learned reward models are still
+		used to score open-ended answers: the general RL stage of Qwen3 combines rule-based checks, an
+		LLM judge and a reward model trained on human preference data <Cite id="qwen3" />. What has been
+		losing ground in open recipes is the optimiser, PPO with a critic:
 	</p>
 	<ul>
 		<li>
@@ -280,15 +284,16 @@
 			<Cite id="llama3" />. Tülu 3 also does its preference stage with DPO <Cite id="tulu3" />.
 		</li>
 		<li>
-			<strong>For checkable rewards, PPO without the critic.</strong> Tülu 3 still used PPO, with a
-			value model, for its final stage of RL with verifiable rewards <Cite id="tulu3" />. GRPO drops
-			the critic and estimates the baseline from a group of sampled responses to the same prompt,
-			which cuts the training resources PPO needs <Cite id="deepseekmath" />.
+			<strong>For checkable rewards, critic-free variants are spreading.</strong> Tülu 3 still used
+			PPO, with a value model, for its final stage of RL with verifiable rewards
+			<Cite id="tulu3" />. GRPO drops the critic and estimates the baseline from a group of sampled
+			responses to the same prompt, which cuts the training resources PPO needs
+			<Cite id="deepseekmath" />, and Olmo 3's RL stage builds on GRPO <Cite id="olmo3" />.
 		</li>
 		<li>
-			<strong>Tooling followed.</strong> Hugging Face TRL removed its <code>PPOTrainer</code> in
-			v1.13.0 (September 2026) as unmaintained <Cite id="trl-ppo-removed" />, while it still ships a
-			trainer for Bradley–Terry reward models <Cite id="trl-reward" />.
+			<strong>Tooling.</strong> Hugging Face TRL removed its <code>PPOTrainer</code> in v1.13.0
+			(September 2026), citing lack of maintenance and use <Cite id="trl-ppo-removed" />. It still
+			ships a trainer for Bradley–Terry reward models <Cite id="trl-reward" />.
 		</li>
 	</ul>
 	<table>

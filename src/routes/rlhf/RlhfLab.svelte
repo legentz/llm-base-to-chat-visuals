@@ -376,7 +376,7 @@
 							x={fx(stop.d) + (stop.d > 1.5 ? -5 : 5)}
 							y={fm.t + 9}
 							class="tick"
-							text-anchor={stop.d > 1.5 ? 'end' : 'start'}>β = {beta} settles here</text
+							text-anchor={stop.d > 1.5 ? 'end' : 'start'}>β = {beta} converges here</text
 						>
 					{/if}
 					<path d={curve('proxy')} class="curve rm" />
@@ -484,8 +484,10 @@
 		hand-assigned features (correctness, and length with a sweet spot at 200 tokens); their
 		comparisons are sampled with Bradley–Terry noise. The reward model is a two-weight linear model
 		trained by real gradient descent on those comparisons. The policy is a categorical distribution
-		over the eight answers, updated with the exact expected policy gradient on r̂ − β · log(π/π_ref):
-		no sampling noise, no critic, no clipping.
+		over the eight answers, updated with an exact natural-gradient step on r̂ − β · log(π/π_ref)
+		(each logit moves by its expected advantage): no sampling noise, no critic, no clipping. The
+		dashed marker is where training with the chosen β ends up if it runs long enough; 200 steps
+		don't always get there.
 	</p>
 </div>
 
