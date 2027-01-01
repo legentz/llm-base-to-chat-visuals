@@ -61,7 +61,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   (empty for non-thinking samples); `enable_thinking` only changes the _generation prompt_. Llama 3.1 always
   emits a system turn with "Cutting Knowledge Date / Today Date" lines. Both are pinned in `templates.spec.ts`.
 - Abliteration: direction r̂ = normalised diff-of-means(harmful, harmless) at a chosen layer; ablation x' = x − r̂r̂ᵀx.
-  Educational only: explain the geometry and trade-offs. No runnable recipes for real models.
+  Educational only: explain the geometry and trade-offs. No runnable recipes for real models. No links to how-to guides,
+  tools or modified weights. Toy (`math/abliteration.ts`) = synthetic clouds with planted directions; the toy refuses if
+  _either_ planted direction fires. "Single direction" is one paper's finding on 13 models and is contested: say so.
 
 ## Conventions
 

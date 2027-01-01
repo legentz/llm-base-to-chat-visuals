@@ -671,6 +671,67 @@ export const references: Reference[] = [
 		title: 'Terms of Use (effective 1 January 2026)',
 		url: 'https://openai.com/policies/row-terms-of-use/',
 		cite: 'OpenAI Terms of Use'
+	},
+	{
+		id: 'refusal-direction',
+		authors: 'Andy Arditi, Oscar Obeso, Aaquib Syed, et al.',
+		year: 2024,
+		title: 'Refusal in Language Models Is Mediated by a Single Direction',
+		url: 'https://arxiv.org/abs/2406.11717',
+		venue: 'NeurIPS 2024',
+		cite: 'Arditi et al., 2024'
+	},
+	{
+		id: 'concept-cones',
+		authors: 'Tom Wollschläger, Jannes Elstner, Simon Geisler, et al.',
+		year: 2025,
+		title:
+			'The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence',
+		url: 'https://arxiv.org/abs/2502.17420',
+		venue: 'ICML 2025',
+		cite: 'Wollschläger et al., 2025'
+	},
+	{
+		id: 'harm-vs-refusal',
+		authors: 'Jiachen Zhao, Jing Huang, Zhengxuan Wu, David Bau, Weiyan Shi',
+		year: 2025,
+		title: 'LLMs Encode Harmfulness and Refusal Separately',
+		url: 'https://arxiv.org/abs/2507.11878',
+		venue: 'NeurIPS 2025',
+		cite: 'Zhao et al., 2025'
+	},
+	{
+		id: 'more-than-direction',
+		authors: 'Faaiz Joad, Majd Hawasly, Sabri Boughorbel, et al.',
+		year: 2026,
+		title: 'There Is More to Refusal in Large Language Models than a Single Direction',
+		url: 'https://arxiv.org/abs/2602.02132',
+		venue: 'EMNLP 2026',
+		cite: 'Joad et al., 2026'
+	},
+	{
+		id: 'abliteration-comparison',
+		authors: 'Richard J. Young',
+		year: 2025,
+		title: 'Comparative Analysis of LLM Abliteration Methods: A Cross-Architecture Evaluation',
+		url: 'https://arxiv.org/abs/2512.13655',
+		cite: 'Young, 2025'
+	},
+	{
+		id: 'extended-refusal',
+		authors: 'Harethah Abu Shairah, Hasan Abed Al Kader Hammoud, Bernard Ghanem, George Turkiyyah',
+		year: 2025,
+		title: 'An Embarrassingly Simple Defense Against LLM Abliteration Attacks',
+		url: 'https://arxiv.org/abs/2505.19056',
+		cite: 'Abu Shairah et al., 2025'
+	},
+	{
+		id: 'decoy-direction',
+		authors: 'Aashiq Muhamed, Mona T. Diab, Virginia Smith',
+		year: 2026,
+		title: 'Decoy Direction Optimization: A Post-Hoc Defense Against LLM Abliteration',
+		url: 'https://arxiv.org/abs/2609.16204',
+		cite: 'Muhamed et al., 2026'
 	}
 ];
 
