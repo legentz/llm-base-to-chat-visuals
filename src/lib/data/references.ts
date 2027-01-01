@@ -820,6 +820,14 @@ export const references: Reference[] = [
 		title: 'Open LLM Leaderboard: FAQ',
 		url: 'https://huggingface.co/docs/leaderboards/open_llm_leaderboard/faq',
 		cite: 'HF leaderboard docs'
+	},
+	{
+		id: 'mergekit-slerp',
+		authors: 'Arcee AI',
+		year: 2026,
+		title: 'mergekit: slerp.py (source code)',
+		url: 'https://github.com/arcee-ai/mergekit/blob/main/mergekit/merge_methods/slerp.py',
+		cite: 'mergekit source'
 	}
 ];
 
