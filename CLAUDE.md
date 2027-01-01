@@ -23,6 +23,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   `PairLoss` (−log σ(Δ) explorer, labels are props) was built for ch.4 and is meant to be reused for the DPO margin.
   `PolicyBars` = answer probabilities with a reference tick. Labs from ch.5 on share the `.lab-*`, `.stat-grid`,
   `.key-list`, `.plot`, `.data-table` classes in `app.css`; `.eyebrow` is uppercase, so no Greek letters in it (π → Π).
+- Guided tour (prototype, ch. 4 only): `GuidedTour` = card + one scene that never changes layout; the page reacts to `onenter`.
+  One idea and about 50 words per step, no symbols in the prose, real on-screen numbers behind `Fold` (“Show the calculation”).
+  The lab follows, closed. `math/ribbon.ts` = probability ribbons. In the article, display formulas go in a `Fold` with a legend.
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
 - `docs/research/<chapter>.md`: claims ledger written before the chapter is built: each claim with a verbatim quote,
@@ -42,6 +45,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   stays in the tilted family (λ_t = (1 − (1 − ηβ)^t)/β, monotone for ηβ ≤ 1). The story (RM trained on SFT-like answers
   prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
   is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
+- RLHF tour (`data/rlhf-tour.ts`) replays the lab's toy and animates two numbers only: judge training round and push λ
+  (`tiltAfter`), because every policy on the path is `tilted(ref, r, λ)`. Each sentence about an outcome is pinned in
+  `rlhf-tour.spec.ts`: change the text and the test together.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
 - Two bridges for first-time readers reuse the labs' data: `dpo/OnePreference` (ch.4 → 5, same pair trains a judge or the
   policy) and `distillation/FeedbackCompare` (ch.6 → 7, one score per answer or feedback per token). Keep them free of formulas.
@@ -129,5 +135,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   page text silently misses. Edit page prose with the Edit tool against the current file.
 - Headless screenshots with a very tall window (≳2000px) of the 390px iframe wrapper render shifted/cropped on the
   left: an artifact, not a layout bug. Check overflow via DOM (`scrollWidth`) or screenshot ≤1300px tall.
+- Checking animations headless: several tabs in one Chrome slow each other down and screenshots catch unfinished motion.
+  Use one Chrome process (own port and profile) per mode.
 - `paths.relative: true` → built HTML uses `./`-relative links, so the same build works at any base path.
 - A display formula wider than the prose column scrolls inside `.tex-block`; split it with `\begin{aligned}` instead.
