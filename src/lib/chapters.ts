@@ -98,7 +98,7 @@ export const chapters: Chapter[] = [
 		title: 'Abliteration',
 		short: 'Abliterate',
 		blurb:
-			'In the chat models studied, removing one direction switches off most refusals. Why it works, and what it costs.',
+			'In the chat models studied, removing one direction can switch off most refusals. Why it works, and what it costs.',
 		stage: 'derivation',
 		ready: true
 	},

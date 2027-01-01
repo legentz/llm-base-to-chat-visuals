@@ -23,7 +23,7 @@
 		A confident teacher puts nearly all the probability on one token, and the rest is hard to see.
 		Hinton et al. therefore soften both models with a temperature <Tex expr="T" /> during training, and
 		return to <Tex expr="T = 1" /> afterwards. When the true labels are available too, the two losses
-		are added. In today's usual notation:
+		are added. In a notation that is common today:
 	</p>
 	<Tex
 		display
@@ -40,14 +40,17 @@
 		Matching probabilities requires access to them, and usually a tokenizer shared by the two
 		models, although there are methods that work around that <Cite id="uld" />. The simpler route is
 		to let the teacher write answers and train the student on them. That is plain SFT, as in chapter
-		2, with a model as the author. A 2016 paper on machine translation called it sequence-level
-		distillation <Cite id="seqkd" />.
+		2, with a model as the author. A 2016 paper on machine translation called this sequence-level
+		distillation. It used the translation the teacher found most likely, not random samples <Cite
+			id="seqkd"
+		/>.
 	</p>
 	<p>
-		The two routes are closer than they look. Sampled text is an unbiased estimate of the teacher's
-		distribution <Cite id="tm-opd" />, so with endless samples you would end in the same place. The
-		demo shows the difference in practice: one sample says little, 64 say a lot, and the
-		probabilities say it all at once.
+		The two routes are closer than they look. If the teacher's answers are sampled at random from
+		its own probabilities, the text is an unbiased estimate of its distribution <Cite
+			id="tm-opd"
+		/>, and with endless samples you would end in the same place. The demo shows the difference in
+		practice: one sample says little, 64 say a lot, and the probabilities say it all at once.
 	</p>
 
 	<h2>When the student is too small</h2>
@@ -67,18 +70,23 @@
 	<h2>Whose text? On-policy distillation</h2>
 	<p>
 		A student trained on the teacher's text only sees prefixes the teacher would write. In use, it
-		continues its <em>own</em> text, mistakes included. On-policy distillation closes this gap: the
+		continues its <em>own</em> text, mistakes included. On-policy distillation narrows this gap: the
 		student writes, and the teacher gives feedback on every token. GKD mixes both sources, with a
-		share <Tex expr={String.raw`\lambda`} /> of student-written outputs <Cite id="gkd" />:
+		share <Tex expr={String.raw`\lambda`} /> of student-written outputs <Cite id="gkd" />. Here <Tex
+			expr="D"
+		/> is a divergence, such as forward or reverse KL:
 	</p>
 	<Tex
 		display
 		expr={String.raw`\begin{aligned} \mathcal{L}_\text{GKD} ={}& (1 - \lambda)\; \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \\ &+ \lambda\; \mathbb{E}_{x,\; y \sim p_\text{student}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \end{aligned}`}
 	/>
 	<p>
-		In its experiments with T5 models, on summarisation, translation and arithmetic, purely
-		on-policy and mixed data consistently beat a fixed dataset <Cite id="gkd" />. A blog post by
-		Thinking Machines places the idea between two familiar ones <Cite id="tm-opd" />:
+		In its experiments with T5 models, on summarisation, translation and arithmetic, learning from
+		its own text clearly helped the student. On arithmetic, using only its own text worked best <Cite
+			id="gkd"
+		/>. A blog post by Thinking Machines places the idea between two familiar ones <Cite
+			id="tm-opd"
+		/>:
 	</p>
 	<table class="data-table">
 		<thead><tr><th>Method</th><th>Who writes the text</th><th>Feedback</th></tr></thead>
@@ -90,8 +98,10 @@
 	</table>
 	<p>
 		In their math test, a Qwen3-8B base model already trained with SFT on 400,000 prompts went from
-		60% to 70% on AIME 2024 in about 150 steps. They estimate that SFT alone would have needed
-		around 2 million prompts, but that is an extrapolation, not a run <Cite id="tm-opd" />.
+		60% to 70% on AIME 2024 in about 150 steps, with Qwen3-8B as the teacher. They estimate that SFT
+		alone would have needed around 2 million prompts, but that is an extrapolation, not a run <Cite
+			id="tm-opd"
+		/>.
 	</p>
 
 	<h2>Two recipes you may have used</h2>
@@ -128,26 +138,28 @@
 	<p>
 		DeepSeek used only text. Six open Qwen2.5 and Llama models were fine-tuned with SFT, and no RL,
 		on about 800,000 curated samples: roughly 600,000 with reasoning and 200,000 without
-		<Cite id="deepseek-r1" />. A later release, DeepSeek-R1-0528-Qwen3-8B, did the same with the
-		reasoning text of a newer R1 and the Qwen3-8B base model <Cite id="r1-0528-qwen3-8b" />. Keep
-		this model in mind for the last chapter.
+		<Cite id="deepseek-r1" />. For a later release, DeepSeek-R1-0528-Qwen3-8B, the model card says
+		that the chain-of-thought of a newer R1 was distilled into the Qwen3-8B base model. It does not
+		give the recipe <Cite id="r1-0528-qwen3-8b" />. Keep this model in mind for the last chapter.
 	</p>
 
 	<h2>What imitation does not transfer</h2>
 	<p>
 		In 2023, researchers fine-tuned models of up to 13B parameters on ChatGPT's answers. Human
 		raters found them competitive, but on tasks not well covered by the imitation data they closed
-		little or none of the gap: they had copied the style more than the knowledge. The authors add
-		that a stronger base model, or much more data, can close it <Cite id="false-promise" />.
+		little or none of the gap: they had copied the style more than the knowledge. The authors argue
+		that closing it takes a stronger base model, or an amount of imitation data that may not be
+		practical to collect <Cite id="false-promise" />.
 	</p>
 	<p>
 		Something unwanted can come along, too. In one controlled study a student picked up traits of
-		its teacher, such as a favourite animal, from generated data that never mentioned them. The
-		effect was not observed when the two had different base models <Cite id="subliminal" />.
+		its teacher, such as a favourite animal, from generated data that never mentioned them. In their
+		experiments this happened only when teacher and student had the same base model, or one that
+		behaves almost identically <Cite id="subliminal" />.
 	</p>
 	<p>
-		Finally, using another model's output may be restricted. As of January 2027, OpenAI's terms
-		forbid using it to develop competing models <Cite id="openai-terms" />, while DeepSeek
+		Finally, using another model's output may be restricted. As of January 2027, OpenAI's consumer
+		terms forbid using it to develop competing models <Cite id="openai-terms" />, while DeepSeek
 		explicitly allows distillation from R1 <Cite id="deepseek-r1-card" />. Terms change, so check
 		the current ones.
 	</p>
