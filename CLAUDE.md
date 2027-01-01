@@ -21,6 +21,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   interactive visual, children = article).
 - `src/lib/components/`: shared visuals and helpers (`Cite`, `Tex`, `ChapterShell`, `SiteHeader`, …).
   `PairLoss` (−log σ(Δ) explorer, labels are props) was built for ch.4 and is meant to be reused for the DPO margin.
+  `PolicyBars` = answer probabilities with a reference tick. Labs from ch.5 on share the `.lab-*`, `.stat-grid`,
+  `.key-list`, `.plot`, `.data-table` classes in `app.css`; `.eyebrow` is uppercase, so no Greek letters in it (π → Π).
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
 - `docs/research/<chapter>.md`: claims ledger written before the chapter is built: each claim with a verbatim quote,
@@ -41,6 +43,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
   is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
+- DPO toy (`math/dpo.ts`, `data/dpo.ts`): policy ∝ πref·exp(φ·θ), one pair, real gradient. Likelihood displacement must
+  _emerge_ from the features (near-twins A/B), never be scripted; step size is rescaled per pair and by β², and the
+  caption says so. Length-normalised DPO (Tülu 3, Olmo 3) uses β = 5: not comparable with β = 0.1 of plain DPO.
 - GRPO advantage = (r_i − mean(r)) / std(r) **within a group** of samples of the same prompt (Dr. GRPO drops the std).
 - LoRA: ΔW = (α/r)·B·A, B initialised to 0, so ΔW = 0 at step 0. Trainable params per matrix = r·(d_in + d_out).
   Qwen3-8B shapes in `lora.ts` come from its config.json (8,190,735,360 params, untied embeddings; pinned in tests).

@@ -299,7 +299,7 @@
 					/>
 				</div>
 				<StepControls bind:step={rlStep} max={RL_STEPS} interval={40} label="Step" />
-				<p class="eyebrow sub">Policy π(answer | prompt)</p>
+				<p class="eyebrow sub">Probability of each answer</p>
 				<ul class="probs">
 					{#each candidates as c, i (c.id)}
 						<li>
