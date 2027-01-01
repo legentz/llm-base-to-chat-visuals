@@ -55,9 +55,9 @@
 	<p>
 		So every policy is the best one for <em>some</em> reward, and we can read that reward off its
 		probabilities. Only up to a constant, though: one term sums over all possible answers, and
-		nobody can compute it. That turns out not to matter. Preferences only use the
-		<em>difference</em> between the rewards of two answers to the same prompt, and there the unknown term
-		cancels.
+		nobody can compute it. That turns out not to matter. The preference model of chapter 4 only uses
+		the <em>difference</em> between the rewards of two answers to the same prompt, and there the unknown
+		term cancels.
 	</p>
 
 	<h2 id="the-loss">The loss</h2>
@@ -72,7 +72,8 @@
 			expr={String.raw`\mathcal{L}_\text{DPO}(\theta) = -\,\mathbb{E}\left[\log \sigma\!\left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_\text{ref}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_\text{ref}(y_l \mid x)} \right)\right]`}
 		/>
 		<p>
-			Here y<sub>w</sub> is the preferred answer and y<sub>l</sub> the rejected one. π<sub>θ</sub>
+			Here x is the prompt, y<sub>w</sub> the preferred answer and y<sub>l</sub> the rejected one; 𝔼
+			is the average over all pairs. π<sub>θ</sub>
 			is the policy in training, π<sub>ref</sub> the frozen reference, β the strength of the leash. σ
 			turns any number into a probability.
 		</p>
@@ -84,7 +85,10 @@
 		once and cached, as Tülu 3 did for its 70B model, so the reference need not stay in memory <Cite
 			id="tulu3"
 			at="§5.4.2"
-		/>. The curve is the one from the last chapter, with a new quantity on the horizontal axis:
+		/>. The curve is the one from the last chapter, with a new quantity on the horizontal axis: how
+		much more the preferred answer gained than the rejected one. Each gain is a log-ratio, the
+		logarithm of the chance now divided by the chance at the start, and β is the strength of the
+		leash.
 	</p>
 	<PairLoss
 		deltaLabel="β · (log-ratio of chosen − log-ratio of rejected)"
@@ -133,7 +137,7 @@
 		similar internal representations. Training only on the 5% of pairs whose answers were least
 		similar prevented the drop. Adding an SFT term helped too <Cite id="razin-displacement" />. The
 		advice for anyone running DPO is simple: log the probability of the chosen answers too, not only
-		the margin.
+		the gap.
 	</p>
 
 	<h2 id="length-creeps-in-again">Length creeps in again</h2>
@@ -141,9 +145,9 @@
 		Chapter 4 showed a reward model learning that longer is better. Removing the reward model does
 		not remove the problem. In a study with Pythia-2.8B, DPO without extra regularisation produced
 		answers about twice as long as those in its training data, although that data only slightly
-		favoured longer answers <Cite id="dpo-length" />. Tülu 3 divides each log-ratio by the length of
-		its answer before comparing them. The authors expected this to reduce the length bias, and kept
-		it because it scored best in their tests <Cite id="tulu3" />.
+		favoured longer answers <Cite id="dpo-length" />. Tülu 3 divides each answer's gain (its
+		log-ratio) by the length of the answer before comparing them. The authors expected this to
+		reduce the length bias, and kept it because it scored best in their tests <Cite id="tulu3" />.
 	</p>
 	<Fold>
 		<Tex

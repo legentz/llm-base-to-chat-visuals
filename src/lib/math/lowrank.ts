@@ -53,6 +53,8 @@ export const frob2 = (M: ArrayLike<number>) => {
 export interface Trajectory {
 	/** ΔW after each step; snapshots[0] is the initial (zero) update. */
 	snapshots: Float32Array[];
+	/** The two factors after each step: B is n×r, A is r×n, both row-major. */
+	factors: { B: Float32Array; A: Float32Array }[];
 	/** Relative error ‖T − ΔW‖² / ‖T‖² after each step. */
 	relError: number[];
 }
@@ -75,6 +77,7 @@ export function trainFactorization(
 	const gA = new Float64Array(r * n);
 	const tNorm = frob2(T);
 	const snapshots: Float32Array[] = [];
+	const factors: Trajectory['factors'] = [];
 	const relError: number[] = [];
 
 	const product = () => {
@@ -87,6 +90,7 @@ export function trainFactorization(
 			}
 		for (let i = 0; i < n * n; i++) E[i] = P[i] - T[i];
 		snapshots.push(Float32Array.from(P));
+		factors.push({ B: Float32Array.from(B), A: Float32Array.from(A) });
 		relError.push(frob2(E) / tNorm);
 	};
 
@@ -111,7 +115,7 @@ export function trainFactorization(
 		for (let i = 0; i < A.length; i++) A[i] -= lr * gA[i];
 		product();
 	}
-	return { snapshots, relError };
+	return { snapshots, factors, relError };
 }
 
 /** u_kᵀ ΔW v_k / σ_k: how much of target direction k has been learned (1 = all of it). */

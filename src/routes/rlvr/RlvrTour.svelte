@@ -155,13 +155,13 @@
 		{:else if step === 'group'}
 			<p>
 				Now let the model answer the same question <strong>eight times</strong>. Each dot is one
-				attempt. Likely answers come up more often.
+				attempt. Likely answers tend to come up more often.
 			</p>
 			<p>
 				The program checks all eight. Two passed: the group's average is {avg.toFixed(2)}. That
 				number is about to become useful.
 			</p>
-			{@render replay('Send eight again')}
+			{@render replay()}
 		{:else if step === 'push'}
 			<p>
 				Is a 1 good news? It depends on how often you get one. So each attempt is <strong
@@ -174,11 +174,10 @@
 			<Fold label="Show the calculation">
 				<p class="calc">
 					(<Term name="passed" value="1" /> − <Term name="average" value={avg.toFixed(2)} />) /
-					<Term name="spread" value={spread.toFixed(2)} /> =
-					<b>{signed((1 - avg) / spread)}</b><br />
+					<Term name="spread" value={spread.toFixed(2)} /> ≈ <b>{signed((1 - avg) / spread)}</b><br
+					/>
 					(<Term name="failed" value="0" /> − <Term name="average" value={avg.toFixed(2)} />) /
-					<Term name="spread" value={spread.toFixed(2)} /> =
-					<b>{signed(-avg / spread)}</b>
+					<Term name="spread" value={spread.toFixed(2)} /> ≈ <b>{signed(-avg / spread)}</b>
 				</p>
 				<p class="small">The spread is the standard deviation of the eight rewards.</p>
 			</Fold>
@@ -189,8 +188,8 @@
 				>, and the ribbons don't move.
 			</p>
 			<p>
-				The same happens when all eight pass. Questions that are far too hard or far too easy teach
-				nothing here.
+				The same happens when all eight pass. A group teaches something only when some attempts pass
+				and others fail.
 			</p>
 			{@render replay()}
 		{:else if step === 'repeat'}
@@ -216,7 +215,9 @@
 				where they started. <strong>The model did exactly what we rewarded.</strong>
 			</p>
 			{@render replay()}
-			<p class="small">Other random draws end elsewhere, but passing always runs far ahead.</p>
+			<p class="small">
+				The lab's other draws end elsewhere, but in all eight passing ends far ahead.
+			</p>
 		{:else}
 			<p>
 				Attempt, check, compare with your own average, repeat. No people and no judge, <strong
@@ -312,9 +313,9 @@
 		{/each}
 	</g>
 {/snippet}
-{#snippet replay(label = '↻ Play again')}
+{#snippet replay()}
 	<div class="actions">
-		<button class="btn" disabled={player.moving} onclick={() => enter(index)}>{label}</button>
+		<button class="btn" disabled={player.moving} onclick={() => enter(index)}>↻ Play again</button>
 	</div>
 {/snippet}
 

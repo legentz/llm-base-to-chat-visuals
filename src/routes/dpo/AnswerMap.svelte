@@ -27,7 +27,7 @@
 		lit?: boolean;
 	} = $props();
 
-	const PAD = 26;
+	const PAD = 32;
 	const sx = (v: number) => x + PAD + ((v + 1.05) / 2.1) * (w - 2 * PAD);
 	const sy = (v: number) => y + h - PAD - ((v + 0.7) / 1.4) * (h - 2 * PAD);
 	const rad = (p: number) => Math.max(3, Math.sqrt(p) * Math.min(w, h) * 0.2);

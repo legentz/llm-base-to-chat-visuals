@@ -39,7 +39,7 @@
 		<p>
 			Here x is the prompt, y an answer and v the check, which pays α or nothing. π<sub>θ</sub> is
 			the policy in training, π<sub>ref</sub> the model it started from and β the strength of the leash
-			between them.
+			between them. 𝔼 is the average over the model's answers and KL the distance from the starting model.
 		</p>
 	</Fold>
 	<p>

@@ -10,10 +10,14 @@
 		trainableParams,
 		type TargetPreset
 	} from '#lib/math/lora.js';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
 	import LoraLab from './LoraLab.svelte';
+	import LoraTour from './LoraTour.svelte';
 	import MemoryBudget from './MemoryBudget.svelte';
 	import QuantDemo from './QuantDemo.svelte';
 
+	let lab: LabFold;
 	const total = totalParams(qwen3_8b);
 	const presetRows: { id: TargetPreset; label: string }[] = [
 		{ id: 'qv', label: 'q_proj, v_proj' },
@@ -25,7 +29,13 @@
 
 <ChapterShell slug="lora">
 	{#snippet hero()}
-		<LoraLab />
+		<LoraTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Draw the real matrices to scale, change rank and scaling, and train the toy."
+		>
+			<LoraLab />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="why-not-just-fine-tune-every-weight">Why not just fine-tune every weight?</h2>
@@ -35,51 +45,58 @@
 		weights. For Qwen3-8B that means 98 GB or 131 GB before a single activation is stored. Each
 		fine-tune is also a full 16 GB checkpoint. LoRA's hypothesis is that the <em>update</em> a
 		fine-tune makes to a weight matrix has a low “intrinsic rank”, so it can be written as the
-		product of two thin matrices <Cite id="lora" />:
+		product of two thin matrices <Cite id="lora" />. The adapted layer computes what it did before,
+		plus a scaled contribution from the two thin matrices, called A and B.
 	</p>
-	<Tex
-		display
-		expr={String.raw`h = W_0 x + \frac{\alpha}{r}\,B A x, \qquad B \in \mathbb{R}^{d_\text{out}\times r},\; A \in \mathbb{R}^{r\times d_\text{in}},\; r \ll \min(d_\text{in}, d_\text{out})`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`h = W_0 x + \frac{\alpha}{r}\,B A x, \qquad B \in \mathbb{R}^{d_\text{out}\times r},\; A \in \mathbb{R}^{r\times d_\text{in}},\; r \ll \min(d_\text{in}, d_\text{out})`}
+		/>
+		<p>
+			Here x is the layer's input and h its output. W<sub>0</sub> is the original matrix, with d<sub
+				>in</sub
+			>
+			columns and d<sub>out</sub> rows. r is the rank, the width of the thin matrices, and α a scale set
+			by hand.
+		</p>
+	</Fold>
 	<p>
-		<Tex expr="W_0" /> is frozen. Only <Tex expr="A" /> and <Tex expr="B" /> are trained, which is
-		<Tex expr={String.raw`r\,(d_\text{in}+d_\text{out})`} /> parameters per matrix instead of
-		<Tex expr={String.raw`d_\text{in}\, d_\text{out}`} />. For one 4096 × 4096 attention projection
-		at <Tex expr="r = 16" /> that is 131k instead of 16.8M, 0.8%. Move the rank slider in the demo: the
-		thin orange strips are drawn to scale, apart from a minimum width that keeps them visible.
+		The original matrix is frozen. Only A and B are trained. Their size grows with the sum of the
+		matrix's two sides, times the rank, not with their product. For one 4096 × 4096 attention
+		projection at rank 16 that is 131k parameters instead of 16.8M, 0.8%. Move the rank slider in
+		the lab: the thin orange strips are drawn to scale, apart from a minimum width that keeps them
+		visible.
 	</p>
 
 	<h3 id="starting-at-zero-ending-with-no-trace">Starting at zero, ending with no trace</h3>
 	<p>
-		<Tex expr="A" /> starts random and <Tex expr="B" /> starts at zero, so <Tex expr="BA = 0" /> and the
-		adapted model is <em>exactly</em> the base model at step 0. The paper initialised
-		<Tex expr="A" /> from a Gaussian <Cite id="lora" />; PEFT's default is Kaiming-uniform <Cite
-			id="peft-lora"
-		/>. Press play on the toy: at step 0 the middle heatmap is blank. After training, the update can
-		be merged into the weights, <Tex expr={String.raw`W = W_0 + \tfrac{\alpha}{r}BA`} />, so
+		A starts random and B starts at zero, so their product is zero and the adapted model is <em
+			>exactly</em
+		>
+		the base model at step 0. The paper initialised A from a Gaussian <Cite id="lora" />; PEFT's
+		default is Kaiming-uniform <Cite id="peft-lora" />. Press play on the toy in the lab: at step 0
+		the middle heatmap is blank. After training, the update can be added to the original weights, so
 		inference costs nothing extra. In PEFT that is <code>merge_and_unload()</code>
 		<Cite id="peft-lora" />.
 	</p>
 	<p>
-		The toy also shows two more things. A rank-<Tex expr="r" /> update can only hold
-		<Tex expr="r" /> directions: the error stops at the dashed line, which is the energy of the singular
-		values it has no room for. And gradient descent from a small start picks up the strongest directions
-		first, one after another. That is a classic result for deep <em>linear</em> networks <Cite
-			id="saxe-linear"
-		/>; real transformers need not behave this cleanly.
+		The toy also shows two more things. An update can only hold as many directions as its rank: the
+		error stops at the dashed line, which is the energy of the singular values it has no room for.
+		And gradient descent from a small start picks up the strongest directions first, one after
+		another. That is a classic result for deep <em>linear</em> networks <Cite id="saxe-linear" />;
+		real transformers need not behave this cleanly.
 	</p>
 
 	<h2 id="rank-alpha-and-the-scale-factor">Rank, alpha and the scale factor</h2>
 	<p>
-		The update is multiplied by <Tex expr={String.raw`\gamma = \alpha / r`} />. The original paper
-		fixed <Tex expr={String.raw`\alpha`} /> to the first rank it tried and didn't tune it; the scaling
-		reduces the need to re-tune hyperparameters when <Tex expr="r" /> changes <Cite id="lora" />.
-		PEFT's defaults are <code>r=8</code>, <code>lora_alpha=8</code>
-		<Cite id="peft-lora" />. rsLoRA argues that
-		<Tex expr={String.raw`\alpha/r`} /> shrinks updates too much at high rank, so higher ranks learn too
-		slowly, and proposes <Tex expr={String.raw`\gamma = \alpha/\sqrt{r}`} /> (<code
-			>use_rslora=True</code
-		>) <Cite id="rslora" />.
+		The update is multiplied by a scale, α / r: a constant called alpha, divided by the rank. The
+		original paper fixed α to the first rank it tried and didn't tune it; the scaling reduces the
+		need to re-tune hyperparameters when the rank changes <Cite id="lora" />. PEFT's defaults are
+		<code>r=8</code>, <code>lora_alpha=8</code>
+		<Cite id="peft-lora" />. rsLoRA argues that α / r shrinks updates too much at high rank, so
+		higher ranks learn too slowly, and proposes to divide by the square root of the rank instead, α
+		/ √r (<code>use_rslora=True</code>) <Cite id="rslora" />.
 	</p>
 	<table>
 		<thead>
@@ -101,12 +118,11 @@
 	</table>
 	<p>
 		The practical lesson is that the scale convention decides how the learning rate transfers across
-		ranks. Thinking Machines' 2025 sweep found that with <Tex expr={String.raw`\alpha = 32`} /> and the
-		<Tex expr={String.raw`1/r`} /> convention the best learning rate changed by less than 2× between ranks
-		4 and 512, and was about 10× the full fine-tuning optimum (their preliminary figure for very short
-		runs is about 15×)
+		ranks. Thinking Machines' 2025 sweep found that with α = 32 and the 1/r convention the best
+		learning rate changed by less than 2× between ranks 4 and 512, and was about 10× the full
+		fine-tuning optimum (their preliminary figure for very short runs is about 15×)
 		<Cite id="lora-without-regret" />. Rank itself matters less than you might expect: QLoRA found
-		that once all linear layers are adapted, the choice of <Tex expr="r" /> was unrelated to final quality
+		that once all linear layers are adapted, the choice of rank was unrelated to final quality
 		(LLaMA 7B on Alpaca, ranks 8 to 64) <Cite id="qlora" at="Fig. 4" />.
 	</p>
 
@@ -120,9 +136,8 @@
 		256 on attention, 0.25B, vs rank 128 on the MLPs, 0.24B), while adding attention on top of the
 		MLPs gave no further gain <Cite id="lora-without-regret" />. PEFT's
 		<code>target_modules="all-linear"</code>
-		selects every linear layer except the output head <Cite id="peft-lora" />. On Qwen3-8B at <Tex
-			expr="r = 16"
-		/>:
+		selects every linear layer except the output head <Cite id="peft-lora" />. On Qwen3-8B at rank
+		16:
 	</p>
 	<table>
 		<thead><tr><th>target_modules</th><th>trainable</th><th>share of 8.19B</th></tr></thead>
@@ -142,10 +157,10 @@
 	<p>
 		Once the optimizer state is gone, the frozen bf16 weights are the largest fixed cost. QLoRA
 		keeps them in 4 bits and backpropagates through them into the adapters (bf16 in the paper):
-		weights are dequantised on the fly for each matrix multiply, and gradients flow only into <Tex
-			expr="A"
-		/> and <Tex expr="B" />. With it a 65B model could be fine-tuned on one 48 GB GPU instead of
-		more than 780 GB <Cite id="qlora" />. Three pieces make it work:
+		weights are dequantised on the fly for each matrix multiply, and gradients flow only into A and
+		B. With it a 65B model could be fine-tuned on one 48 GB GPU instead of more than 780 GB <Cite
+			id="qlora"
+		/>. Three pieces make it work:
 	</p>
 	<ul>
 		<li>

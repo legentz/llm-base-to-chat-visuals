@@ -102,7 +102,8 @@
 	{#snippet card(step)}
 		{#if step === 'student'}
 			<p>
-				A model writes one word at a time, choosing among candidates. This small one, the
+				A model writes one word (strictly, one token) at a time, choosing among candidates. This
+				small one, the
 				<strong>student</strong>, has to finish a sentence about Australia.
 			</p>
 			<p>
@@ -184,8 +185,8 @@
 			</p>
 			<p>
 				Two limits. You need a teacher that is already better. And <strong
-					>a copy can inherit its teacher's mistakes</strong
-				>, not only its skills.
+					>the student copies whatever the teacher says</strong
+				>, right or wrong.
 			</p>
 			<p>In the lab, compare the three lessons step by step.</p>
 			<div class="actions"><button class="btn nudge" onclick={onlab}>Open the lab</button></div>

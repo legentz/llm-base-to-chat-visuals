@@ -107,7 +107,7 @@
 		<p>
 			Here x is the prompt and y the text. D is the distance between teacher and student, such as
 			forward or reverse KL, averaged over the positions of the text. λ is the share of text written
-			by the student.
+			by the student, and 𝔼 an average over texts.
 		</p>
 	</Fold>
 	<p>

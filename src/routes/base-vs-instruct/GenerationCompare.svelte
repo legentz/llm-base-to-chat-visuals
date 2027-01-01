@@ -159,9 +159,7 @@
 	.sampler {
 		padding: 12px 16px;
 	}
-	.sampler .eyebrow {
-		margin: 0 0 8px;
-	}
+
 	.sliders {
 		display: flex;
 		flex-wrap: wrap;

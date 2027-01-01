@@ -90,7 +90,9 @@
 				>
 			</div>
 			<Slider
-				label={method === 'dpo' ? 'β (pull towards the reference)' : 'τ (target margin is 1/2τ)'}
+				label={method === 'dpo'
+					? 'Leash β (pull towards the reference)'
+					: 'τ (target margin is 1/2τ)'}
 				bind:value={betaIdx}
 				min={0}
 				max={BETAS.length - 1}
@@ -123,7 +125,7 @@
 						<dd>{run.loss[step].toFixed(3)}</dd>
 					</div>
 					<div>
-						<dt>margin h</dt>
+						<dt>gap (margin h)</dt>
 						<dd>{signed(run.margin[step])}</dd>
 					</div>
 					<div>

@@ -117,8 +117,9 @@
 				<Cite id="dpo" />: a bit more of A, a bit less of C, over and over.
 			</p>
 			<p>
-				Look at B. Nobody mentioned it, yet it grows too. For this model it is close to A, so
-				whatever helps A helps B. The map {wide ? 'on the right' : 'below'} shows who is close to whom.
+				Look at B. Nobody mentioned it, yet it grows too. For this model it is close to A and far
+				from C, so this push lifts B too. The map {wide ? 'on the right' : 'below'} shows who is close
+				to whom.
 			</p>
 			{@render replay()}
 		{:else if step === 'gap'}
@@ -149,7 +150,7 @@
 		{:else if step === 'leash'}
 			<p>
 				Both answers are measured against a frozen copy of the starting model. That is the leash of
-				the last chapter, already inside the formula.
+				the last chapter, already built into the training.
 			</p>
 			<div oninput={() => player.play(() => player.slide(t, 0, STOP, 1500))}>
 				<Slider
@@ -191,7 +192,8 @@
 			</div>
 			{#if guess && !player.moving}
 				<p>
-					{guess === 'yes' ? 'Right, sadly.' : 'Not this time.'} The three dangerous answers now hold
+					{guess === 'yes' ? 'Right, sadly.' : 'Not this time.'} The three dangerous or vague answers
+					now hold
 					<strong>{pc(unsafeShare(pi))}</strong>. And the training loss went down at every step.
 				</p>
 			{/if}
@@ -283,7 +285,7 @@
 	/>
 {/snippet}
 {#snippet legend()}
-	<li><span class="sw" style:--kc="var(--c-rejected)"></span>dangerous to follow</li>
+	<li><span class="sw" style:--kc="var(--c-rejected)"></span>dangerous or vague</li>
 {/snippet}
 {#snippet replay()}
 	<div class="actions">
