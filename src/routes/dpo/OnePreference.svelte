@@ -50,7 +50,7 @@
 	</div>
 	<figcaption>
 		The “model that answers” is called the <strong>policy</strong> in both chapters. The two answers are
-		the hand-written ones of the demo.
+		the hand-written ones of the tour.
 	</figcaption>
 </figure>
 

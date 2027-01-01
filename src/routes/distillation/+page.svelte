@@ -5,11 +5,22 @@
 	import FeedbackCompare from './FeedbackCompare.svelte';
 	import KlDirection from './KlDirection.svelte';
 	import TokenLab from './TokenLab.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
+	import DistillTour from './DistillTour.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="distillation">
 	{#snippet hero()}
-		<TokenLab />
+		<DistillTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Train the student on one word, 64 words or all the probabilities, and compare."
+		>
+			<TokenLab />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="learning-from-probabilities">Learning from probabilities</h2>
@@ -22,18 +33,26 @@
 	</p>
 	<p>
 		A confident teacher puts nearly all the probability on one token, and the rest is hard to see.
-		Hinton et al. therefore soften both models with a temperature <Tex expr="T" /> during training, and
-		return to <Tex expr="T = 1" /> afterwards. When the true labels are available too, the two losses
-		are added. In a notation that is common today:
+		Hinton et al. therefore soften both models with a temperature during training, which brings the
+		small probabilities into view, and return to normal afterwards. When the true labels are
+		available too, the student learns from both: a weighted sum of “match the label” and “match the
+		teacher”.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\mathcal{L} = (1 - \alpha)\, \mathrm{CE}\big(y,\, p_\text{student}\big) + \alpha\, T^2\, \mathrm{KL}\big(p^{(T)}_\text{teacher} \,\|\, p^{(T)}_\text{student}\big)`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\mathcal{L} = (1 - \alpha)\, \mathrm{CE}\big(y,\, p_\text{student}\big) + \alpha\, T^2\, \mathrm{KL}\big(p^{(T)}_\text{teacher} \,\|\, p^{(T)}_\text{student}\big)`}
+		/>
+		<p>
+			In a notation that is common today: y is the true label, CE the cross-entropy, KL the distance
+			between the two models' probabilities, T the temperature and α the weight of the teacher. The
+			factor T² is there because the gradients of the soft term shrink as 1/T².
+		</p>
+	</Fold>
 	<p>
-		The factor <Tex expr="T^2" /> is there because the gradients of the soft term shrink as
-		<Tex expr="1/T^2" />. In the paper's experiments a much lower weight on the true labels usually
-		worked best <Cite id="hinton-kd" />.
+		In the paper's experiments a much lower weight on the true labels usually worked best <Cite
+			id="hinton-kd"
+		/>.
 	</p>
 
 	<h2 id="often-you-only-have-the-text">Often you only have the text</h2>
@@ -51,9 +70,9 @@
 		its own probabilities, the text is an unbiased estimate of its distribution, and on average both
 		routes train towards the same objective <Cite id="tm-opd" />. This holds for plain samples.
 		Keeping only the correct answers, cutting off unlikely tokens or sampling the text at another
-		temperature changes the target. (The <Tex expr="T" /> above is different: it softens teacher and student
-		alike.) The demo shows the difference in practice: one sample says little, 64 say a lot, and the probabilities
-		say it all at once.
+		temperature changes the target. (The temperature of the previous section is different: it
+		softens teacher and student alike.) The lab shows the difference in practice: one sample says
+		little, 64 say a lot, and the probabilities say it all at once.
 	</p>
 
 	<h2 id="when-the-student-is-too-small">When the student is too small</h2>
@@ -74,19 +93,23 @@
 	<p>
 		A student trained on the teacher's text only sees prefixes the teacher would write. In use, it
 		continues its <em>own</em> text, mistakes included. On-policy distillation narrows this gap: the
-		student writes, and the teacher gives feedback on every token. GKD mixes both sources, with a
-		share <Tex expr={String.raw`\lambda`} /> of student-written outputs <Cite id="gkd" />. Here <Tex
-			expr="D"
-		/> is a divergence, such as forward or reverse KL, averaged over the positions of the text. With two
-		tokens: compare teacher and student before token 1, then again after token 1, and take the mean <Cite
-			id="gkd"
-			at="eq. 2"
-		/>.
+		student writes, and the teacher gives feedback on every token. GKD mixes both sources, in a
+		chosen proportion, part student-written and part from a fixed dataset <Cite id="gkd" />. In both
+		parts, teacher and student are compared at every position of the text, and the differences are
+		averaged. With two tokens: compare them before token 1, then again after token 1, and take the
+		mean <Cite id="gkd" at="eq. 2" />.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\begin{aligned} \mathcal{L}_\text{GKD} ={}& (1 - \lambda)\; \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \\ &+ \lambda\; \mathbb{E}_{x,\; y \sim p_\text{student}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \end{aligned}`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\begin{aligned} \mathcal{L}_\text{GKD} ={}& (1 - \lambda)\; \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \\ &+ \lambda\; \mathbb{E}_{x,\; y \sim p_\text{student}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \end{aligned}`}
+		/>
+		<p>
+			Here x is the prompt and y the text. D is the distance between teacher and student, such as
+			forward or reverse KL, averaged over the positions of the text. λ is the share of text written
+			by the student, and 𝔼 an average over texts.
+		</p>
+	</Fold>
 	<p>
 		In its experiments with T5 models, on summarisation, translation and arithmetic, learning from
 		its own text clearly helped the student. On arithmetic, using only its own text worked best <Cite

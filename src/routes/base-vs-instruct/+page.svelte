@@ -2,29 +2,47 @@
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
 	import Tex from '#lib/components/Tex.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
+	import BaseTour from './BaseTour.svelte';
 	import GenerationCompare from './GenerationCompare.svelte';
 	import SamplerLab from './SamplerLab.svelte';
 	import StageTimeline from './StageTimeline.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="base-vs-instruct">
 	{#snippet hero()}
-		<GenerationCompare />
+		<BaseTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Put both models side by side, token by token, and change the sampler."
+		>
+			<GenerationCompare />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="what-a-base-model-actually-learned">What a base model actually learned</h2>
 	<p>
 		A <strong>base model</strong> is a causal language model trained on trillions of tokens of web text,
-		code and books to do one thing: predict the next token. Its whole training signal is the average negative
-		log-likelihood of each token given the ones before it:
+		code and books to do one thing: predict the next token. Its whole training signal is how surprised
+		it was by each token, given the ones before it, averaged over the text.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\mathcal{L}_{\text{PT}}(\theta) = -\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t})`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\mathcal{L}_{\text{PT}}(\theta) = -\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t})`}
+		/>
+		<p>
+			Here x<sub>t</sub> is the token at position t, x<sub>&lt;t</sub> all the tokens before it, T
+			the number of tokens, and p<sub>θ</sub> the probability the model gave to the right token. A low
+			probability means a large −log, a big surprise.
+		</p>
+	</Fold>
 	<p>
-		Nothing in that objective says <em>answer the user</em>. As the Hugging Face documentation puts
-		it, every causal LM, chat-trained or not, just continues a sequence of tokens
+		Nothing in that training signal says <em>answer the user</em>. As the Hugging Face documentation
+		puts it, every causal LM, chat-trained or not, just continues a sequence of tokens
 		<Cite id="hf-chat-templates" />. So a prompt is read as the <em>beginning of a document</em>,
 		and the model writes whatever that kind of document usually says next. InstructGPT framed this
 		as a mismatch: “predicting the next token on a webpage from the internet” is a different
@@ -35,10 +53,10 @@
 		Why it doesn't answer, and why it doesn't stop
 	</h2>
 	<p>
-		Play the three prompts above. With a bare question or instruction, the base model drifts into
-		the most common continuation of such text on the web: a list of quiz questions, a worksheet of
-		exercises. The third prompt dresses the question up as a <code>Q:</code>/<code>A:</code> page,
-		and now the base model <strong>does</strong> answer. The knowledge was already there.
+		Play the three prompts in the lab. With a bare question or instruction, the base model drifts
+		into the most common continuation of such text on the web: a list of quiz questions, a worksheet
+		of exercises. The third prompt dresses the question up as a <code>Q:</code>/<code>A:</code>
+		page, and now the base model <strong>does</strong> answer. The knowledge was already there.
 		Alignment-via-prompting work such as URIAL shows that a carefully written prefix can get a base
 		model surprisingly close to a chat model <Cite id="urial" />.
 	</p>
@@ -84,7 +102,7 @@
 		broke. The same data with plain text in place of the special tokens scored 46.0. So the team
 		strips the template from its mid-training instruction data and leaves special tokens to SFT
 		<Cite id="olmo3" />. One practical consequence: a recent base checkpoint may have seen a good
-		deal of question-and-answer text, so it may simply answer. The demo above shows a typical
+		deal of question-and-answer text, so it may simply answer. The tour and the lab show a typical
 		behaviour, not a guarantee.
 	</p>
 
@@ -92,24 +110,30 @@
 		Sampling: the same model, different behaviour
 	</h2>
 	<p>
-		The model outputs a distribution. A <em>sampler</em> decides which token to emit. Temperature
-		rescales the logits <Tex expr="z_i" /> before the softmax:
+		The model outputs a distribution. A <em>sampler</em> decides which token to emit. The model's raw
+		scores, called logits, become probabilities in a last step, the softmax. Temperature divides the scores
+		before that step: a low one sharpens the distribution, a high one flattens it.
 	</p>
-	<Tex display expr={String.raw`p_i = \frac{\exp(z_i/T)}{\sum_j \exp(z_j/T)}`} />
+	<Fold>
+		<Tex display expr={String.raw`p_i =  \frac{\exp(z_i/T)}{\sum_j \exp(z_j/T)}`} />
+		<p>
+			Here z<sub>i</sub> is the score of token i, T the temperature and p<sub>i</sub> the resulting probability.
+		</p>
+	</Fold>
 	<p>
-		Then truncation removes the unlikely tail. <strong>Top-k</strong> keeps the <Tex expr="k" /> most
-		likely tokens. <strong>Top-p</strong> (nucleus) keeps the smallest set whose cumulative
-		probability reaches <Tex expr="p" />
-		<Cite id="nucleus" />. <strong>Min-p</strong> keeps tokens with <Tex
-			expr={String.raw`p_i \ge p_{\text{base}}\cdot p_{\max}`}
-		/>, so the cut-off adapts to how confident the model is <Cite id="minp" />. The kept set is
-		renormalised and sampled.
+		Then truncation removes the unlikely tail. <strong>Top-k</strong> keeps a fixed number of the
+		most likely tokens. <strong>Top-p</strong> (nucleus) keeps the smallest set whose probabilities
+		together reach a chosen share <Cite id="nucleus" />. <strong>Min-p</strong> keeps the tokens
+		whose probability is at least a chosen fraction of the favourite's, so the cut-off adapts to how
+		confident the model is <Cite id="minp" />. The kept set is renormalised and sampled.
 	</p>
 	<SamplerLab />
 	<p>
-		Model publishers recommend sampler settings alongside their weights. For Qwen3-8B these are T =
-		0.6, top-p 0.95, top-k 20 in thinking mode and T = 0.7, top-p 0.8, top-k 20 otherwise, with an
-		explicit warning against greedy decoding in thinking mode <Cite id="qwen3-8b-card" />.
+		Model publishers recommend sampler settings alongside their weights. For Qwen3-8B these are
+		temperature 0.6, top-p 0.95, top-k 20 in thinking mode and temperature 0.7, top-p 0.8, top-k 20
+		otherwise, with an explicit warning against greedy decoding in thinking mode <Cite
+			id="qwen3-8b-card"
+		/>.
 	</p>
 
 	<h2 id="what-post-training-has-to-add">What post-training has to add</h2>

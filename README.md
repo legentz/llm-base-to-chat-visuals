@@ -9,6 +9,8 @@ distilled models) are produced. It's inspired by
 
 No language model runs in the page. The visuals combine hand-written, illustrative data with small toy problems whose math is real and computed in the browser (losses, gradient steps, advantages, projections). Each page says what is illustrative. Claims are cited to primary sources, collected on the References page.
 
+Every chapter opens with a guided tour: one animated scene, one idea per step, no formulas. Below it, a lab to experiment in and an article with the sources; the formulas are there, one click away.
+
 ## Chapters
 
 1. Base vs Instruct

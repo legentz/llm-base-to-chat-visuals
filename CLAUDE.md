@@ -23,9 +23,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   `PairLoss` (−log σ(Δ) explorer, labels are props) was built for ch.4 and is meant to be reused for the DPO margin.
   `PolicyBars` = answer probabilities with a reference tick. Labs from ch.5 on share the `.lab-*`, `.stat-grid`,
   `.key-list`, `.plot`, `.data-table` classes in `app.css`; `.eyebrow` is uppercase, so no Greek letters in it (π → Π).
-- Guided tour (prototype, ch. 4 only): `GuidedTour` = card + one scene that never changes layout; the page reacts to `onenter`.
+- Every chapter opens with a guided tour, then the lab closed in a `LabFold`. `GuidedTour` = card + one scene that never changes layout; the page reacts to `onenter`.
   One idea and about 50 words per step, no symbols in the prose, real on-screen numbers behind `Fold` (“Show the calculation”).
-  The lab follows, closed. `math/ribbon.ts` = probability ribbons. In the article, display formulas go in a `Fold` with a legend.
+  `lib/tour.svelte.ts` `Player` runs the animations: entering a step silently ends the previous one, and durations go to 0 with reduced motion. `RibbonScene` = model → ribbons as wide as probabilities (`math/ribbon.ts`) → answers (ch. 1, 2, 5–7); ch. 3, 4, 8, 9, 10 have their own scene. `Term` = a number with its name, in calculations. In the article, display formulas go in a `Fold` with a legend for every symbol, and the text must stand with all folds closed: no symbol that only a fold defines.
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
 - `docs/research/<chapter>.md`: claims ledger written before the chapter is built: each claim with a verbatim quote,
@@ -45,9 +45,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   stays in the tilted family (λ_t = (1 − (1 − ηβ)^t)/β, monotone for ηβ ≤ 1). The story (RM trained on SFT-like answers
   prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
   is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
+- Tours show the labs' toys, never new numbers: `data/<chapter>-tour.ts` + spec. Each sentence about an outcome is pinned there: change the text and the test together.
 - RLHF tour (`data/rlhf-tour.ts`) replays the lab's toy and animates two numbers only: judge training round and push λ
-  (`tiltAfter`), because every policy on the path is `tilted(ref, r, λ)`. Each sentence about an outcome is pinned in
-  `rlhf-tour.spec.ts`: change the text and the test together.
+  (`tiltAfter`), because every policy on the path is `tilted(ref, r, λ)`.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
 - Two bridges for first-time readers reuse the labs' data: `dpo/OnePreference` (ch.4 → 5, same pair trains a judge or the
   policy) and `distillation/FeedbackCompare` (ch.6 → 7, one score per answer or feedback per token). Keep them free of formulas.
@@ -114,6 +114,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 
 ## Traps already hit
 
+- The CSS `font:` shorthand resets `font-variant-ligatures`, so `<|` turns into an arrow in the mono font: set `font-family` and `font-size`.
 - `<output>` is a labelable element: inside a wrapping `<label>` it takes the label and the `<input>` after it has no accessible name. Use `for`/`id`.
 
 - Conclusions that outran their sources: a general law drawn from two unrelated studies (LIMA + Tülu 3 → “style is cheap”),

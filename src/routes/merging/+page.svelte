@@ -1,26 +1,44 @@
 <script lang="ts">
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
 	import Tex from '#lib/components/Tex.svelte';
 	import MergeLab from './MergeLab.svelte';
+	import MergeTour from './MergeTour.svelte';
 	import SlerpFigure from './SlerpFigure.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="merging">
 	{#snippet hero()}
-		<MergeLab />
+		<MergeTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Four merging methods, up to 12 disputed weights, and what each skill loses."
+		>
+			<MergeLab />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="fine-tuning-as-a-movement">Fine-tuning as a movement</h2>
 	<p>
 		A fine-tuned model is the base model plus a change. Write all the weights as one long vector,
 		and that change is a vector too, called the <strong>task vector</strong>
-		<Cite id="task-arithmetic" />:
+		<Cite id="task-arithmetic" />. To merge, add the task vectors of several models back to the
+		base, scaled by how strongly you want them.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\tau = \theta_\text{fine-tuned} - \theta_\text{base} \qquad\qquad \theta_\text{merged} = \theta_\text{base} + \lambda \sum_i \tau_i`}
-	/>
+	<Fold
+		><Tex
+			display
+			expr={String.raw`\tau = \theta_\text{fine-tuned} - \theta_\text{base} \qquad\qquad \theta_\text{merged} = \theta_\text{base} + \lambda \sum_i \tau_i`}
+		/>
+		<p>
+			θ stands for all the weights of a model and τ for the task vector. The sum runs over the
+			models to merge. λ is the strength: with two models, ½ gives the average and 1 the sum.
+		</p></Fold
+	>
 	<p>
 		The methods here are arithmetic on these vectors, with no training. They need models with the
 		same architecture and the same starting point: simple combinations do not work well when the
@@ -82,25 +100,25 @@
 	</ol>
 	<p>
 		In its 2023 experiments, mostly on T5 and image models, it usually did better than plain
-		averaging and adding, though not in every setting <Cite id="ties" at="Table 1" />. Set the demo
+		averaging and adding, though not in every setting <Cite id="ties" at="Table 1" />. Set the lab
 		to 6 or 12 disputed weights and compare it with the others: each weight gets at most one
 		direction, and someone still loses.
 	</p>
 
 	<h2 id="dropping-changes-at-random-dare">Dropping changes at random: DARE</h2>
 	<p>
-		DARE takes one task vector, sets a random share <Tex expr="p" /> of its entries to zero, and divides
-		the rest by <Tex expr="1 - p" />, which keeps the expected value the same. In the paper's tests
-		many SFT models survived the loss of 90% of their changes with little damage, and a 70B math
-		model the loss of 99%. There were exceptions: a 70B instruction model got much worse at 90%. The
-		authors suggest that such sparse vectors also interfere less when merged <Cite id="dare" />.
+		DARE takes one task vector, sets a random share of its entries to zero, and divides the rest by
+		the share that was kept, which keeps the expected value the same. In the paper's tests many SFT
+		models survived the loss of 90% of their changes with little damage, and a 70B math model the
+		loss of 99%. There were exceptions: a 70B instruction model got much worse at 90%. The authors
+		suggest that such sparse vectors also interfere less when merged <Cite id="dare" />.
 	</p>
 	<p>
 		The limit is stated in the same paper. It works when the changes are small, as they usually are
 		after SFT. After continued pretraining the changes are much larger, and DARE may fail <Cite
 			id="dare"
-		/>. DARE is not in the demo: it drops weights at random, and with only 48 the result would
-		mostly be luck.
+		/>. DARE is not in the lab: it drops weights at random, and with only 48 the result would mostly
+		be luck.
 	</p>
 
 	<h2 id="along-the-arc-slerp">Along the arc: SLERP</h2>
@@ -124,7 +142,7 @@
 	<p>
 		Some community models were not averaged but assembled: layers copied from one or more models and
 		stacked into a deeper one, known as “frankenmerging” <Cite id="mergekit" />. No weights are
-		mixed, so none of the formulas above apply.
+		mixed, so none of the methods above apply.
 	</p>
 
 	<h2 id="merging-in-official-releases">Merging in official releases</h2>
@@ -144,12 +162,11 @@
 
 	<h2 id="is-a-merge-better-measure-it">Is a merge better? Measure it</h2>
 	<p>
-		Merging needs no training, but it does need evaluation: weights such as
-		<Tex expr={String.raw`\lambda`} /> are usually chosen on held-out data <Cite
-			id="task-arithmetic"
-		/>. Scores also deserve some suspicion. In January 2024 a merged model ranked first among 7B
-		models on the Open LLM Leaderboard <Cite id="dare" />. Hugging Face's own notes say that merged
-		models can show superior test results that do not always carry over to real use <Cite
+		Merging needs no training, but it does need evaluation: the strength given to each change is
+		usually chosen on held-out data <Cite id="task-arithmetic" />. Scores also deserve some
+		suspicion. In January 2024 a merged model ranked first among 7B models on the Open LLM
+		Leaderboard <Cite id="dare" />. Hugging Face's own notes say that merged models can show
+		superior test results that do not always carry over to real use <Cite
 			id="hf-leaderboard-faq"
 		/>.
 	</p>

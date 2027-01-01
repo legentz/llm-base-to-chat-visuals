@@ -4,11 +4,22 @@
 	import Tex from '#lib/components/Tex.svelte';
 	import PackingDemo from './PackingDemo.svelte';
 	import SftLab from './SftLab.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
+	import SftTour from './SftTour.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="sft">
 	{#snippet hero()}
-		<SftLab />
+		<SftTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Change template, mask and example, and watch what each token teaches."
+		>
+			<SftLab />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="same-loss-different-data">Same loss, different data</h2>
@@ -17,25 +28,36 @@
 		What defines it is <strong>the data</strong>: demonstrations of how we want the model to behave.
 		Which tokens count in the loss is a separate choice. In the recipe shown here,
 		<strong>a mask</strong>
-		keeps only the assistant's tokens. Given a prompt <Tex expr="c" /> (system + user turns, template
-		included) and a demonstration
-		<Tex expr="y" />, with <Tex expr="m_t = 1" /> only inside the assistant turn:
+		keeps only the assistant's tokens: the system and user turns are read, but only the demonstrated reply
+		is scored, and the loss is averaged over the scored tokens.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\mathcal{L}_{\text{SFT}}(\theta) = -\frac{1}{\sum_t m_t}\sum_{t} m_t \,\log p_\theta(x_t \mid x_{<t}), \qquad x = (c, y)`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\mathcal{L}_{\text{SFT}}(\theta) = -\frac{1}{\sum_t m_t}\sum_{t} m_t \,\log p_\theta(x_t \mid x_{<t}), \qquad x = (c, y)`}
+		/>
+		<p>
+			Here c is the prompt with its template, y the demonstrated reply and x the two together: x<sub
+				>t</sub
+			>
+			is the token at position t and x<sub>&lt;t</sub> all the tokens before it. The mask m<sub
+				>t</sub
+			>
+			is 1 inside the assistant turn and 0 elsewhere. p<sub>θ</sub> is the probability the model gives
+			to the right token.
+		</p>
+	</Fold>
 	<p>
 		In Hugging Face code the masked positions get the label <code>-100</code>, which PyTorch's
 		cross-entropy ignores. In TRL the choice depends on the dataset and the settings. By default the
 		loss covers the whole sequence for plain conversations, and only the completion for
-		prompt–completion pairs. <code>assistant_only_loss=True</code> gives almost the mask of the
-		demo. With Qwen3, TRL also counts the line break after <code>&lt;|im_end|&gt;</code>, and it
-		leaves out the empty think block if the example sets <code>enable_thinking=False</code>
+		prompt–completion pairs. <code>assistant_only_loss=True</code> gives almost the mask shown here.
+		With Qwen3, TRL also counts the line break after <code>&lt;|im_end|&gt;</code>, and it leaves
+		out the empty think block if the example sets <code>enable_thinking=False</code>
 		<Cite id="trl-qwen3-template" />. The option relies on
 		<code>{'{% generation %}'}</code> markers in the chat template to know where assistant text
 		starts and ends; TRL patches the templates of known families such as Qwen3 for you
-		<Cite id="trl-sft" />. Turn the switch off in the demo: now the model would also be trained to
+		<Cite id="trl-sft" />. Turn the switch off in the lab: now the model would also be trained to
 		<em>write the user's messages</em>, which is usually not the goal for an assistant. Even then 39
 		of the 40 tokens in the default view count, not 40: the first one has nothing before it to be
 		predicted from.
@@ -52,8 +74,8 @@
 		ends each turn with
 		<code>&lt;|eot_id|&gt;</code>. Its 3.1 template always opens with a system turn containing
 		“Cutting Knowledge Date: December 2023” and “Today Date: …” lines, even when you give no system
-		message. The demo renders that too. At inference, <code>add_generation_prompt=True</code>
-		appends the assistant header, so the model's next token starts the reply. Switch the demo to
+		message. The lab renders that too. At inference, <code>add_generation_prompt=True</code>
+		appends the assistant header, so the model's next token starts the reply. Switch the lab to
 		<em>Inference prompt</em> to see it.
 	</p>
 	<p>
@@ -71,7 +93,7 @@
 	<h3 id="learning-to-stop">Learning to stop</h3>
 	<p>
 		The end-of-turn token (<code>&lt;|im_end|&gt;</code> or <code>&lt;|eot_id|&gt;</code>) is
-		<em>inside</em> the trainable span. Ordinary documents don't contain that token, so the demo
+		<em>inside</em> the trainable span. Ordinary documents don't contain that token, so the lab
 		starts it near zero (look at the “does it stop?” bars at step 0). Those values are illustrative:
 		a base model whose pretraining data included chat-formatted text can start higher. SFT pushes it
 		close to 1, and that alone fixes the never-stopping behaviour from chapter 1. The stop token
