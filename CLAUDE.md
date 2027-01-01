@@ -50,6 +50,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - RLVR is where the reward comes from, GRPO how to learn from it: Tülu 3 ran RLVR with PPO, GRPO was introduced with a
   learned reward model. Toy (`math/grpo.ts`, `data/rlvr.ts`): checkers are real functions on the text; all 8 seeds of the
   lax checker end with pass > 95% and solved well below it (`grpo.spec.ts`). Population std here, sample std in TRL.
+- Distillation: forward KL = KL(teacher‖student) covers, reverse = KL(student‖teacher) concentrates. Cross-entropy on
+  sampled text estimates forward KL. Hinton's loss with α is a modern rewriting, not the paper's formula. Toys in
+  `math/distill.ts`: reverse-KL fit started at exactly 0 sits on a saddle, so the page only offers left/right starts.
 - LoRA: ΔW = (α/r)·B·A, B initialised to 0, so ΔW = 0 at step 0. Trainable params per matrix = r·(d_in + d_out).
   Qwen3-8B shapes in `lora.ts` come from its config.json (8,190,735,360 params, untied embeddings; pinned in tests).
   Memory excludes activations: full FT 12 B/param (16 with fp32 master); adapters 16 B/param (fp32 w+grad+Adam);

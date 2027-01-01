@@ -1,98 +1,220 @@
-# Distillation: from logit matching to on-policy, multi-teacher
+# Distillation: verified evidence (checked 2027-01-01)
 
-Research notes, verified 2026-11-09 against arXiv full text and official pages. UNVERIFIED marks unchecked items.
+Sources downloaded to /private/tmp/claude-501/s/777539753178/scratchpad/ev79/ (pdf/, txt/, web/). Quotes are copied from pdftotext / page text; line breaks and hyphenation joined, math symbols transliterated.
 
-## 1. Logit knowledge distillation (Hinton, Vinyals, Dean 2015, arXiv 1503.02531)
+## Claims
 
-- Raise the softmax temperature $T$ so the teacher gives "suitably soft" targets, and train the student at the same $T$. Matching logits is a special case.
-- Soft distribution: $p_i^{(T)}=\frac{\exp(z_i/T)}{\sum_j\exp(z_j/T)}$.
-- Loss: $\mathcal L=(1-\alpha)\,\mathrm{CE}(y,\sigma(z_s))+\alpha\,T^2\,\mathrm{KL}\big(p_T^{teacher}\,\|\,p_T^{student}\big)$.
-- Soft-target gradients scale as $1/T^2$, so the paper multiplies them by $T^2$ when mixing with hard-label loss. It also found a considerably lower weight on the hard-target term worked best.
-- KL direction: teacher first, so this is forward KL: $\mathrm{KL}(P\|Q)=\sum_c P(c)\log\frac{P(c)}{Q(c)}$. Minimising it is cross-entropy against the teacher distribution (mass-covering).
-- LLM version: apply per token over the vocabulary of the teacher's context (needs a shared tokenizer).
+### Logit distillation (Hinton)
 
-## 2. Sequence-level KD (Kim & Rush 2016, arXiv 1606.07947)
+D1. Claim: Distillation raises the softmax temperature T so the teacher's output becomes a softer distribution, which the student is trained to match at the same T; after training the student uses T = 1.
+Quote: "qi = exp(zi /T) / Σj exp(zj /T) (1) where T is a temperature that is normally set to 1. Using a higher value for T produces a softer probability distribution over classes." and "The same high temperature is used when training the distilled model, but after it has been trained it uses a temperature of 1."
+Source: arXiv:1503.02531 §2. Scope: classification (MNIST, speech, image), 2015, not LLMs.
 
-- Word-level KD matches the teacher's per-position distributions on gold sequences. Sequence-level KD trains the student on the teacher's beam-search output (the highest-scoring sequence), which approximates the teacher's sequence distribution by its mode.
-- Third variant, sequence-level interpolation: pick the beam candidate most similar to the gold target.
-- Result (NMT): a 2x500 LSTM student roughly matches a 4x1000 LSTM teacher.
-- This is the ancestor of modern "SFT on teacher outputs", which is the dominant LLM recipe.
+D2. Claim: When true labels are available, the paper mixes a soft-target cross-entropy (at temperature T) with a hard-label cross-entropy (at T = 1), and found a much lower weight on the hard-label term worked best.
+Quote: "use a weighted average of two different objective functions. The first objective function is the cross entropy with the soft targets and this cross entropy is computed using the same high temperature ... The second objective function is the cross entropy with the correct labels. ... We found that the best results were generally obtained by using a condiderably lower weight on the second objective function." (typo "condiderably" is in the paper)
+Source: §2. Scope: as D1.
 
-## 3. Distilling reasoning traces by SFT (DeepSeek-R1, arXiv 2501.12948)
+D3. Claim: Soft-target gradients shrink as 1/T², so they are multiplied by T² when combined with hard targets.
+Quote: "Since the magnitudes of the gradients produced by the soft targets scale as 1/T2 it is important to multiply them by T2 when using both hard and soft targets. This ensures that the relative contributions of the hard and soft targets remain roughly unchanged if the temperature used for distillation is changed"
+Source: §2.
+Note for the site: L = (1−α)·CE(y, σ(z_s)) + α·T²·KL(p_T^teacher ‖ p_T^student) is a CONVENTIONAL REWRITING, not the paper's formula: the paper writes cross-entropy (same gradient as KL since the teacher is fixed) and no α. Label it so.
 
-- About 800k curated samples from R1 (about 600k reasoning plus about 200k non-reasoning), used for plain SFT with no RL stage on the students: 2-3 epochs, max length 32,768, batch size 64, cosine decay to 1/10 of the initial lr.
-- Six released students (Table 6, base model and initial lr):
+D4. Claim: The relative probabilities the teacher gives to wrong classes carry information about how it generalizes.
+Quote: "The relative probabilities of incorrect answers tell us a lot about how the cumbersome model tends to generalize."
+Source: §1. The phrase "dark knowledge" does not appear in the extracted text I quote here; do not attribute that phrase to this paper.
 
-| Student              | Base                   | lr   |
-| -------------------- | ---------------------- | ---- |
-| R1-Distill-Qwen-1.5B | Qwen2.5-Math-1.5B      | 1e-4 |
-| R1-Distill-Qwen-7B   | Qwen2.5-Math-7B        | 8e-5 |
-| R1-Distill-Qwen-14B  | Qwen2.5-14B            | 7e-5 |
-| R1-Distill-Qwen-32B  | Qwen2.5-32B            | 6e-5 |
-| R1-Distill-Llama-8B  | Llama-3.1-8B           | 5e-5 |
-| R1-Distill-Llama-70B | Llama-3.3-70B-Instruct | 2e-5 |
+D5 (optional, UI toy). Logits [5, 3, 1, 0.5]: T=1 → [0.859, 0.116, 0.016, 0.010]; T=4 → [0.435, 0.264, 0.160, 0.141]. My computation; illustrative.
 
-- Later example: DeepSeek-R1-0528-Qwen3-8B. The HF card says the chain-of-thought of R1-0528 was distilled to post-train Qwen3 8B Base, +10.0% on AIME 2024 over Qwen3 8B, matching Qwen3-235B-thinking (card claim).
-- Note: this is hard-label (sampled token) distillation, not logit matching. Student never sees teacher probabilities. See rlvr.md for Yue et al., who report that distillation can add reasoning patterns that RLVR alone does not.
+D6 (optional). DistilBERT applied distillation during pre-training: 40% smaller, 60% faster, retaining 97% of language understanding capability.
+Quote: "it is possible to reduce the size of a BERT model by 40%, while retaining 97% of its language understanding capabilities and being 60% faster."
+Source: arXiv:1910.01108 abstract. Scope: BERT encoder, GLUE-type evaluation.
 
-## 4. On-policy distillation (GKD, Agarwal et al. 2024, arXiv 2306.13649, ICLR 2024)
+### Sequence-level KD
 
-- Problem: SFT-style distillation trains on a fixed set of teacher outputs, but at inference the student conditions on its own (possibly flawed) prefixes (train/inference mismatch).
-- GKD: sample sequences from the student, and use the teacher's token probabilities as labels on those sequences. Divergence is a free choice:
-  - forward KL (mean-seeking), reverse KL (mode-seeking), or generalized JSD (interpolates).
-  - Paper states forward KL under an empirical distribution equals maximum likelihood, and that with capacity mismatch reverse KL is mode-seeking and forward KL mean-seeking.
-- Generalised objective with student sampling fraction $\lambda$: $\mathcal L(\theta)=(1-\lambda)\,\mathbb E_{(x,y)\sim D}[D(P_T\|P_S^\theta)(y|x)]+\lambda\,\mathbb E_{x}\,\mathbb E_{y\sim P_S(\cdot|x)}[D(P_T\|P_S^\theta)(y|x)]$. I wrote this from the paper's description (supervised-data term mixed with an on-policy term), so check exact notation before publishing: UNVERIFIED notation.
-- Covers summarisation, translation, arithmetic reasoning with T5 students.
+D7. Claim: Sequence-level KD trains the student on the teacher's beam-search output, as an approximation of the mode of the teacher's distribution over whole sequences.
+Quote: "Observing that finding the mode is itself intractable, we use beam search to find an approximation." ... "sequence-level knowledge distillation suggests to: (1) train a teacher model, (2) run beam search over the training set with this model, (3) train the student network with cross-entropy on this" (sentence continues in the paper: new dataset)
+Source: arXiv:1606.07947 §3.2. Scope: LSTM neural machine translation.
 
-## 5. Thinking Machines "On-Policy Distillation" (Kevin Lu et al., 27 Oct 2025)
+D8. Claim: With it, a 2×500 LSTM roughly matched a 4×1000 LSTM teacher on translation.
+Quote: "we are able to learn a 2 × 500 LSTM that roughly matches the performance of the full system."
+Source: §1. Scope: NMT only. (Calling SeqKD the "ancestor" of SFT on teacher outputs is our framing; GKD supports the equivalence: "SeqKD maximizes the likelihood of high probability sequences generated by the teacher, and can be viewed as supervised FT on teacher-generated outputs." arXiv:2306.13649 §3.)
 
-- Student samples rollouts; frozen teacher scores each token; reward at each token is the negative per-token reverse KL, with discount 0.
-- $$\mathrm{KL}(\pi_\theta\|\pi_{T})=\mathbb E_{x\sim\pi_\theta}\big[\log\pi_\theta(x_{t+1}|x_{1..t})-\log\pi_T(x_{t+1}|x_{1..t})\big],\qquad A_t=-\big(\log\pi_\theta-\log\pi_T\big)$$
-- Positioning table: SFT = off-policy and dense; RL = on-policy and sparse; on-policy distillation = on-policy and dense.
-- Numbers from the post (Qwen3-8B-Base student, Qwen3-32B teacher): from a 400K-prompt SFT checkpoint at 60% AIME'24, on-policy distillation reaches 70% in about 150 steps (about 77K prompts, 4 samples each). Estimated 9-30x less FLOPs than extending SFT to 2M prompts, depending on whether teacher sampling cost is counted.
-- Personalisation case: mid-training on internal documents dropped IF-eval 85% to 45%, and distilling from the earlier Qwen3-8B recovered 83% while keeping the knowledge gain (internal QA 41%).
-- Reverse KL is mode-seeking (GKD paper) and can be estimated from the single sampled token at each position. The claim that it is hard to reward-hack is from memory of the post: UNVERIFIED.
+### Forward vs reverse KL
 
-## 6. Qwen3 strong-to-weak distillation (arXiv 2505.09388)
+D9. Claim: Forward KL is KL(teacher‖student); reverse KL is KL(student‖teacher).
+Quote: "we refer to DKL(P∥Q) as the forward KL while DKL(Q∥P) as the reverse KL between P and Q."
+Source: arXiv:2306.13649 §3 preliminaries (P = target).
 
-- Applies to 0.6B, 1.7B, 4B, 8B, 14B dense and Qwen3-30B-A3B. Flagships (235B-A22B, 32B) use the 4-stage pipeline.
-- Phase 1, off-policy: teacher outputs in both /think and /no_think modes are used for response distillation, to give basic reasoning and mode switching.
-- Phase 2, on-policy: the student generates in either mode, then is fine-tuned by aligning its logits with a teacher (Qwen3-32B or Qwen3-235B-A22B) to minimise KL.
-- Claims: better Pass@1 and Pass@64 than RL, with 1/10 of the GPU hours of the four-stage recipe.
-- Table 21 (Qwen3-8B, starting from the same off-policy distilled checkpoint):
+D10. Claim: When the student cannot represent the teacher exactly, reverse KL tends to concentrate on some modes (mode-seeking), while forward KL spreads probability to cover all of them (mode-covering).
+Quote: "Reverse KL is mode-seeking as it forces Qθ to be zero where P is zero and hence makes it concentrate on one of the modes (last plot). However, forward KL is mode-covering as it ensures that there is some mass under Qθ wherever there is some mass under P."
+Source: GKD Figure A.16 caption (Appendix A.7). Scope: Gaussian toy, capacity mismatch.
 
-| Method                   | AIME'24 (pass@64) | AIME'25 (pass@64) | GPU hours |
-| ------------------------ | ----------------- | ----------------- | --------- |
-| Off-policy distillation  | 55.0 (90.0)       | 42.8 (83.3)       | n/a       |
-| + RL                     | 67.6 (90.0)       | 55.5 (83.3)       | 17,920    |
-| + On-policy distillation | 74.4 (93.3)       | 65.5 (86.7)       | 1,800     |
+D11. Claim: MiniLLM argues forward KL makes a small student over-estimate regions the teacher considers very unlikely, and uses reverse KL instead.
+Quote: "We first replace the forward Kullback-Leibler divergence (KLD) objective in the standard KD approaches with reverse KLD, which is more suitable for KD on generative language models, to prevent the student model from overestimating the low-probability regions of the teacher distribution."
+Source: arXiv:2306.08543 abstract. Scope: instruction following, 120M–13B models (GPT-2, GPT-J, OPT, LLaMA families).
 
-- RL did not improve pass@64; on-policy distillation did (AIME'24 90.0 to 93.3).
+D12. Claim: Which divergence works best appears to depend on the task.
+Quote: "Our experiments indicate that optimal divergence seems to be task-dependent."
+Source: GKD §3.1. Related: "generalized JSD divergences perform better than forward or reverse KL but their performance gap reduces when using a larger student" (§4, WMT ablation, T5).
 
-## 7. Multi-Teacher On-Policy Distillation (MOPD), MiMo-V2-Flash (Xiaomi, arXiv 2601.02780, Jan 2026)
+### GKD / on-policy distillation
 
-- Verified in the paper. Model: 309B MoE, 15B active, pre-trained on 27T tokens.
-- Domain-specialist teachers (e.g. trained by large-scale RL) provide dense token-level rewards, and the student learns on its own samples. Teacher is chosen by prompt domain $\pi_{domain_x}$.
-- Reverse-KL loss: $\mathcal L=-\mathbb E_{x\sim D,\,y_t\sim\pi_\theta}\log\frac{\pi_{domain_x}(y_t|x,y_{<t})}{\pi_\theta(y_t|x,y_{<t})}$.
-- Implemented as RL with per-token advantage $\hat A_{MOPD,t}=\mathrm{sg}\big[\log\frac{\pi_{domain_x}}{\pi_\theta}\big]$, training-inference importance weight $w_t$ with tokens outside $[\epsilon_{low},\epsilon_{high}]$ masked (weight 0). The text adds that outcome-reward advantages are combined by default (details not read).
-- Pipeline: SFT, then domain-specific RL to train teachers, then MOPD merges them into one student. Purpose: avoid capability imbalance (one skill regressing as another improves).
-- Other claims (card-level): comparable to DeepSeek-V3.2 and Kimi-K2 with about 1/2 and 1/3 of their total parameters.
+D13. Claim: Distilling on a fixed set of outputs creates a mismatch: at inference the student conditions on its own prefixes.
+Quote: "current KD methods for auto-regressive sequence models suffer from distribution mismatch between output sequences seen during training and those generated by the student during inference."
+Source: arXiv:2306.13649 abstract.
 
-## Suggested visuals
+D14. Claim (exact objective): L_GKD(θ) = (1−λ)·E_(x,y)∼(X,Y)[D(p_T‖p_S^θ)(y|x)] + λ·E_x∼X E_y∼p_S(·|x)[D(p_T‖p_S^θ)(y|x)], λ∈[0,1] the fraction of student-generated data; no gradient through the student's sampling.
+Quote: "LGKD(θ) := (1 − λ)E(x,y)∼(X,Y)[D(pT∥pθS)(y|x)] + λE x∼X E y∼pS(·|x)[D(pT∥pθS)(y|x)]" and "λ ∈ [0, 1] is a hyper-parameter that controls the student data fraction ... we do not backpropagate gradients through the student's sampling process."
+Per-sequence D is the average over positions: "D(pT∥pθS)(y|x) := (1/Ly) Σn=1..Ly D(pT(·|y<n, x)∥pθS(·|y<n, x))" (Eq. 2).
+Source: §3, §3.1. This RESOLVES the old "UNVERIFIED notation". In Algorithm 1, λ is applied by drawing u∼Uniform(0,1) per step: a whole batch is on-policy if u ≤ λ.
 
-1. Temperature slider: logits [5.0, 3.0, 1.0, 0.5], T=1 gives about [0.86, 0.12, 0.016, 0.010]; T=4 gives about [0.43, 0.26, 0.16, 0.14]. Show dark knowledge appearing in the tail.
-2. Forward vs reverse KL: bimodal teacher (0.45, 0.10, 0.45 over three tokens) and a unimodal student; show forward KL spreading mass and reverse KL picking one mode.
-3. Off-policy vs on-policy diagram: student's own prefix (arrow) versus teacher's prefix; color tokens by per-token reverse KL (a token with $\log\pi_\theta-\log\pi_T=+2.1$ gets negative advantage).
-4. Bar chart of Qwen3-8B Table 21: GPU hours 17,920 vs 1,800 against AIME'24 67.6 vs 74.4.
-5. Pipeline strip: R1 -> 800k samples -> SFT -> six students; versus MOPD with N teachers feeding one student.
+D15. Claim: In GKD's experiments on-policy data clearly helped.
+Quote: "using purely on-policy and mixed data distributions consistently outperform GKD variants only using a fixed supervised dataset"
+Source: §4. Scope: T5 students (summarization, translation, GSM8K), with students first supervised-fine-tuned: "we start from student models that have undergone supervised FT."
 
-## References
+D16. Claim: TRL implements GKD with lmbda (on-policy fraction), beta (0 = approximately forward KL, 1 = approximately reverse KL) and seq_kd.
+Quote: "When `beta=0.0` the loss approximates forward KL divergence, while for `beta=1.0` the loss approximates reverse KL divergence."
+Source: trl docs/source/gkd_trainer.md (main); class is trl.experimental.gkd.GKDTrainer (experimental).
 
-1. Hinton, Vinyals, Dean. "Distilling the Knowledge in a Neural Network." 2015. https://arxiv.org/abs/1503.02531
-2. Kim, Rush. "Sequence-Level Knowledge Distillation." EMNLP 2016. https://arxiv.org/abs/1606.07947
-3. Agarwal, Vieillard, Zhou, Stanczyk, Ramos, Geist, Bachem. "On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes." ICLR 2024. https://arxiv.org/abs/2306.13649
-4. DeepSeek-AI. "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning." 2025. https://arxiv.org/abs/2501.12948
-5. DeepSeek-AI. Model card, DeepSeek-R1-0528-Qwen3-8B. 2025. https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
-6. Lu, Kevin, et al. (Thinking Machines Lab). "On-Policy Distillation." 27 Oct 2025. https://thinkingmachines.ai/blog/on-policy-distillation/
-7. Qwen Team. "Qwen3 Technical Report." 2025. https://arxiv.org/abs/2505.09388
-8. LLM-Core Xiaomi. "MiMo-V2-Flash Technical Report." 2026. https://arxiv.org/abs/2601.02780
+### Thinking Machines "On-Policy Distillation" (blog, 27 Oct 2025; not peer reviewed)
+
+D17. Claim: The student samples, the teacher scores each token, and the per-token advantage is the negative of (student log-prob − teacher log-prob); they use discount 0.
+Quote: "We set the per-token advantage to the negative reverse KL" ; "reverse_kl = sampled_logprobs - teacher_logprobs" ; "we use a discount factor of zero"
+Note: it is a single-sample estimate of the per-token reverse KL at the sampled token; the teacher only needs log-probs of those tokens.
+
+D18. Claim: SFT = off-policy + dense; RL = on-policy + sparse; on-policy distillation = on-policy + dense.
+Quote: table "Method / Sampling / Reward signal" with exactly those three rows.
+
+D19. Claim: The authors describe reverse KL as "unhackable" only relative to the teacher's own judgement.
+Quote: "unlike most reward models in practice, the reverse KL is “unhackable” in the sense that low KL always corresponds to a high probability of desirable behavior from the teacher model's point of view."
+RESOLVES old "from memory" UNVERIFIED. Publish only with the "from the teacher's point of view" qualifier.
+
+D20. Claim: In their math experiment (Qwen3-8B-Base student, starting from a 400K-prompt SFT checkpoint at 60% AIME'24), on-policy distillation reached 70% in about 150 steps (~77K prompts, 4 samples each). The teacher in that run was Qwen3-8B, not Qwen3-32B.
+Quotes: "Starting from the 400k SFT checkpoint, on-policy distillation achieves an AIME’24 of 70% in about 150 steps." ; "150 steps corresponds to about 77K prompts; we train with 4 samples per prompt." ; "We actually use Qwen3-8B as a teacher, as it performs slightly better. However, for the purpose of comparing compute, we can still measure the FLOPs of the 32B model."
+Caveat: the post's intro sentence and setup say "using Qwen3-32B as a teacher"; the footnote overrides it. Single benchmark (AIME'24).
+
+D21. Claim: They estimate a 9–30× FLOPs reduction versus extending SFT to 2M prompts; the 2M/70% SFT point is an extrapolation, not a run.
+Quotes: "Extrapolating the log-linear trend, we estimate that the model would achieve 70% on AIME’24 at approximately 2M prompts." ; "We find a baseline cost reduction of 9x when the SFT dataset is given" ; "If we include the full cost of the teacher model in off-policy distillation ... the total cost reduction is about 30x."
+Caveat: FLOPs, not wall-clock; teacher FLOPs computed for the 32B model although Qwen3-8B was the teacher.
+
+D22. Claim: In their internal-documents experiment, IF-eval was 85% for Qwen3-8B, 45% after mid-training on documents only, 79% after mid-training on a 70% documents mix, and 83% after then distilling from the original Qwen3-8B (internal QA 18 / 43 / 36 / 41%).
+Quote (table): "Qwen3-8B 18% 85% | + midtrain (100%) 43% 45% | + midtrain (70%) 36% 79% | + midtrain (70%) + distill 41% 83%"
+Caveat: distillation was run on the 70% model, NOT on the 45% one. Private dataset, not reproducible. Columns are (internal QA, IF-eval).
+
+D23 (optional). "SFT on a model's own samples degraded IF-eval" ("Running SFT on top of Qwen3-32B’s own samples degrades performance."). The authors' explanation is explicitly only "A possible explanation".
+
+D24. The post notes (update June 2026) that the teacher/student used have been retired from Tinker; cookbook recipes now use Qwen3.5 models. Quote: "Update (June 2026): The teacher (Qwen3-32B) and student (Qwen3-8B-Base) used here have since been retired from the Tinker model lineup."
+
+### Qwen3 strong-to-weak
+
+D25. Claim: Qwen3-0.6B, 1.7B, 4B, 8B, 14B and 30B-A3B were post-trained by strong-to-weak distillation.
+Quote: "encompassing 5 dense models (Qwen3-0.6B, 1.7B, 4B, 8B, and 14B) and one MoE model (Qwen3-30B-A3B)."
+Source: arXiv:2505.09388 §4.5.
+
+D26. Claim: Phase 1 is off-policy response distillation from teacher outputs in /think and /no_think modes; phase 2 is on-policy: the student generates and its logits are aligned with a teacher (Qwen3-32B or Qwen3-235B-A22B) by minimising KL.
+Quote: "(1) Off-policy Distillation: At this initial phase, we combine the outputs of teacher models generated with both /think and /no think modes for response distillation. ... (2) On-policy Distillation: ... The student model is then fine-tuned by aligning its logits with those of a teacher model (Qwen3-32B or Qwen3-235B-A22B) to minimize the KL divergence."
+Source: §4.5. The report does not state the KL direction, temperature, or which teacher goes with which student. Do not add them.
+
+D27. Claim (Table 21, Qwen3-8B; AIME pass values with pass@64 in parentheses):
+| Method | AIME'24 | AIME'25 | MATH500 | LiveCodeBench v5 | MMLU-Redux | GPQA-D | GPU h |
+| Off-policy distillation | 55.0 (90.0) | 42.8 (83.3) | 92.4 | 42.0 | 86.4 | 55.6 | - |
+| + Reinforcement learning | 67.6 (90.0) | 55.5 (83.3) | 94.8 | 52.9 | 86.9 | 61.3 | 17,920 |
+| + On-policy distillation | 74.4 (93.3) | 65.5 (86.7) | 97.0 | 60.3 | 88.3 | 63.3 | 1,800 |
+Quote: "both starting from the same off-policy distilled 8B checkpoint. For simplicity, we focus solely on math and code-related queries in this comparison." ; "distillation achieves significantly better performance than reinforcement learning while requiring approximately only 1/10 of the GPU hours." ; "reinforcement learning does not lead to any improvement in pass@64 scores."
+Source: §4.6, Table 21. Caveat: vendor self-report, one student size, math/code queries only; teacher cost of producing logits/RL reward setup not broken down.
+
+### DeepSeek-R1 distilled models
+
+D28. Claim: DeepSeek fine-tuned open models with plain supervised fine-tuning (no RL) on 800k samples built from DeepSeek-R1 and DeepSeek-V3 pipeline data: about 600k reasoning and about 200k non-reasoning.
+Quotes: "we fine-tune open-source foundation models such as Qwen ... and LLaMA ... using a curated dataset comprising 800,000 samples generated with DeepSeek-R1." ; "For distilled models, we apply only SFT and do not include an RL stage" ; "we collect about 600k reasoning-related training samples." ; "we collected a total of approximately 200k training samples that are unrelated to reasoning."
+Source: arXiv:2501.12948 v2 (Jan 2026), Appendix F and B.3.3.
+IMPORTANT internal tension: Appendix B.3.3 says reasoning data is sampled "from the checkpoint of the first-stage RL training" with rejection sampling (only correct answers kept), and the non-reasoning 200k reuses DeepSeek-V3 SFT data / V3 pipeline. Safe wording: "about 800k curated samples (≈600k reasoning traces, ≈200k non-reasoning)"; avoid "all 800k were written by R1".
+
+D29. Claim: This is training on the teacher's text, not matching its probabilities.
+Quote: "the straightforward distillation of outputs from DeepSeek-R1" (Appendix F) + "we fine-tune the corresponding base model for 2–3 epochs using the 800k data" (B.4.3). "Not logit matching" is our inference from these (SFT on samples); no sentence in the paper says "no logits".
+
+D30. Claim: Six students (B.4.3, Table 6): Qwen2.5-Math-1.5B (lr 1e-4), Qwen2.5-Math-7B (8e-5), Qwen2.5-14B (7e-5), Qwen2.5-32B (6e-5), Llama-3.1-8B (5e-5), Llama-3.3-70B-Instruct (2e-5). 2–3 epochs, max length 32,768, batch 64, cosine decay to one tenth.
+Note: five start from base models, the 70B starts from an Instruct model.
+
+D31 (optional). DeepSeek-R1-Distill-Qwen-32B scored 72.6 AIME 2024 vs 47.0 for Qwen2.5-32B-Zero (same size base trained with large-scale RL).
+Quote: "DeepSeek-R1-Distill-Qwen-32B, which is distilled from DeepSeek-R1, performs significantly better than Qwen2.5-32B-Zero across all benchmarks." (Table 16). Caveat: one lab's recipes and budgets.
+
+D32. Claim: DeepSeek-R1-0528-Qwen3-8B was post-trained from Qwen3 8B Base with chain-of-thought from R1-0528.
+Quote (HF card): "we distilled the chain-of-thought from DeepSeek-R1-0528 to post-train Qwen3 8B Base, obtaining DeepSeek-R1-0528-Qwen3-8B. This model achieves state-of-the-art (SOTA) performance among open-source models on the AIME 2024, surpassing Qwen3 8B by +10.0% and matching the performance of Qwen3-235B-thinking."
+Caveat: vendor claim at time of release; AIME 2024 only.
+
+### MOPD (MiMo-V2-Flash)
+
+D33. Claim: MiMo-V2-Flash distils several domain-specialist teachers into one student on-policy; the student samples, the teacher for the prompt's domain supplies token-level rewards (reverse KL).
+Quote: "domain-specialized teachers (e.g., trained via large-scale reinforcement learning) provide dense and token-level reward" ; "The student model samples from its own evolving distribution and receives token-level supervision from domain-specific teachers through KL divergence rewards"
+Source: arXiv:2601.02780 v2, §4. Advantage Â = sg[log π_domain/π_θ] (Eq. 8) with truncated importance weights (weight 0 outside [ε_low, ε_high], Eq. 7-8); outcome-reward advantages are added by default: Â + α·Â_ORM (Eq. 9). RESOLVES "details not read".
+D34. Nuance for "no capability trade-off": Table 7 shows student minus best teacher from +4.1 to −6.3 (BrowseComp 51.7→45.4; Arena-Hard creative writing −3.9). The paper's sentence "MOPD preserves peak performance of the strongest teacher across all domains" is contradicted by its own table: do not repeat it.
+Model size quote: "309B total parameters and 15B active parameters"; "pre-trained on 27 trillion tokens".
+
+### Access requirements and tokenizers
+
+D35. Claim: Logit/token-probability distillation needs the teacher's probabilities; training on sampled text needs only the text. Sampled sequences estimate the teacher distribution.
+Quote: "We can use the teacher’s full next-token distribution at each step (often called “logit distillation”) or just sample given sequences. In practice, sampling sequences provides an unbiased estimation of the teacher’s distribution and arrives at the same objective." (TM blog)
+Caveat: "same objective" holds in expectation (forward KL); finite samples differ. For on-policy distillation: "Querying the teacher’s log probabilities also requires just a single forward pass".
+And GKD: "the student receives token-specific feedback from the teacher's logits".
+
+D36. Claim: Standard logit distillation usually requires teacher and student to share a tokenizer.
+Quote: "these logit-based methods usually require the teacher and student models to share the same tokenizer, which limits their applicability across different model families."
+Source: Boizard et al., arXiv:2402.12030 abstract (TMLR 2025). They propose Universal Logit Distillation (optimal transport) as a workaround, so do not say it is impossible. Text-only (sequence-level) distillation has no such constraint (our inference).
+
+### Limits of imitation
+
+D37. Claim: Gudibande et al. found that models fine-tuned on ChatGPT outputs looked competitive to crowd raters but closed little to none of the gap to ChatGPT on targeted tasks not well covered by the imitation data: they copied style more than factuality.
+Quotes: "imitation models close little to none of the gap from the base LM to ChatGPT on tasks that are not heavily supported in the imitation data." ; "imitation models are adept at mimicking ChatGPT’s style but not its factuality."
+Source: arXiv:2305.15717 abstract, §4.4. Scope: 2023, base LMs 1.5B–13B (LLaMA, GPT-2), ChatGPT teacher, SFT only. The authors themselves say the gap can be bridged "by using more capable base LMs" or very large amounts of data: include that. arXiv preprint (no venue shown on abs).
+
+### Subliminal learning (verified, optional)
+
+D38. Claim: Cloud et al. report that a student fine-tuned on a teacher's seemingly unrelated data (e.g. number sequences) can pick up the teacher's traits, and that the effect was not observed when teacher and student had different base models.
+Quote: "a “student” model trained on this dataset learns T. This occurs even when the data is filtered to remove references to T. ... However, we do not observe the effect when the teacher and student have different base models."
+Source: arXiv:2507.14805 abstract (preprint as shown on arXiv). Scope: constructed traits (animal preferences, misalignment); transmission depends on shared initialisation.
+
+### Licences / terms (primary pages fetched 2027-01-01; terms change, show the date)
+
+D39. DeepSeek-R1 licence permits distillation. Quote: "DeepSeek-R1 series support commercial use, allow for any modifications and derivative works, including, but not limited to, distillation for training other LLMs." (HF card §License; MIT). Distilled Llama-based checkpoints also remain under the Llama licences, Qwen-based derive from Apache-2.0 bases (same section).
+D40. OpenAI consumer terms (effective 1 Jan 2026): you may not "Use Output to develop models that compete with OpenAI." https://openai.com/policies/row-terms-of-use/
+D41. OpenAI Services Agreement (effective 1 Jan 2026) §3.3(e): "except for a Permitted Exception, use Output to develop artificial intelligence models that compete with OpenAI’s products and services". https://openai.com/policies/services-agreement/
+D42. Anthropic Commercial Terms (effective 17 Jun 2025) D.4: "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic". Consumer terms (effective 8 Oct 2025): "To develop any products or services that compete with our Services, including to develop or train any artificial intelligence or machine learning algorithms or models". https://www.anthropic.com/legal/commercial-terms , https://www.anthropic.com/legal/consumer-terms
+D43. Gemini API Additional Terms (page says effective 23 Mar 2026): "You may not use the Services to develop models that compete with the Services". https://ai.google.dev/gemini-api/terms
+D44. Llama 3.1 / 3.3 licences allow training on outputs but require naming: "If you use the Llama Materials or any outputs or results of the Llama Materials to create, train, fine tune, or otherwise improve an AI model, which is distributed or made available, you shall also include “Llama” at the beginning of any such AI model name." https://www.llama.com/llama3_1/license/
+Safe summary: "Some providers' terms forbid using outputs to build competing models; others permit it with conditions. Check the current terms." Not legal advice.
+
+## Do not say
+
+1. "Hinton's loss is (1−α)CE + αT²KL" as a quote: that is a common rewriting (D3).
+2. "GKD shows reverse KL is best" — divergence is task-dependent (D12).
+3. Do not quote GKD §3: "minimizing the reverse and forward KL results in mean and mode-seeking behavior" — the order reads swapped/ambiguous; use Fig. A.16 (D10).
+4. Do not quote MiniLLM related work "forward KLD leads to zero-forcing behavior": it conflicts with standard terminology and the paper's own intro (forward KL is zero-avoiding). Use the abstract (D11).
+5. "Reverse KL cannot be reward-hacked" without "from the teacher's point of view" (D19).
+6. "TM used Qwen3-32B as teacher to reach 70%" (it was Qwen3-8B, D20). "Distillation recovered IF-eval from 45% to 83%" (false, D22).
+7. "On-policy distillation is 10x better than RL" in general: the numbers are one 8B student (Qwen3), math/code, vendor report; TM's 50–100x is a separate special case with teacher = RL-trained same architecture.
+8. "R1-distill models learned R1's probabilities/logits"; "DeepSeek distilled R1 with KD loss"; "all 800k samples came from R1" (D28-29).
+9. "R1-Distill-Llama-70B was built from a base model" (it was Instruct).
+10. "Distillation cannot work across different tokenizers" (D36).
+11. "Imitating a stronger model never works" (D37 scope).
+12. "Subliminal learning happens between any two models" (D38).
+13. "Distilling from a closed API is illegal": these are contractual terms, not statements about law.
+14. "MOPD preserves the best teacher's performance everywhere" (D34).
+15. Do not use the site's "dark knowledge" phrase as a quote from Hinton et al. 2015.
+
+## Bibliography (arXiv abs pages checked)
+
+- Geoffrey Hinton, Oriol Vinyals, Jeff Dean. 2015. "Distilling the Knowledge in a Neural Network". https://arxiv.org/abs/1503.02531 — NIPS 2014 Deep Learning Workshop
+- Victor Sanh, Lysandre Debut, Julien Chaumond, Thomas Wolf. 2019. "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter". https://arxiv.org/abs/1910.01108 — EMC^2 Workshop @ NeurIPS 2019
+- Yoon Kim, Alexander M. Rush. 2016. "Sequence-Level Knowledge Distillation". https://arxiv.org/abs/1606.07947 — EMNLP 2016
+- Yuxian Gu, Li Dong, Furu Wei, Minlie Huang. 2023. "MiniLLM: On-Policy Distillation of Large Language Models". https://arxiv.org/abs/2306.08543 — ICLR 2024 (earlier title: "Knowledge Distillation of Large Language Models", as cited by the TM blog)
+- Rishabh Agarwal, Nino Vieillard, Yongchao Zhou, Piotr Stanczyk, Sabela Ramos, Matthieu Geist, Olivier Bachem. 2023. "On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes". https://arxiv.org/abs/2306.13649 — ICLR 2024
+- Kevin Lu and Thinking Machines Lab. 2025. "On-Policy Distillation". https://thinkingmachines.ai/blog/on-policy-distillation/ — Thinking Machines Lab: Connectionism (doi 10.64434/tml.20251026)
+- An Yang, Anfeng Li, Baosong Yang, et al. 2025. "Qwen3 Technical Report". https://arxiv.org/abs/2505.09388 — arXiv
+- DeepSeek-AI, Daya Guo, Dejian Yang, et al. 2025. "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning". https://arxiv.org/abs/2501.12948 — arXiv (v2 read)
+- DeepSeek-AI. 2025. Model card "DeepSeek-R1-0528-Qwen3-8B". https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+- LLM-Core Xiaomi (Bangjun Xiao et al.). 2026. "MiMo-V2-Flash Technical Report". https://arxiv.org/abs/2601.02780 — arXiv
+- Nicolas Boizard, Kevin El Haddad, Céline Hudelot, Pierre Colombo. 2024. "Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs". https://arxiv.org/abs/2402.12030 — TMLR (01/2025)
+- Arnav Gudibande, Eric Wallace, Charlie Snell, Xinyang Geng, Hao Liu, Pieter Abbeel, Sergey Levine, Dawn Song. 2023. "The False Promise of Imitating Proprietary LLMs". https://arxiv.org/abs/2305.15717 — arXiv
+- Alex Cloud, Minh Le, James Chua, Jan Betley, Anna Sztyber-Betley, Jacob Hilton, Samuel Marks, Owain Evans. 2025. "Subliminal Learning: Language models transmit behavioral traits via hidden signals in data". https://arxiv.org/abs/2507.14805 — arXiv
+- Hugging Face TRL docs, "Generalized Knowledge Distillation Trainer". https://huggingface.co/docs/trl/main/en/gkd_trainer (content read from the repo source docs/source/gkd_trainer.md; rendered URL not fetched)

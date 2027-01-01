@@ -90,7 +90,7 @@ export const chapters: Chapter[] = [
 		short: 'Distill',
 		blurb: 'A big teacher shapes a small student, token by token.',
 		stage: 'efficiency',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'abliteration',

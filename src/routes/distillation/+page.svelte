@@ -1,0 +1,172 @@
+<script lang="ts">
+	import ChapterShell from '#lib/components/ChapterShell.svelte';
+	import Cite from '#lib/components/Cite.svelte';
+	import Tex from '#lib/components/Tex.svelte';
+	import KlDirection from './KlDirection.svelte';
+	import TokenLab from './TokenLab.svelte';
+</script>
+
+<ChapterShell slug="distillation">
+	{#snippet hero()}
+		<TokenLab />
+	{/snippet}
+
+	<h2>Learning from probabilities</h2>
+	<p>
+		In distillation a <strong>student</strong> model learns from the output of a
+		<strong>teacher</strong>, usually a larger or stronger one. The classic version comes from image
+		and speech classifiers. The teacher does not only say which class is right. It gives a
+		probability to every class, and the relative probabilities of the wrong ones say a lot about how
+		it generalises <Cite id="hinton-kd" />. For a language model the classes are the next tokens.
+	</p>
+	<p>
+		A confident teacher puts nearly all the probability on one token, and the rest is hard to see.
+		Hinton et al. therefore soften both models with a temperature <Tex expr="T" /> during training, and
+		return to <Tex expr="T = 1" /> afterwards. When the true labels are available too, the two losses
+		are added. In a notation that is common today:
+	</p>
+	<Tex
+		display
+		expr={String.raw`\mathcal{L} = (1 - \alpha)\, \mathrm{CE}\big(y,\, p_\text{student}\big) + \alpha\, T^2\, \mathrm{KL}\big(p^{(T)}_\text{teacher} \,\|\, p^{(T)}_\text{student}\big)`}
+	/>
+	<p>
+		The factor <Tex expr="T^2" /> is there because the gradients of the soft term shrink as
+		<Tex expr="1/T^2" />. In the paper's experiments a much lower weight on the true labels usually
+		worked best <Cite id="hinton-kd" />.
+	</p>
+
+	<h2>Often you only have the text</h2>
+	<p>
+		Matching probabilities requires access to them, and usually a tokenizer shared by the two
+		models, although there are methods that work around that <Cite id="uld" />. The simpler route is
+		to let the teacher write answers and train the student on them. That is plain SFT, as in chapter
+		2, with a model as the author. A 2016 paper on machine translation called this sequence-level
+		distillation. It used the translation the teacher found most likely, not random samples <Cite
+			id="seqkd"
+		/>.
+	</p>
+	<p>
+		The two routes are closer than they look. If the teacher's answers are sampled at random from
+		its own probabilities, the text is an unbiased estimate of its distribution <Cite
+			id="tm-opd"
+		/>, and with endless samples you would end in the same place. The demo shows the difference in
+		practice: one sample says little, 64 say a lot, and the probabilities say it all at once.
+	</p>
+
+	<h2>When the student is too small</h2>
+	<p>
+		A small student usually cannot copy the teacher exactly. Then it matters how we measure the
+		distance, because KL divergence is not symmetric. Forward KL tends to cover everything the
+		teacher might do. Reverse KL tends to concentrate on part of it <Cite id="gkd" />.
+	</p>
+	<KlDirection />
+	<p>
+		MiniLLM argues for reverse KL in text generation: a student that spreads itself over everything
+		overestimates outputs the teacher finds very unlikely <Cite id="minillm" />. Another study
+		compared several divergences and concluded that the best choice seems to depend on the task
+		<Cite id="gkd" />.
+	</p>
+
+	<h2>Whose text? On-policy distillation</h2>
+	<p>
+		A student trained on the teacher's text only sees prefixes the teacher would write. In use, it
+		continues its <em>own</em> text, mistakes included. On-policy distillation narrows this gap: the
+		student writes, and the teacher gives feedback on every token. GKD mixes both sources, with a
+		share <Tex expr={String.raw`\lambda`} /> of student-written outputs <Cite id="gkd" />. Here <Tex
+			expr="D"
+		/> is a divergence, such as forward or reverse KL:
+	</p>
+	<Tex
+		display
+		expr={String.raw`\begin{aligned} \mathcal{L}_\text{GKD} ={}& (1 - \lambda)\; \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \\ &+ \lambda\; \mathbb{E}_{x,\; y \sim p_\text{student}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \end{aligned}`}
+	/>
+	<p>
+		In its experiments with T5 models, on summarisation, translation and arithmetic, learning from
+		its own text clearly helped the student. On arithmetic, using only its own text worked best <Cite
+			id="gkd"
+		/>. A blog post by Thinking Machines places the idea between two familiar ones <Cite
+			id="tm-opd"
+		/>:
+	</p>
+	<table class="data-table">
+		<thead><tr><th>Method</th><th>Who writes the text</th><th>Feedback</th></tr></thead>
+		<tbody>
+			<tr><td>SFT on teacher outputs</td><td>someone else</td><td>every token</td></tr>
+			<tr><td>Reinforcement learning</td><td>the model itself</td><td>one score per answer</td></tr>
+			<tr><td>On-policy distillation</td><td>the model itself</td><td>every token</td></tr>
+		</tbody>
+	</table>
+	<p>
+		In their math test, a Qwen3-8B base model already trained with SFT on 400,000 prompts went from
+		60% to 70% on AIME 2024 in about 150 steps, with Qwen3-8B as the teacher. They estimate that SFT
+		alone would have needed around 2 million prompts, but that is an extrapolation, not a run <Cite
+			id="tm-opd"
+		/>.
+	</p>
+
+	<h2>Two recipes you may have used</h2>
+	<h3>Qwen3's smaller models</h3>
+	<p>
+		Qwen3-0.6B, 1.7B, 4B, 8B, 14B and 30B-A3B were not post-trained like the flagship. First they
+		learned from text written by the larger models, with and without thinking. Then they wrote their
+		own answers, and were trained to match the probabilities of Qwen3-32B or Qwen3-235B-A22B on
+		them. The report compares the second phase with RL, both starting from the same 8B checkpoint,
+		on math and code prompts only <Cite id="qwen3" />:
+	</p>
+	<table class="data-table">
+		<thead
+			><tr
+				><th>Qwen3-8B</th><th>AIME'24</th><th>MATH500</th><th>LiveCodeBench</th><th>GPU hours</th
+				></tr
+			></thead
+		>
+		<tbody>
+			<tr><td>after phase 1 (teacher text)</td><td>55.0</td><td>92.4</td><td>42.0</td><td>–</td></tr
+			>
+			<tr
+				><td>+ reinforcement learning</td><td>67.6</td><td>94.8</td><td>52.9</td><td>17,920</td></tr
+			>
+			<tr><td>+ on-policy distillation</td><td>74.4</td><td>97.0</td><td>60.3</td><td>1,800</td></tr
+			>
+		</tbody>
+	</table>
+	<p>
+		A tenth of the compute and better scores, for one model size and by the developers' own
+		measurement. It also needs something RL does not: a teacher that is already better.
+	</p>
+	<h3>The DeepSeek-R1 distilled models</h3>
+	<p>
+		DeepSeek used only text. Six open Qwen2.5 and Llama models were fine-tuned with SFT, and no RL,
+		on about 800,000 curated samples: roughly 600,000 with reasoning and 200,000 without
+		<Cite id="deepseek-r1" />. For a later release, DeepSeek-R1-0528-Qwen3-8B, the model card says
+		that the chain-of-thought of a newer R1 was distilled into the Qwen3-8B base model. It does not
+		give the recipe <Cite id="r1-0528-qwen3-8b" />. Keep this model in mind for the last chapter.
+	</p>
+
+	<h2>What imitation does not transfer</h2>
+	<p>
+		In 2023, researchers fine-tuned models of up to 13B parameters on ChatGPT's answers. Human
+		raters found them competitive, but on tasks not well covered by the imitation data they closed
+		little or none of the gap: they had copied the style more than the knowledge. The authors argue
+		that closing it takes a stronger base model, or an amount of imitation data that may not be
+		practical to collect <Cite id="false-promise" />.
+	</p>
+	<p>
+		Something unwanted can come along, too. In one controlled study a student picked up traits of
+		its teacher, such as a favourite animal, from generated data that never mentioned them. In their
+		experiments this happened only when teacher and student had the same base model, or one that
+		behaves almost identically <Cite id="subliminal" />.
+	</p>
+	<p>
+		Finally, using another model's output may be restricted. As of January 2027, OpenAI's consumer
+		terms forbid using it to develop competing models <Cite id="openai-terms" />, while DeepSeek
+		explicitly allows distillation from R1 <Cite id="deepseek-r1-card" />. Terms change, so check
+		the current ones.
+	</p>
+
+	<h2>From training to editing</h2>
+	<p>
+		Every method so far changed the weights by training on examples. The next two chapters change
+		them directly, with a little linear algebra and no training run at all.
+	</p>
+</ChapterShell>
