@@ -11,7 +11,7 @@
 		<MergeLab />
 	{/snippet}
 
-	<h2>Fine-tuning as a movement</h2>
+	<h2 id="fine-tuning-as-a-movement">Fine-tuning as a movement</h2>
 	<p>
 		A fine-tuned model is the base model plus a change. Write all the weights as one long vector,
 		and that change is a vector too, called the <strong>task vector</strong>
@@ -35,7 +35,7 @@
 		intuition for language models, not as a proof.
 	</p>
 
-	<h2>Averaging: model soups</h2>
+	<h2 id="averaging-model-soups">Averaging: model soups</h2>
 	<p>
 		The simplest merge is the average. “Model soups” average several fine-tuned versions of one
 		model, trained with different settings. On image classifiers this often improved accuracy and
@@ -47,7 +47,7 @@
 		always beat the best single run, and released single runs <Cite id="tulu3" />.
 	</p>
 
-	<h2>Adding and subtracting skills</h2>
+	<h2 id="adding-and-subtracting-skills">Adding and subtracting skills</h2>
 	<p>
 		With task vectors you can also add, or subtract. In experiments with image classifiers, adding
 		the vectors of eight tasks gave one model that kept about 91% of the specialists' accuracy on
@@ -55,6 +55,7 @@
 		model worse at that task, with little change elsewhere. For example, GPT-2 Large fine-tuned on
 		toxic text gave a vector whose subtraction cut toxic outputs from 4.8% to 0.8% <Cite
 			id="task-arithmetic"
+			at="Table 2"
 		/>.
 	</p>
 	<p>
@@ -65,7 +66,7 @@
 		<Cite id="cantonese-chat-vector" />.
 	</p>
 
-	<h2>When changes collide: TIES</h2>
+	<h2 id="when-changes-collide-ties">When changes collide: TIES</h2>
 	<p>
 		Two models may want to move the same weight in opposite directions. Averaging then cancels them,
 		partly or completely. TIES works in three steps <Cite id="ties" />:
@@ -81,12 +82,12 @@
 	</ol>
 	<p>
 		In its 2023 experiments, mostly on T5 and image models, it usually did better than plain
-		averaging and adding, though not in every setting <Cite id="ties" />. Set the demo to 6 or 12
-		disputed weights and compare it with the others: each weight gets at most one direction, and
-		someone still loses.
+		averaging and adding, though not in every setting <Cite id="ties" at="Table 1" />. Set the demo
+		to 6 or 12 disputed weights and compare it with the others: each weight gets at most one
+		direction, and someone still loses.
 	</p>
 
-	<h2>Dropping changes at random: DARE</h2>
+	<h2 id="dropping-changes-at-random-dare">Dropping changes at random: DARE</h2>
 	<p>
 		DARE takes one task vector, sets a random share <Tex expr="p" /> of its entries to zero, and divides
 		the rest by <Tex expr="1 - p" />, which keeps the expected value the same. In the paper's tests
@@ -102,7 +103,7 @@
 		mostly be luck.
 	</p>
 
-	<h2>Along the arc: SLERP</h2>
+	<h2 id="along-the-arc-slerp">Along the arc: SLERP</h2>
 	<p>
 		SLERP, spherical interpolation, walks from one vector to the other along an arc instead of a
 		straight line. Between vectors of equal length, the length stays the same on the way.
@@ -119,14 +120,14 @@
 		<Cite id="mergekit-repo" />. So “merged with SLERP” may be close to an ordinary average.
 	</p>
 
-	<h2>Stacking layers</h2>
+	<h2 id="stacking-layers">Stacking layers</h2>
 	<p>
 		Some community models were not averaged but assembled: layers copied from one or more models and
 		stacked into a deeper one, known as “frankenmerging” <Cite id="mergekit" />. No weights are
 		mixed, so none of the formulas above apply.
 	</p>
 
-	<h2>Merging in official releases</h2>
+	<h2 id="merging-in-official-releases">Merging in official releases</h2>
 	<p>Merging is not only a community practice.</p>
 	<ul>
 		<li>
@@ -141,7 +142,7 @@
 		</li>
 	</ul>
 
-	<h2>Is a merge better? Measure it</h2>
+	<h2 id="is-a-merge-better-measure-it">Is a merge better? Measure it</h2>
 	<p>
 		Merging needs no training, but it does need evaluation: weights such as
 		<Tex expr={String.raw`\lambda`} /> are usually chosen on held-out data <Cite

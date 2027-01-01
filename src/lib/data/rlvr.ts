@@ -57,3 +57,6 @@ export const checkers: Record<Checker, (text: string) => number> = {
 
 /** What a person would say: does the attempt commit to the right answer? */
 export const solved: Record<string, boolean> = { A: true, B: false, C: false, D: true, E: false };
+
+/** Does the attempt follow the requested format, a number inside \boxed{}? Runs on the text. */
+export const boxesNumber = (text: string) => /\\boxed\{\s*\d+\s*\}/.test(text);

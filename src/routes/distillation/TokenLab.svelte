@@ -67,7 +67,7 @@
 				/>
 			{/if}
 		</div>
-		<StepControls bind:step max={STEPS} interval={50} label="Step" />
+		<StepControls bind:step max={STEPS} name="Student training step" interval={50} label="Step" />
 		<div class="lab-cols">
 			<div class="lab-col">
 				<p class="eyebrow">Next-token probabilities</p>

@@ -24,6 +24,8 @@ export interface FamilyNode {
 	color: string;
 	/** Chapter that explains the operation. */
 	chapter: string;
+	/** Further chapters that explain part of it. */
+	alsoIn?: string[];
 	parents: FamilyEdge[];
 	licence: string;
 	known: string;
@@ -132,6 +134,7 @@ export const family: FamilyNode[] = [
 		docs: 'LoRA adapter trained with GRPO',
 		color: 'var(--c-lora)',
 		chapter: 'lora',
+		alsoIn: ['rlvr'],
 		parents: [{ from: 'chat', in: 'both' }],
 		licence: 'Apache 2.0',
 		known:
@@ -168,7 +171,7 @@ export const family: FamilyNode[] = [
 		parents: [{ from: 'chat', in: 'both' }],
 		licence: 'Apache 2.0',
 		known:
-			'A community model, which we do not name or link. Its card describes a variant of the weight edit of chapter 8 and calls the result experimental. The Hub nevertheless files it under “finetune”.',
+			'A community model, which we do not name or link. Its card describes a variant of the weight edit of chapter 8 and calls the result experimental. The Hub nevertheless files it under “finetune”. Without a link you cannot check this entry, licence included: it rests on our reading of the card.',
 		unknown: 'The prompts and settings used, and what the edit cost in other abilities.',
 		cites: [],
 		x: 70,

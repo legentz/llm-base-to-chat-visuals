@@ -43,7 +43,8 @@ export const chapters: Chapter[] = [
 		n: 2,
 		title: 'Chat templates & SFT',
 		short: 'SFT',
-		blurb: 'Teach the format: imitate demonstrations, learn only on assistant tokens.',
+		blurb:
+			'Teach the format by imitating demonstrations, and choose which tokens count in the loss.',
 		stage: 'alignment',
 		ready: true
 	},

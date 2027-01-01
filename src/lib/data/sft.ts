@@ -56,7 +56,11 @@ export function probes(template: TemplateId): Probe[] {
 	return [
 		{
 			id: 'first',
-			label: 'First token of the reply',
+			// Qwen3's training turns always open with a think block, so the answer starts after it.
+			label:
+				template === 'chatml'
+					? 'First token of the answer, after the think block'
+					: 'First token of the reply',
 			tokens: ['The', 'Paris', ' What', '\n', 'I', eod, '(rest of vocab)'],
 			p0: withRest([0.06, 0.03, 0.18, 0.22, 0.09, 0.05]),
 			p1: withRest([0.78, 0.15, 0.004, 0.01, 0.02, 0.0005])

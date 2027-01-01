@@ -160,6 +160,10 @@ button {
 	margin: 0 auto;
 	padding: 0 16px;
 }
+/* Keep linked sections clear of the sticky header. */
+.prose :is(h2, h3)[id] {
+	scroll-margin-top: 72px;
+}
 .prose h2 {
 	margin-top: 2.4em;
 	font-size: 1.6rem;

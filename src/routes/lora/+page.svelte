@@ -28,7 +28,7 @@
 		<LoraLab />
 	{/snippet}
 
-	<h2>Why not just fine-tune every weight?</h2>
+	<h2 id="why-not-just-fine-tune-every-weight">Why not just fine-tune every weight?</h2>
 	<p>
 		Full fine-tuning keeps a gradient and two Adam moments for every parameter. In bf16 with fp32
 		optimizer state that is about 12 bytes per parameter, or 16 with an fp32 master copy of the
@@ -49,7 +49,7 @@
 		thin orange strips are drawn to scale, apart from a minimum width that keeps them visible.
 	</p>
 
-	<h3>Starting at zero, ending with no trace</h3>
+	<h3 id="starting-at-zero-ending-with-no-trace">Starting at zero, ending with no trace</h3>
 	<p>
 		<Tex expr="A" /> starts random and <Tex expr="B" /> starts at zero, so <Tex expr="BA = 0" /> and the
 		adapted model is <em>exactly</em> the base model at step 0. The paper initialised
@@ -69,7 +69,7 @@
 		/>; real transformers need not behave this cleanly.
 	</p>
 
-	<h2>Rank, alpha and the scale factor</h2>
+	<h2 id="rank-alpha-and-the-scale-factor">Rank, alpha and the scale factor</h2>
 	<p>
 		The update is multiplied by <Tex expr={String.raw`\gamma = \alpha / r`} />. The original paper
 		fixed <Tex expr={String.raw`\alpha`} /> to the first rank it tried and didn't tune it; the scaling
@@ -107,10 +107,10 @@
 		runs is about 15×)
 		<Cite id="lora-without-regret" />. Rank itself matters less than you might expect: QLoRA found
 		that once all linear layers are adapted, the choice of <Tex expr="r" /> was unrelated to final quality
-		(LLaMA 7B on Alpaca, ranks 8 to 64) <Cite id="qlora" />.
+		(LLaMA 7B on Alpaca, ranks 8 to 64) <Cite id="qlora" at="Fig. 4" />.
 	</p>
 
-	<h2>Which matrices to adapt</h2>
+	<h2 id="which-matrices-to-adapt">Which matrices to adapt</h2>
 	<p>
 		In most of its experiments the 2021 paper adapted only the query and value projections <Cite
 			id="lora"
@@ -138,7 +138,7 @@
 		</tbody>
 	</table>
 
-	<h2>QLoRA: shrink the frozen part too</h2>
+	<h2 id="qlora-shrink-the-frozen-part-too">QLoRA: shrink the frozen part too</h2>
 	<p>
 		Once the optimizer state is gone, the frozen bf16 weights are the largest fixed cost. QLoRA
 		keeps them in 4 bits and backpropagates through them into the adapters (bf16 in the paper):
@@ -174,11 +174,12 @@
 		QLoRA adds work to every step: each multiply by a quantised matrix has to dequantise it first.
 	</p>
 
-	<h2>Does LoRA match full fine-tuning?</h2>
+	<h2 id="does-lora-match-full-fine-tuning">Does LoRA match full fine-tuning?</h2>
 	<p>
-		Hu et al. reported parity on the benchmarks of the time, with GPT-3's checkpoint shrinking from
-		350 GB to 35 MB <Cite id="lora" />. A detailed recent study is Thinking Machines' “LoRA Without
-		Regret” (2025) <Cite id="lora-without-regret" />:
+		Hu et al. reported parity on the benchmarks of the time. What shrinks is the part to store for
+		each task: with GPT-3, a 35 MB adapter instead of another 350 GB checkpoint. The shared 350 GB
+		base model is still needed to run it <Cite id="lora" at="§4.2, note 4" />. A detailed recent
+		study is Thinking Machines' “LoRA Without Regret” (2025) <Cite id="lora-without-regret" />:
 	</p>
 	<ul>
 		<li>
@@ -205,7 +206,7 @@
 		riskier one for very large SFT mixes.
 	</p>
 
-	<h2>Variants</h2>
+	<h2 id="variants">Variants</h2>
 	<p>
 		<strong>DoRA</strong> splits each weight into a magnitude vector and a direction, trains the
 		magnitude directly and applies LoRA to the direction only. It reports consistent gains over LoRA
@@ -215,7 +216,7 @@
 		/>. <strong>rsLoRA</strong> only changes the scale factor <Cite id="rslora" />.
 	</p>
 
-	<h2>LoRA on Hugging Face</h2>
+	<h2 id="lora-on-hugging-face">LoRA on Hugging Face</h2>
 	<p>
 		A LoRA repo usually ships only the adapter: a small <code>adapter_model.safetensors</code> and
 		an

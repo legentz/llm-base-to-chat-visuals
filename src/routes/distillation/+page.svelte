@@ -11,7 +11,7 @@
 		<TokenLab />
 	{/snippet}
 
-	<h2>Learning from probabilities</h2>
+	<h2 id="learning-from-probabilities">Learning from probabilities</h2>
 	<p>
 		In distillation a <strong>student</strong> model learns from the output of a
 		<strong>teacher</strong>, usually a larger or stronger one. The classic version comes from image
@@ -35,7 +35,7 @@
 		worked best <Cite id="hinton-kd" />.
 	</p>
 
-	<h2>Often you only have the text</h2>
+	<h2 id="often-you-only-have-the-text">Often you only have the text</h2>
 	<p>
 		Matching probabilities requires access to them, and usually a tokenizer shared by the two
 		models, although there are methods that work around that <Cite id="uld" />. The simpler route is
@@ -53,7 +53,7 @@
 		practice: one sample says little, 64 say a lot, and the probabilities say it all at once.
 	</p>
 
-	<h2>When the student is too small</h2>
+	<h2 id="when-the-student-is-too-small">When the student is too small</h2>
 	<p>
 		A small student usually cannot copy the teacher exactly. Then it matters how we measure the
 		distance, because KL divergence is not symmetric. Forward KL tends to cover everything the
@@ -67,14 +67,18 @@
 		<Cite id="gkd" />.
 	</p>
 
-	<h2>Whose text? On-policy distillation</h2>
+	<h2 id="whose-text-on-policy-distillation">Whose text? On-policy distillation</h2>
 	<p>
 		A student trained on the teacher's text only sees prefixes the teacher would write. In use, it
 		continues its <em>own</em> text, mistakes included. On-policy distillation narrows this gap: the
 		student writes, and the teacher gives feedback on every token. GKD mixes both sources, with a
 		share <Tex expr={String.raw`\lambda`} /> of student-written outputs <Cite id="gkd" />. Here <Tex
 			expr="D"
-		/> is a divergence, such as forward or reverse KL:
+		/> is a divergence, such as forward or reverse KL, averaged over the positions of the text. With two
+		tokens: compare teacher and student before token 1, then again after token 1, and take the mean <Cite
+			id="gkd"
+			at="eq. 2"
+		/>.
 	</p>
 	<Tex
 		display
@@ -104,19 +108,20 @@
 		/>.
 	</p>
 
-	<h2>Two recipes you may have used</h2>
-	<h3>Qwen3's smaller models</h3>
+	<h2 id="two-recipes-you-may-have-used">Two recipes you may have used</h2>
+	<h3 id="qwen3s-smaller-models">Qwen3's smaller models</h3>
 	<p>
 		Qwen3-0.6B, 1.7B, 4B, 8B, 14B and 30B-A3B were not post-trained like the flagship. First they
 		learned from text written by the larger models, with and without thinking. Then they wrote their
 		own answers, and were trained to match the probabilities of Qwen3-32B or Qwen3-235B-A22B on
 		them. The report compares the second phase with RL, both starting from the same 8B checkpoint,
-		on math and code prompts only <Cite id="qwen3" />:
+		on math and code prompts only <Cite id="qwen3" at="Table 21" />:
 	</p>
 	<table class="data-table">
 		<thead
 			><tr
-				><th>Qwen3-8B</th><th>AIME'24</th><th>MATH500</th><th>LiveCodeBench</th><th>GPU hours</th
+				><th>Qwen3-8B</th><th>AIME'24</th><th>MATH500</th><th>LiveCodeBench v5</th><th
+					>GPU hours for this stage</th
 				></tr
 			></thead
 		>
@@ -134,16 +139,17 @@
 		A tenth of the compute and better scores, for one model size and by the developers' own
 		measurement. It also needs something RL does not: a teacher that is already better.
 	</p>
-	<h3>The DeepSeek-R1 distilled models</h3>
+	<h3 id="the-deepseek-r1-distilled-models">The DeepSeek-R1 distilled models</h3>
 	<p>
 		DeepSeek used only text. Six open Qwen2.5 and Llama models were fine-tuned with SFT, and no RL,
 		on about 800,000 curated samples: roughly 600,000 with reasoning and 200,000 without
-		<Cite id="deepseek-r1" />. For a later release, DeepSeek-R1-0528-Qwen3-8B, the model card says
-		that the chain-of-thought of a newer R1 was distilled into the Qwen3-8B base model. It does not
-		give the recipe <Cite id="r1-0528-qwen3-8b" />. Keep this model in mind for the last chapter.
+		<Cite id="deepseek-r1" at="App. B.3.3" />. For a later release, DeepSeek-R1-0528-Qwen3-8B, the
+		model card says that the chain-of-thought of a newer R1 was distilled into the Qwen3-8B base
+		model. It does not give the recipe <Cite id="r1-0528-qwen3-8b" />. Keep this model in mind for
+		the last chapter.
 	</p>
 
-	<h2>What imitation does not transfer</h2>
+	<h2 id="what-imitation-does-not-transfer">What imitation does not transfer</h2>
 	<p>
 		In 2023, researchers fine-tuned models of up to 13B parameters on ChatGPT's answers. Human
 		raters found them competitive, but on tasks not well covered by the imitation data they closed
@@ -158,13 +164,15 @@
 		behaves almost identically <Cite id="subliminal" />.
 	</p>
 	<p>
-		Finally, using another model's output may be restricted. As of January 2027, OpenAI's consumer
-		terms forbid using it to develop competing models <Cite id="openai-terms" />, while DeepSeek
-		explicitly allows distillation from R1 <Cite id="deepseek-r1-card" />. Terms change, so check
-		the current ones.
+		Finally, using another model's output may be restricted. As of January 2027, OpenAI's terms for
+		individuals forbid using it to develop models that compete with OpenAI. The same rule is in the
+		general version <Cite id="openai-terms" /> and in the one for the European Economic Area, Switzerland
+		and the UK <Cite id="openai-terms-eu" />; the API and business services have terms of their own.
+		DeepSeek, instead, explicitly allows distillation from R1 <Cite id="deepseek-r1-card" />. Terms
+		change, so check the current ones for your case.
 	</p>
 
-	<h2>From training to editing</h2>
+	<h2 id="from-training-to-editing">From training to editing</h2>
 	<p>
 		Every method so far changed the weights by training on examples. The next two chapters change
 		them directly, with a little linear algebra and no training run at all.

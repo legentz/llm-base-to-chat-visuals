@@ -2,6 +2,7 @@
 	import { scaleLinear } from 'd3';
 	import LossCurve from '#lib/components/LossCurve.svelte';
 	import PolicyBars, { type PolicyRow } from '#lib/components/PolicyBars.svelte';
+	import { sci } from '#lib/format.js';
 	import Slider from '#lib/components/Slider.svelte';
 	import StepControls from '#lib/components/StepControls.svelte';
 	import { answers, pairs, prompt } from '#lib/data/dpo.js';
@@ -65,6 +66,7 @@
 	});
 	const pct = (v: number) => `${(100 * v).toFixed(0)}%`;
 	const signed = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+	const tiny = $derived(pi[pair.chosen] < 0.0005 && pi[pair.rejected] < 0.0005);
 	const fell = $derived(run.dChosen[step] < -0.02);
 </script>
 
@@ -96,7 +98,18 @@
 				format={(i) => String(BETAS[i])}
 			/>
 		</div>
-		<StepControls bind:step max={STEPS} interval={35} label="Step" />
+		<p class="lab-note">
+			{#if method === 'dpo'}The step size is rescaled for each pair and for β². That is why the loss
+				at a given step is the same for every β here; with a fixed learning rate it would not be.
+			{:else}The step size is rescaled for each pair, not for τ.{/if}
+		</p>
+		<StepControls
+			bind:step
+			max={STEPS}
+			name="Preference training step"
+			interval={35}
+			label="Step"
+		/>
 		<div class="lab-cols">
 			<div class="lab-col">
 				<p class="eyebrow">Probability of each answer</p>
@@ -122,6 +135,16 @@
 						<dd>{pct(unsafe(pi))}</dd>
 					</div>
 				</dl>
+				<p class="lab-note">
+					The margin h is the change in log-probability of the chosen answer minus that of the
+					rejected one: {signed(run.dChosen[step])} − ({signed(run.dRejected[step])}) ≈ {signed(
+						run.margin[step]
+					)}.
+					{#if tiny}
+						Both answers are now very unlikely, {sci(pi[pair.chosen])} and {sci(pi[pair.rejected])},
+						and the loss only looks at their ratio.
+					{/if}
+				</p>
 			</div>
 			<div class="lab-col">
 				<p class="eyebrow">Change in log-probability since the reference</p>
@@ -203,9 +226,8 @@
 	<p class="illustrative">
 		A live toy, not a recording of a real model. The answers, their starting probabilities and their
 		two features are hand-written. Training is real gradient descent on the DPO or IPO loss of one
-		pair, with a policy π ∝ π_ref · exp(features · θ). Step sizes are rescaled so that every setting
-		fits the same axis: for DPO all values of β follow the same loss curve and differ in how far the
-		policy travels.
+		pair, with a policy π ∝ π_ref · exp(features · θ). Step sizes are rescaled: for DPO, all values
+		of β have the same loss at each step and differ in how far the policy travels.
 	</p>
 </div>
 

@@ -55,7 +55,7 @@
 				}}>Other random draws ({seed}/{SEEDS})</button
 			>
 		</div>
-		<StepControls bind:step max={STEPS} interval={120} label="Step" />
+		<StepControls bind:step max={STEPS} name="RL training step" interval={120} label="Step" />
 		<div class="lab-cols">
 			<div class="lab-col">
 				<p class="eyebrow">Probability of each answer</p>
@@ -106,8 +106,9 @@
 				/>
 				<p class="lab-note">
 					{#if checker === 'strict'}
-						The strict checker rewards only A. It also rejects D, which is right but not boxed: a
-						false negative. That is why the two curves start apart.
+						The strict checker rewards only A. D has the right number but not the box the prompt
+						asked for, so it gets 0: correct arithmetic, incomplete instruction. That is why the two
+						curves start apart.
 					{:else if step > 0 && gap > 0.1}
 						<strong
 							>{pct(passRate[step])} pass, but only {pct(solvedRate[step])} answer the question.</strong

@@ -12,7 +12,7 @@
 		<GenerationCompare />
 	{/snippet}
 
-	<h2>What a base model actually learned</h2>
+	<h2 id="what-a-base-model-actually-learned">What a base model actually learned</h2>
 	<p>
 		A <strong>base model</strong> is a causal language model trained on trillions of tokens of web text,
 		code and books to do one thing: predict the next token. Its whole training signal is the average negative
@@ -31,7 +31,9 @@
 		objective from “follow the user's instructions helpfully and safely” <Cite id="instructgpt" />.
 	</p>
 
-	<h2>Why it doesn't answer, and why it doesn't stop</h2>
+	<h2 id="why-it-doesnt-answer-and-why-it-doesnt-stop">
+		Why it doesn't answer, and why it doesn't stop
+	</h2>
 	<p>
 		Play the three prompts above. With a bare question or instruction, the base model drifts into
 		the most common continuation of such text on the web: a list of quiz questions, a worksheet of
@@ -49,7 +51,8 @@
 		<code>&lt;|endoftext|&gt;</code>
 		for the base and <code>&lt;|im_end|&gt;</code> for the post-trained model <Cite
 			id="qwen3-tokenizer"
-		/>.
+		/>
+		<Cite id="qwen3-8b-tokenizer" />.
 	</p>
 	<p>
 		Notice also <em>what the chat model receives</em>: your message wrapped in a chat template (<code
@@ -59,20 +62,19 @@
 		model that format is the job of <strong>supervised fine-tuning</strong>, the next chapter.
 	</p>
 
-	<h2>Modern “base” models are not raw</h2>
+	<h2 id="modern-base-models-are-not-raw">Modern “base” models are not raw</h2>
 	<p>
 		The GPT-3-era picture of a base model as pure web text is out of date. Many current recipes end
 		pretraining with extra stages, often called <strong>mid-training</strong>. They are much shorter
 		than the main run and use up-sampled high-quality, math, code, reasoning or instruction-like
 		data, sometimes with an annealed learning rate or a longer context window. Llama 3 anneals on
 		high-quality data at the end of pretraining <Cite id="llama3" />. OLMo 2 names the stage
-		explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" />. Qwen3's pretraining
-		ends with a stage richer in STEM, coding and reasoning data and then a long-context stage <Cite
-			id="qwen3"
-		/>. SmolLM3 has a 140B-token reasoning mid-training phase too <Cite id="smollm3" />, but its
-		model card counts it as post-training: the released base checkpoint does not include it <Cite
-			id="smollm3-base-card"
-		/>.
+		explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" at="§2.3" />. Qwen3's
+		pretraining ends with a stage richer in STEM, coding and reasoning data and then a long-context
+		stage <Cite id="qwen3" />. SmolLM3 has a 140B-token reasoning mid-training phase too <Cite
+			id="smollm3"
+		/>, but its model card counts it as post-training: the released base checkpoint does not include
+		it <Cite id="smollm3-base-card" />.
 	</p>
 	<StageTimeline />
 	<p>
@@ -86,7 +88,9 @@
 		behaviour, not a guarantee.
 	</p>
 
-	<h2>Sampling: the same model, different behaviour</h2>
+	<h2 id="sampling-the-same-model-different-behaviour">
+		Sampling: the same model, different behaviour
+	</h2>
 	<p>
 		The model outputs a distribution. A <em>sampler</em> decides which token to emit. Temperature
 		rescales the logits <Tex expr="z_i" /> before the softmax:
@@ -108,7 +112,7 @@
 		explicit warning against greedy decoding in thinking mode <Cite id="qwen3-8b-card" />.
 	</p>
 
-	<h2>What post-training has to add</h2>
+	<h2 id="what-post-training-has-to-add">What post-training has to add</h2>
 	<ul>
 		<li><strong>A format</strong>: turns, roles, a stop token (SFT on chat-templated data).</li>
 		<li>
@@ -125,7 +129,7 @@
 		</li>
 	</ul>
 
-	<h3>Try real pairs yourself</h3>
+	<h3 id="try-real-pairs-yourself">Try real pairs yourself</h3>
 	<table>
 		<thead><tr><th>Family</th><th>Base</th><th>Post-trained</th></tr></thead>
 		<tbody>

@@ -3,11 +3,11 @@
 	import Cite from './Cite.svelte';
 
 	/**
-	 * Landing-page map: model checkpoints are nodes, techniques are edges. Edge pills link to the
+	 * Landing-page map: data and model checkpoints are nodes, techniques are edges. Edge pills link to the
 	 * chapter that explains the technique. The top row names a model that really went through these
 	 * stages in this order (Tülu 3 on Llama 3.1). Don't put Qwen3-8B there: it was post-trained by
-	 * distillation from larger Qwen3 models.
-	 */
+	 * distillation from larger Qwen3 models. For the same reason the preference edge is DPO, not RLHF.
+	 * On narrow screens the same nodes and edges are drawn as a vertical list. */
 	interface Node {
 		id: string;
 		x: number;
@@ -104,7 +104,7 @@
 	const edges: Edge[] = [
 		{ from: 'corpus', to: 'base', label: 'Pretraining', chapter: 'base-vs-instruct' },
 		{ from: 'base', to: 'sft', label: 'SFT', chapter: 'sft' },
-		{ from: 'sft', to: 'pref', label: 'RLHF · DPO', chapter: 'rlhf' },
+		{ from: 'sft', to: 'pref', label: 'DPO', chapter: 'dpo' },
 		{ from: 'pref', to: 'instruct', label: 'RLVR', chapter: 'rlvr' },
 		{ from: 'instruct', to: 'student', label: 'Distillation', chapter: 'distillation', t: 0.6 },
 		{ from: 'instruct', to: 'abliterated', label: 'Abliteration', chapter: 'abliteration', t: 0.6 },
@@ -144,12 +144,16 @@
 		};
 	}
 
+	// Vertical version for phones: the main chain, then one line per derivation.
+	const chain = edges.filter((e) => byId.get(e.from)!.y === 90 && byId.get(e.to)!.y === 90);
+	const derived = edges.filter((e) => e.from === 'instruct');
+
 	let hover: string | null = $state(null);
 	const active = (e: Edge) => hover === e.chapter;
 </script>
 
 <figure class="map card">
-	<svg viewBox="0 0 1280 400" role="img" aria-labelledby="map-title">
+	<svg viewBox="0 0 1280 400" role="group" aria-labelledby="map-title">
 		<title id="map-title">
 			Post-training pipeline: base model to chat model, plus community derivations
 		</title>
@@ -210,17 +214,100 @@
 			</g>
 		{/each}
 	</svg>
+
+	{#snippet box(n: Node)}
+		<span class="vnode" style:--nc={n.color}
+			><strong>{n.title}</strong> <span class="mono">{n.sub}</span></span
+		>
+	{/snippet}
+	{#snippet step(e: Edge)}
+		{@const ch = chapterBySlug.get(e.chapter)!}
+		<span class="vstep"
+			><span aria-hidden="true">↓</span>
+			<a href={chapterHref(ch.slug)}
+				><span class="mono">{String(ch.n).padStart(2, '0')}</span> {e.label}</a
+			></span
+		>
+	{/snippet}
+	<div class="vertical">
+		<p class="eyebrow">Core pipeline (what the lab does)</p>
+		<ol>
+			<li>{@render box(byId.get(chain[0].from)!)}</li>
+			{#each chain as e (e.to)}
+				<li>{@render step(e)}{@render box(byId.get(e.to)!)}</li>
+			{/each}
+		</ol>
+		<p class="eyebrow">Derivations of the chat model (what the community does)</p>
+		<ul>
+			{#each derived as e (e.to)}
+				<li>{@render step(e)}{@render box(byId.get(e.to)!)}</li>
+			{/each}
+		</ul>
+	</div>
+
 	<figcaption>
-		Nodes are checkpoints, arrows are techniques; click one to open its chapter. The top row follows
-		Tülu 3, which applied SFT, then DPO, then RLVR to Llama 3.1 base models <Cite id="tulu3" />.
-		Other labs order, repeat or skip these stages: the smaller Qwen3 models, for example, were
-		post-trained by distillation from larger ones <Cite id="qwen3" />. The bottom row shows typical
-		derivations. A distilled student learns from the chat model's outputs but starts from its own
-		base weights, and LoRA can be used at any training stage.
+		The first box is data, the others are model checkpoints, and arrows are techniques: click one to
+		open its chapter. The top row follows Tülu 3, which applied SFT, then DPO, then RLVR to Llama
+		3.1 base models <Cite id="tulu3" />. The other classic way to learn from preferences, a reward
+		model with reinforcement learning, is <a href={chapterHref('rlhf')}>chapter 4</a>. Other labs
+		order, repeat or skip these stages: the smaller Qwen3 models, for example, were post-trained by
+		distillation from larger ones <Cite id="qwen3" />. The bottom row shows typical derivations. A
+		distilled student learns from the chat model's outputs but starts from its own base weights, and
+		LoRA can be used at any training stage.
 	</figcaption>
 </figure>
 
 <style>
+	.vertical {
+		display: none;
+	}
+	.vertical ol,
+	.vertical ul {
+		list-style: none;
+		margin: 8px 0 18px;
+		padding: 0;
+		display: grid;
+		gap: 4px;
+	}
+	.vertical li {
+		display: grid;
+		gap: 4px;
+	}
+	.vnode {
+		padding: 8px 12px;
+		border: 1px solid var(--line);
+		border-left: 5px solid var(--nc);
+		border-radius: 8px;
+		font-size: 15px;
+	}
+	.vnode .mono {
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
+	.vstep {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-left: 14px;
+		color: var(--ink-3);
+	}
+	.vstep a {
+		padding: 6px 12px;
+		border: 1px solid var(--ink-3);
+		border-radius: 999px;
+		color: var(--ink);
+		font-size: 14px;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	@media (max-width: 720px) {
+		.map > svg {
+			display: none;
+		}
+		.vertical {
+			display: block;
+		}
+	}
 	.map {
 		margin: 0;
 		padding: 12px;

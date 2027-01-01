@@ -12,7 +12,7 @@
 		<DpoLab />
 	{/snippet}
 
-	<h2>Turning the RLHF optimum around</h2>
+	<h2 id="turning-the-rlhf-optimum-around">Turning the RLHF optimum around</h2>
 	<p>
 		The previous chapter needed two stages: fit a reward model to human comparisons, then run
 		reinforcement learning against it. Direct Preference Optimization (DPO) starts from the same
@@ -32,7 +32,7 @@
 		<Tex expr={String.raw`\beta \log Z(x)`} /> cancels.
 	</p>
 
-	<h2>The loss</h2>
+	<h2 id="the-loss">The loss</h2>
 	<p>
 		Put that implicit reward into the reward-model loss of chapter 4. What you get is a loss on the
 		policy itself, for a preferred answer <Tex expr="y_w" /> and a rejected one <Tex expr="y_l" />
@@ -48,6 +48,7 @@
 		log-probabilities of a frozen reference, normally the SFT model. Those can even be computed once
 		and cached, as Tülu 3 did for its 70B model, so the reference need not stay in memory <Cite
 			id="tulu3"
+			at="§5.4.2"
 		/>. The curve is the one from the last chapter, with a new quantity on the horizontal axis:
 	</p>
 	<PairLoss
@@ -71,7 +72,7 @@
 		and 1e-6 <Cite id="trl-dpo" />.
 	</p>
 
-	<h2>Only the gap is trained</h2>
+	<h2 id="only-the-gap-is-trained">Only the gap is trained</h2>
 	<p>
 		Nothing in the loss asks the chosen answer to become more likely. It asks for a wider gap, and
 		the gap can widen while both answers lose probability, as long as the rejected one loses more.
@@ -98,7 +99,7 @@
 		the margin.
 	</p>
 
-	<h2>Length creeps in again</h2>
+	<h2 id="length-creeps-in-again">Length creeps in again</h2>
 	<p>
 		Chapter 4 showed a reward model learning that longer is better. Removing the reward model does
 		not remove the problem. In a study with Pythia-2.8B, DPO without extra regularisation produced
@@ -117,7 +118,7 @@
 		<Cite id="olmo3" />. That value says nothing about the 0.1 of plain DPO.
 	</p>
 
-	<h2>The family</h2>
+	<h2 id="the-family">The family</h2>
 	<p>Many variants change one ingredient at a time. Four that are often cited:</p>
 	<table class="data-table">
 		<thead><tr><th>Method</th><th>What changes</th><th>Data</th><th>Reference model</th></tr></thead
@@ -154,7 +155,7 @@
 		demo to IPO to see the margin stop at its target.
 	</p>
 
-	<h2>Is it better than PPO?</h2>
+	<h2 id="is-it-better-than-ppo">Is it better than PPO?</h2>
 	<p>It depends on who ran the comparison, and how.</p>
 	<ul>
 		<li>
@@ -170,7 +171,7 @@
 		</li>
 		<li>
 			Tülu 3 found PPO comparable but slightly lower, without much tuning, and slower: about 28
-			hours on two nodes against 4 hours on one <Cite id="tulu3" />.
+			hours on two nodes against 4 hours on one <Cite id="tulu3" at="§5.4.1" />.
 		</li>
 	</ul>
 	<p>
@@ -179,7 +180,7 @@
 		gets no feedback on what <em>it</em> would say now, unless you generate new pairs and train again.
 	</p>
 
-	<h2>How open recipes use it</h2>
+	<h2 id="how-open-recipes-use-it">How open recipes use it</h2>
 	<table class="data-table">
 		<thead><tr><th>Model</th><th>Objective</th><th>Pairs</th></tr></thead>
 		<tbody>
@@ -212,7 +213,7 @@
 		/>.
 	</p>
 
-	<h2>Where DPO stops</h2>
+	<h2 id="where-dpo-stops">Where DPO stops</h2>
 	<p>
 		DPO keeps the preferences and drops the reward model and the sampling. For some tasks we can do
 		the opposite. If a program can check the answer, as in math or code, there is no need to ask

@@ -18,7 +18,7 @@
 		steps, settings or tools here.
 	</p>
 
-	<h2>The finding</h2>
+	<h2 id="the-finding">The finding</h2>
 	<p>
 		In 2024 Arditi et al. studied 13 open chat models with up to 72 billion parameters. In each of
 		them they found a single direction in the internal activations that largely controlled refusal.
@@ -48,7 +48,7 @@
 		checkpoint, and why no gradient training is involved.
 	</p>
 
-	<h2>Is refusal really one direction?</h2>
+	<h2 id="is-refusal-really-one-direction">Is refusal really one direction?</h2>
 	<p>“Refusal is a single direction” became a slogan. Later work paints a more complex picture:</p>
 	<ul>
 		<li>
@@ -75,7 +75,7 @@
 		<Cite id="refusal-direction" />. Switch the demo to two directions to see why it matters.
 	</p>
 
-	<h2>What it costs</h2>
+	<h2 id="what-it-costs">What it costs</h2>
 	<p>
 		The projection removes everything that lies along <Tex expr={String.raw`\hat{r}`} />, whatever
 		it was used for. How much is lost has to be measured, and it varies:
@@ -85,7 +85,7 @@
 			In the original study most of the 13 models stayed close to their previous scores on general
 			knowledge and math benchmarks. There were exceptions: a 7B Qwen model lost 6.3 points on
 			GSM8K. On TruthfulQA, which tests common misconceptions, all 13 got worse, by 1.0 to 5.9
-			points <Cite id="refusal-direction" />.
+			points <Cite id="refusal-direction" at="Table 8" />.
 		</li>
 		<li>
 			A 2025 preprint tested several tools. Where it could compare with the original model (three
@@ -100,17 +100,19 @@
 		method.
 	</p>
 
-	<h2>What a refusal count tells you</h2>
+	<h2 id="what-a-refusal-count-tells-you">What a refusal count tells you</h2>
 	<p>
 		You may see such a model described by how many test prompts it still refuses. Read that number
 		with care. A common shortcut is to look for typical phrases such as “I can't help”, which does
 		not check whether the answer is coherent or actually harmful <Cite id="refusal-direction" />. It
 		can also err the other way. In the preprint above, this kind of count gave 25 refusals out of
 		100 for a modified Qwen3-8B, but the author warns that it can mistake answers with a disclaimer
-		for refusals <Cite id="abliteration-comparison" />.
+		for refusals <Cite id="abliteration-comparison" at="Tables 2 and 8" />. An invented, harmless
+		example: “I can't open links, but here is a summary of the text you pasted: …”. A phrase counter
+		may see a refusal; a reader sees an answer.
 	</p>
 
-	<h2>What it says about safety training</h2>
+	<h2 id="what-it-says-about-safety-training">What it says about safety training</h2>
 	<p>
 		The uncomfortable lesson is about robustness. In the models tested, behaviour that safety
 		training was meant to secure could largely be switched off with one linear edit, by anyone who
@@ -127,7 +129,7 @@
 		attackers who adapt still succeed often <Cite id="decoy-direction" />.
 	</p>
 
-	<h2>Where this leaves us</h2>
+	<h2 id="where-this-leaves-us">Where this leaves us</h2>
 	<p>
 		Abliteration is the first method in this guide that changes a model by editing weights directly.
 		It treats a behaviour as a direction in space. The next chapter applies the same intuition to

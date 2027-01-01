@@ -9,6 +9,8 @@ export interface Reference {
 	year: number;
 	title: string;
 	url: string;
+	/** Immutable copy of the version we read, for pages that change (docs, source files, model cards). */
+	snapshot?: string;
 	venue?: string;
 	/** Short label used inline, e.g. "Ouyang et al., 2022". */
 	cite: string;
@@ -39,6 +41,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'Chat templates (Transformers documentation)',
 		url: 'https://huggingface.co/docs/transformers/main/en/chat_templating',
+		snapshot:
+			'https://github.com/huggingface/transformers/blob/v5.27.1/docs/source/en/chat_templating.md',
 		cite: 'HF docs, Chat templates'
 	},
 	{
@@ -87,15 +91,39 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'Qwen3-8B model card',
 		url: 'https://huggingface.co/Qwen/Qwen3-8B',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/README.md',
 		cite: 'Qwen3-8B card'
 	},
 	{
 		id: 'qwen3-tokenizer',
 		authors: 'Qwen Team',
 		year: 2025,
-		title: 'tokenizer_config.json of Qwen3-8B-Base (compare with Qwen3-8B)',
+		title: 'tokenizer_config.json of Qwen3-8B-Base',
 		url: 'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/main/tokenizer_config.json',
-		cite: 'Qwen3 tokenizer configs'
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/49e3418fbbbca6ecbdf9608b4d22e5a407081db4/tokenizer_config.json',
+		cite: 'Qwen3-8B-Base tokenizer config'
+	},
+	{
+		id: 'qwen3-8b-tokenizer',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'tokenizer_config.json of Qwen3-8B',
+		url: 'https://huggingface.co/Qwen/Qwen3-8B/blob/main/tokenizer_config.json',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/tokenizer_config.json',
+		cite: 'Qwen3-8B tokenizer config'
+	},
+	{
+		id: 'trl-qwen3-template',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'qwen3_training.jinja: TRL training template for Qwen3',
+		url: 'https://github.com/huggingface/trl/blob/main/trl/chat_templates/qwen3_training.jinja',
+		snapshot:
+			'https://github.com/huggingface/trl/blob/v1.21.0/trl/chat_templates/qwen3_training.jinja',
+		cite: 'TRL, Qwen3 training template'
 	},
 	{
 		id: 'smollm3-base-card',
@@ -103,6 +131,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'SmolLM3-3B-Base model card',
 		url: 'https://huggingface.co/HuggingFaceTB/SmolLM3-3B-Base',
+		snapshot:
+			'https://huggingface.co/HuggingFaceTB/SmolLM3-3B-Base/blob/d78a42f79198603e614095753484a04c10c2b940/README.md',
 		cite: 'SmolLM3-3B-Base card'
 	},
 	{
@@ -163,6 +193,7 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'SFT Trainer (TRL documentation)',
 		url: 'https://huggingface.co/docs/trl/sft_trainer',
+		snapshot: 'https://huggingface.co/docs/trl/v1.21.0/sft_trainer',
 		cite: 'TRL docs, SFT Trainer'
 	},
 	{
@@ -225,6 +256,7 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'LoRA (PEFT documentation)',
 		url: 'https://huggingface.co/docs/peft/main/en/package_reference/lora',
+		snapshot: 'https://huggingface.co/docs/peft/v0.22.0/package_reference/lora',
 		cite: 'PEFT docs, LoRA'
 	},
 	{
@@ -250,6 +282,7 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'prepare_model_for_kbit_training (PEFT source, src/peft/utils/other.py)',
 		url: 'https://github.com/huggingface/peft/blob/main/src/peft/utils/other.py',
+		snapshot: 'https://github.com/huggingface/peft/blob/v0.22.0/src/peft/utils/other.py',
 		cite: 'PEFT source, kbit training'
 	},
 	{
@@ -377,6 +410,7 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'Reward Trainer (TRL documentation)',
 		url: 'https://huggingface.co/docs/trl/reward_trainer',
+		snapshot: 'https://huggingface.co/docs/trl/v1.21.0/reward_trainer',
 		cite: 'TRL docs, Reward Trainer'
 	},
 	{
@@ -488,6 +522,7 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'DPO Trainer (TRL documentation)',
 		url: 'https://huggingface.co/docs/trl/dpo_trainer',
+		snapshot: 'https://huggingface.co/docs/trl/v1.21.0/dpo_trainer',
 		cite: 'TRL docs, DPO Trainer'
 	},
 	{
@@ -522,6 +557,7 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'GRPO Trainer (TRL documentation)',
 		url: 'https://huggingface.co/docs/trl/grpo_trainer',
+		snapshot: 'https://huggingface.co/docs/trl/v1.21.0/grpo_trainer',
 		cite: 'TRL docs, GRPO Trainer'
 	},
 	{
@@ -628,6 +664,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'DeepSeek-R1-0528-Qwen3-8B model card',
 		url: 'https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B',
+		snapshot:
+			'https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/blob/6e8885a6ff5c1dc5201574c8fd700323f23c25fa/README.md',
 		cite: 'R1-0528-Qwen3-8B card'
 	},
 	{
@@ -636,6 +674,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'DeepSeek-R1 model card',
 		url: 'https://huggingface.co/deepseek-ai/DeepSeek-R1',
+		snapshot:
+			'https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/README.md',
 		cite: 'DeepSeek-R1 card'
 	},
 	{
@@ -786,6 +826,8 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'mergekit: merge methods documentation and source',
 		url: 'https://github.com/arcee-ai/mergekit/blob/main/docs/merge_methods.md',
+		snapshot:
+			'https://github.com/arcee-ai/mergekit/blob/add55c029182bbbc6f45b8867eee160ff0195bfe/docs/merge_methods.md',
 		cite: 'mergekit docs'
 	},
 	{
@@ -811,6 +853,8 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged model card',
 		url: 'https://huggingface.co/hon9kon9ize/CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged',
+		snapshot:
+			'https://huggingface.co/hon9kon9ize/CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged/blob/61582e108d570a763aefc9fdcbf1e54545ce9c72/README.md',
 		cite: 'CantoneseLLM card'
 	},
 	{
@@ -827,6 +871,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'Qwen3-8B-Base model card',
 		url: 'https://huggingface.co/Qwen/Qwen3-8B-Base',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/49e3418fbbbca6ecbdf9608b4d22e5a407081db4/README.md',
 		cite: 'Qwen3-8B-Base card'
 	},
 	{
@@ -835,6 +881,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'Qwen3-8B-GGUF model card',
 		url: 'https://huggingface.co/Qwen/Qwen3-8B-GGUF',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/7c41481f57cb95916b40956ab2f0b139b296d974/README.md',
 		cite: 'Qwen3-8B-GGUF card'
 	},
 	{
@@ -851,6 +899,8 @@ export const references: Reference[] = [
 		year: 2025,
 		title: 'Qwen3Guard-Gen-8B model card',
 		url: 'https://huggingface.co/Qwen/Qwen3Guard-Gen-8B',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/blob/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb/README.md',
 		cite: 'Qwen3Guard card'
 	},
 	{
@@ -859,6 +909,8 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'DiscoverLLM-creative-writing-Qwen3-8B model card',
 		url: 'https://huggingface.co/kixlab/DiscoverLLM-creative-writing-Qwen3-8B',
+		snapshot:
+			'https://huggingface.co/kixlab/DiscoverLLM-creative-writing-Qwen3-8B/blob/2f4ca308567419871e5a08adc6f7429b987dea3c/README.md',
 		cite: 'DiscoverLLM card'
 	},
 	{
@@ -867,6 +919,8 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'mergekit-105 repository',
 		url: 'https://huggingface.co/MergekitCloud/mergekit-105',
+		snapshot:
+			'https://huggingface.co/MergekitCloud/mergekit-105/blob/749c6ef593445fe97f52db32e819e97483acb173/README.md',
 		cite: 'mergekit-105'
 	},
 	{
@@ -891,7 +945,25 @@ export const references: Reference[] = [
 		year: 2026,
 		title: 'mergekit: slerp.py (source code)',
 		url: 'https://github.com/arcee-ai/mergekit/blob/main/mergekit/merge_methods/slerp.py',
+		snapshot:
+			'https://github.com/arcee-ai/mergekit/blob/add55c029182bbbc6f45b8867eee160ff0195bfe/mergekit/merge_methods/slerp.py',
 		cite: 'mergekit source'
+	},
+	{
+		id: 'openai-terms-eu',
+		authors: 'OpenAI',
+		year: 2026,
+		title: 'Europe Terms of Use (updated 16 January 2026)',
+		url: 'https://openai.com/policies/eu-terms-of-use/',
+		cite: 'OpenAI Europe Terms of Use'
+	},
+	{
+		id: 'trl-grpo-source',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'TRL v1.21.0: grpo_trainer.py (source code)',
+		url: 'https://github.com/huggingface/trl/blob/v1.21.0/trl/trainer/grpo_trainer.py',
+		cite: 'TRL source, GRPO'
 	}
 ];
 

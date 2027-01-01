@@ -7,16 +7,28 @@
 	let view: View = $state('hub');
 	let selected = $state('chat');
 
+	// Edges are drawn in pixels, so that arrowheads stop at the border of the child's box.
+	const TREE_H = 430;
+	let treeW = $state(1114);
+	function line(a: (typeof family)[number], b: (typeof family)[number]) {
+		const at = (n: typeof a) => [(n.x / 100) * treeW, (n.y / 100) * TREE_H];
+		const [[x1, y1], [cx, cy]] = [at(a), at(b)];
+		const [dx, dy] = [cx - x1, cy - y1];
+		const t = Math.min((0.0925 * treeW + 3) / Math.abs(dx), 44 / Math.abs(dy));
+		return { x1, y1, x2: cx - dx * t, y2: cy - dy * t };
+	}
+
 	const node = $derived(nodeById.get(selected)!);
-	const chapter = $derived(chapters.find((c) => c.slug === node.chapter)!);
+	const explained = $derived(
+		[node.chapter, ...(node.alsoIn ?? [])].map((slug) => chapters.find((c) => c.slug === slug)!)
+	);
 	const edges = $derived(
 		family.flatMap((n) =>
 			n.parents
 				.filter((p) => view === 'docs' || p.in === 'both')
 				.map((p) => ({
 					key: `${p.from}-${n.id}`,
-					a: nodeById.get(p.from)!,
-					b: n,
+					...line(nodeById.get(p.from)!, n),
 					hidden: p.in === 'docs',
 					active: n.id === selected || p.from === selected
 				}))
@@ -50,17 +62,33 @@
 				>
 			</div>
 		</div>
-		<div class="tree">
-			<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+		<div class="tree" bind:clientWidth={treeW}>
+			<svg viewBox={`0 0 ${treeW} ${TREE_H}`} aria-hidden="true">
+				<defs>
+					{#each ['plain', 'active'] as k (k)}
+						<marker
+							id={`family-${k}`}
+							viewBox="0 0 10 10"
+							refX="9"
+							refY="5"
+							markerWidth="10"
+							markerHeight="10"
+							markerUnits="userSpaceOnUse"
+							orient="auto"
+						>
+							<path d="M0,0 L10,5 L0,10 z" class={k} />
+						</marker>
+					{/each}
+				</defs>
 				{#each edges as e (e.key)}
 					<line
-						x1={e.a.x}
-						y1={e.a.y}
-						x2={e.b.x}
-						y2={e.b.y}
+						x1={e.x1}
+						y1={e.y1}
+						x2={e.x2}
+						y2={e.y2}
+						marker-end={`url(#family-${e.active ? 'active' : 'plain'})`}
 						class:hidden-edge={e.hidden}
 						class:active={e.active}
-						vector-effect="non-scaling-stroke"
 					/>
 				{/each}
 			</svg>
@@ -79,11 +107,12 @@
 				</button>
 			{/each}
 		</div>
-		{#if view === 'docs'}
-			<p class="lab-note dashed-note">
-				Dashed line: a parent named only in the card's text, not in the Hub metadata.
-			</p>
-		{/if}
+		<p class="lab-note dashed-note">
+			Arrows go from a parent to the model derived from it.
+			{#if view === 'docs'}
+				Dashed: a parent named only in the card's text, not in the Hub metadata.
+			{/if}
+		</p>
 	</div>
 	<div class="card detail" aria-live="polite">
 		<h3>
@@ -118,7 +147,11 @@
 			</div>
 			<div>
 				<dt>Explained in</dt>
-				<dd><a href={chapterHref(chapter.slug)}>Chapter {chapter.n}, {chapter.title}</a></dd>
+				<dd>
+					{#each explained as c, i (c.slug)}{#if i},&nbsp;{/if}<a href={chapterHref(c.slug)}
+							>Chapter {c.n}, {c.title}</a
+						>{/each}
+				</dd>
 			</div>
 		</dl>
 	</div>
@@ -143,6 +176,12 @@
 		stroke: var(--ink-3);
 		stroke-width: 1.4;
 		opacity: 0.55;
+	}
+	marker .plain {
+		fill: var(--ink-3);
+	}
+	marker .active {
+		fill: var(--ink);
 	}
 	line.active {
 		stroke: var(--ink);

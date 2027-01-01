@@ -16,12 +16,18 @@
 		format?: (v: number) => string;
 		hint?: string;
 	} = $props();
+
+	// Explicit `for`: inside a wrapping <label> the <output> would take the label, because it is a
+	// labelable element too, and the slider would have no accessible name.
+	const id = $props.id();
 </script>
 
-<label class="slider" title={hint}>
-	<span class="row"><span class="label">{label}</span><output>{format(value)}</output></span>
-	<input type="range" bind:value {min} {max} {step} />
-</label>
+<div class="slider" title={hint || undefined}>
+	<div class="row">
+		<label class="label" for={id}>{label}</label><output for={id}>{format(value)}</output>
+	</div>
+	<input {id} type="range" bind:value {min} {max} {step} aria-valuetext={format(value)} />
+</div>
 
 <style>
 	.slider {

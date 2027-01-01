@@ -27,7 +27,7 @@
 				>
 			{/each}
 		</div>
-		<StepControls bind:step max={maxStep} label="Token" />
+		<StepControls bind:step max={maxStep} name="Generated token" label="Token" />
 	</div>
 
 	<p class="prompt">
@@ -54,6 +54,10 @@
 
 	<div class="sampler card">
 		<p class="eyebrow">Sampler: reshapes the distribution at the current step</p>
+		<p class="fixed">
+			Fixed example path: the controls change the displayed probabilities, not the token that comes
+			next, even when a filter would have removed it.
+		</p>
 		<div class="sliders">
 			<Slider label="Temperature" bind:value={sampler.temperature} min={0.05} max={2} />
 			<Slider
@@ -90,6 +94,11 @@
 </div>
 
 <style>
+	.fixed {
+		margin: 4px 0 10px;
+		font-size: 14px;
+		color: var(--ink-2);
+	}
 	.compare {
 		display: flex;
 		flex-direction: column;
