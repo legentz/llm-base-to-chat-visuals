@@ -67,6 +67,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Merging: τ = θ_ft − θ_base, all models share the base. mergekit `slerp` acts on full weights (≈ linear when nearly
   parallel), `nuslerp` on task vectors; its DARE rescales by L1 norm, not 1/(1−p). Toy (`math/merging.ts`): quadratic
   skills, seed 4; the captions per method/conflict are pinned in `merging.spec.ts`. DARE is not in the lab on purpose.
+- Case study (`data/family.ts`): `hub` = Hub metadata, `docs` = what card/paper says; facts read on 2027-01-01, re-read
+  the cards before changing them. Lineage is self-declared; no download counts; the abliterated node has no name or link
+  (pinned in `family.spec.ts`). The report does not say which teacher Qwen3-8B had.
 
 ## Conventions
 

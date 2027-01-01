@@ -820,6 +820,70 @@ export const references: Reference[] = [
 		title: 'Open LLM Leaderboard: FAQ',
 		url: 'https://huggingface.co/docs/leaderboards/open_llm_leaderboard/faq',
 		cite: 'HF leaderboard docs'
+	},
+	{
+		id: 'qwen3-8b-base-card',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'Qwen3-8B-Base model card',
+		url: 'https://huggingface.co/Qwen/Qwen3-8B-Base',
+		cite: 'Qwen3-8B-Base card'
+	},
+	{
+		id: 'qwen3-8b-gguf-card',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'Qwen3-8B-GGUF model card',
+		url: 'https://huggingface.co/Qwen/Qwen3-8B-GGUF',
+		cite: 'Qwen3-8B-GGUF card'
+	},
+	{
+		id: 'qwen3guard',
+		authors: 'Haiquan Zhao, Chenhan Yuan, Fei Huang, et al.',
+		year: 2025,
+		title: 'Qwen3Guard Technical Report',
+		url: 'https://arxiv.org/abs/2510.14276',
+		cite: 'Zhao et al., 2025 (Qwen3Guard)'
+	},
+	{
+		id: 'qwen3guard-card',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'Qwen3Guard-Gen-8B model card',
+		url: 'https://huggingface.co/Qwen/Qwen3Guard-Gen-8B',
+		cite: 'Qwen3Guard card'
+	},
+	{
+		id: 'discoverllm-card',
+		authors: 'KIXLAB',
+		year: 2026,
+		title: 'DiscoverLLM-creative-writing-Qwen3-8B model card',
+		url: 'https://huggingface.co/kixlab/DiscoverLLM-creative-writing-Qwen3-8B',
+		cite: 'DiscoverLLM card'
+	},
+	{
+		id: 'mergekit-105-card',
+		authors: 'MergekitCloud',
+		year: 2026,
+		title: 'mergekit-105 repository',
+		url: 'https://huggingface.co/MergekitCloud/mergekit-105',
+		cite: 'mergekit-105'
+	},
+	{
+		id: 'della',
+		authors: 'Pala Tej Deep, Rishabh Bhardwaj, Soujanya Poria',
+		year: 2024,
+		title: 'DELLA-Merging: Reducing Interference in Model Merging through Magnitude-Based Sampling',
+		url: 'https://arxiv.org/abs/2406.11617',
+		cite: 'Deep et al., 2024'
+	},
+	{
+		id: 'hf-downloads',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'Models Download Stats (Hub documentation)',
+		url: 'https://huggingface.co/docs/hub/models-download-stats',
+		cite: 'HF Hub docs, Download Stats'
 	}
 ];
 
