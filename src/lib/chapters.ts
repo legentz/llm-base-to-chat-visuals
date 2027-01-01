@@ -98,9 +98,9 @@ export const chapters: Chapter[] = [
 		title: 'Abliteration',
 		short: 'Abliterate',
 		blurb:
-			'In many chat models a single direction mediates refusal. What happens if you project it out?',
+			'In the chat models studied, removing one direction can switch off most refusals. Why it works, and what it costs.',
 		stage: 'derivation',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'merging',
