@@ -39,6 +39,10 @@
 <div class="lab-stack">
 	<div class="card">
 		<p class="lab-prompt"><span class="eyebrow">Prompt</span> <strong>{question}</strong></p>
+		<p class="lab-note">
+			There are five fixed answers. Training can only move probability among them, so this shows
+			what a checker rewards, not how a model discovers new reasoning.
+		</p>
 		<div class="lab-controls">
 			<div class="btn-group" role="group" aria-label="Checker">
 				<button class="btn" aria-pressed={checker === 'strict'} onclick={() => (checker = 'strict')}

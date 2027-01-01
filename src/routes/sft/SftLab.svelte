@@ -129,6 +129,12 @@
 				>
 			{/each}
 		</div>
+		{#if !inference && assistantOnly}
+			<p class="note">
+				The model reads the grey words too: the question is the context for its answer. They are
+				only left out of what it is scored on.
+			</p>
+		{/if}
 		<ul class="legend">
 			<li><span class="sw" style:background="var(--c-ref)"></span>system</li>
 			<li><span class="sw" style:background="var(--c-base)"></span>user</li>
@@ -136,7 +142,8 @@
 			<li><span class="sw" style:background="var(--ink-3)"></span>template scaffolding</li>
 			{#if !inference}
 				<li>
-					<span class="grad"></span>per-token loss: high → low · greyed = masked (label −100)
+					<span class="grad"></span>scored as a prediction, loss high → low · grey = read as
+					context, not scored (label −100)
 				</li>
 			{/if}
 		</ul>

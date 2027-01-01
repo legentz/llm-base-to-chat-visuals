@@ -43,6 +43,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
   is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
+- Two bridges for first-time readers reuse the labs' data: `dpo/OnePreference` (ch.4 → 5, same pair trains a judge or the
+  policy) and `distillation/FeedbackCompare` (ch.6 → 7, one score per answer or feedback per token). Keep them free of formulas.
 - DPO toy (`math/dpo.ts`, `data/dpo.ts`): policy ∝ πref·exp(φ·θ), one pair, real gradient. Likelihood displacement must
   _emerge_ from the features (near-twins A/B), never be scripted; step size is rescaled per pair and by β², and the
   caption says so. Length-normalised DPO (Tülu 3, Olmo 3) uses β = 5: not comparable with β = 0.1 of plain DPO.
@@ -108,6 +110,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 
 - `<output>` is a labelable element: inside a wrapping `<label>` it takes the label and the `<input>` after it has no accessible name. Use `for`/`id`.
 
+- Conclusions that outran their sources: a general law drawn from two unrelated studies (LIMA + Tülu 3 → “style is cheap”),
+  an author's estimate told as the cause, a fixed gold reward model told as if it were people. State setting and judge first.
 - Content errors that passed a "sounds right" review: one paper's finding written as a general rule; a lab's hypothesis
   written as a result; library behaviour that had changed since (TRL docs move fast: re-read them); Qwen3-8B shown as
   the product of SFT → DPO → RLVR (it was distilled from larger Qwen3 models; the home map uses Tülu 3 instead);

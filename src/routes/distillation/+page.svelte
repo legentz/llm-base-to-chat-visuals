@@ -2,6 +2,7 @@
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
 	import Tex from '#lib/components/Tex.svelte';
+	import FeedbackCompare from './FeedbackCompare.svelte';
 	import KlDirection from './KlDirection.svelte';
 	import TokenLab from './TokenLab.svelte';
 </script>
@@ -47,10 +48,12 @@
 	</p>
 	<p>
 		The two routes are closer than they look. If the teacher's answers are sampled at random from
-		its own probabilities, the text is an unbiased estimate of its distribution <Cite
-			id="tm-opd"
-		/>, and with endless samples you would end in the same place. The demo shows the difference in
-		practice: one sample says little, 64 say a lot, and the probabilities say it all at once.
+		its own probabilities, the text is an unbiased estimate of its distribution, and on average both
+		routes train towards the same objective <Cite id="tm-opd" />. This holds for plain samples.
+		Keeping only the correct answers, cutting off unlikely tokens or sampling the text at another
+		temperature changes the target. (The <Tex expr="T" /> above is different: it softens teacher and student
+		alike.) The demo shows the difference in practice: one sample says little, 64 say a lot, and the probabilities
+		say it all at once.
 	</p>
 
 	<h2 id="when-the-student-is-too-small">When the student is too small</h2>
@@ -100,6 +103,7 @@
 			<tr><td>On-policy distillation</td><td>the model itself</td><td>every token</td></tr>
 		</tbody>
 	</table>
+	<FeedbackCompare />
 	<p>
 		In their math test, a Qwen3-8B base model already trained with SFT on 400,000 prompts went from
 		60% to 70% on AIME 2024 in about 150 steps, with Qwen3-8B as the teacher. They estimate that SFT

@@ -54,6 +54,12 @@ describe('training on one pair', () => {
 		run.pi[0].forEach((p, i) => expect(p).toBeCloseTo(ref[i], 12));
 		expect(run.drift[0]).toBeCloseTo(0, 12);
 	});
+	it('both pairs reach the same margin at every step (the lab caption says so)', () => {
+		for (const method of ['dpo', 'ipo'] as const) {
+			const [a, b] = [train('distinct', 0.5, method), train('similar', 0.5, method)];
+			a.margin.forEach((h, t) => expect(b.margin[t]).toBeCloseTo(h, 9));
+		}
+	});
 	it('the margin equals the difference of the two log-ratios', () => {
 		const run = train('similar');
 		for (const t of [0, 10, 200])

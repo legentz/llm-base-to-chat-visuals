@@ -5,12 +5,21 @@
 	import Tex from '#lib/components/Tex.svelte';
 	import DpoLab from './DpoLab.svelte';
 	import LossShapes from './LossShapes.svelte';
+	import OnePreference from './OnePreference.svelte';
 </script>
 
 <ChapterShell slug="dpo">
 	{#snippet hero()}
 		<DpoLab />
 	{/snippet}
+
+	<h2 id="one-preference-two-uses">One preference, two uses</h2>
+	<p>
+		Both this chapter and the previous one start from the same thing: a judgement that one of two
+		answers is better. In this example a person gives it; in many recipes another model does. What
+		changes is which model that judgement trains.
+	</p>
+	<OnePreference />
 
 	<h2 id="turning-the-rlhf-optimum-around">Turning the RLHF optimum around</h2>
 	<p>

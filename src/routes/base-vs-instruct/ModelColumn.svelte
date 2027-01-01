@@ -65,7 +65,7 @@
 		/>
 		{#if pickedDropped}
 			<p class="warn">
-				With these sampler settings the token on the recorded path could never be sampled.
+				With these sampler settings the next token of this written example could never be sampled.
 			</p>
 		{/if}
 	{:else}

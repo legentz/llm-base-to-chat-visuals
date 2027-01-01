@@ -7,7 +7,7 @@
 
 	let caseId = $state(promptCases[0].id);
 	let step = $state(0);
-	let sampler: SamplerSettings = $state({ ...defaultSampler, temperature: 0.7 });
+	let sampler: SamplerSettings = $state({ ...defaultSampler });
 
 	const pc = $derived(promptCases.find((c) => c.id === caseId)!);
 	const maxStep = $derived(Math.max(pc.base.steps.length, pc.instruct.steps.length));
@@ -19,6 +19,9 @@
 </script>
 
 <div class="compare">
+	<p class="try">
+		<strong>Try this first:</strong> pick “A Q/A-formatted page”, press Play and watch which model stops.
+	</p>
 	<div class="toolbar">
 		<div class="prompts" role="group" aria-label="Prompt">
 			{#each promptCases as c (c.id)}
@@ -35,6 +38,7 @@
 		<code>{pc.userText.replaceAll('\n', '↵')}</code>
 	</p>
 
+	<p class="eyebrow">Illustrative trace, written by hand</p>
 	<div class="cols">
 		<ModelColumn
 			gen={pc.base}
@@ -52,8 +56,8 @@
 		/>
 	</div>
 
-	<div class="sampler card">
-		<p class="eyebrow">Sampler: reshapes the distribution at the current step</p>
+	<details class="sampler card">
+		<summary>Second experiment: see how sampler settings reshape the probabilities</summary>
 		<p class="fixed">
 			Fixed example path: the controls change the displayed probabilities, not the token that comes
 			next, even when a filter would have removed it.
@@ -83,7 +87,7 @@
 				format={(v) => (v === 0 ? 'off' : v.toFixed(2))}
 			/>
 		</div>
-	</div>
+	</details>
 
 	<p class="lesson">{pc.lesson}</p>
 	<p class="illustrative">
@@ -94,6 +98,14 @@
 </div>
 
 <style>
+	.try {
+		margin: 0;
+		color: var(--ink-2);
+	}
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
 	.fixed {
 		margin: 4px 0 10px;
 		font-size: 14px;

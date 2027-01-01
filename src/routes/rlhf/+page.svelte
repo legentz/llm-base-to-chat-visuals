@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { chapterHref } from '#lib/chapters.js';
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
 	import PairLoss from '#lib/components/PairLoss.svelte';
@@ -211,9 +212,10 @@
 		<Tex expr={String.raw`\beta`} /> to around 0.5 to 0.75 and training settles near the peak instead.
 	</p>
 	<p>
-		The same shape shows up with real models. Gao et al. replaced humans with a fixed “gold” reward
-		model, trained smaller proxy reward models on its labels, and optimised policies against the
-		proxies. Measured against the distance
+		Gao et al. observed a similar rise and fall with real language models, and, as in the toy,
+		without people: a large, fixed reward model, called “gold”, stood in for the labelers. They
+		trained smaller proxy reward models on its labels and optimised policies against the proxies,
+		never against gold itself. Measured against the distance
 		<Tex expr={String.raw`d = \sqrt{\mathrm{KL}(\pi \,\|\, \pi_\text{init})}`} />, the proxy score
 		keeps growing while the gold score rises, peaks and declines. For RL they fit the gold score
 		with
@@ -326,6 +328,11 @@
 			</tr>
 		</tbody>
 	</table>
+	<p>
+		In this chapter a human preference trains a judge, and the judge then teaches the model. Keep
+		that in mind: the next chapter opens with the same preference used
+		<a href={`${chapterHref('dpo')}#one-preference-two-uses`}>in the two ways, side by side</a>.
+	</p>
 	<p>
 		The next chapter takes the closed-form optimum from this one and removes the reward model and
 		the RL loop altogether. The chapter after that keeps the RL loop and replaces the reward model
