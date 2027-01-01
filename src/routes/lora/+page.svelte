@@ -31,11 +31,11 @@
 	<h2>Why not just fine-tune every weight?</h2>
 	<p>
 		Full fine-tuning keeps a gradient and two Adam moments for every parameter. In bf16 with fp32
-		optimizer state that is about 12 bytes per parameter, 16 with an fp32 master copy of the
-		weights: over 130 GB for an 8B model before a single activation is stored. Each fine-tune is
-		also a full 16 GB checkpoint. LoRA's observation is that the <em>update</em> a fine-tune makes
-		to a weight matrix tends to have low "intrinsic rank", so it can be written as the product of
-		two thin matrices <Cite id="lora" />:
+		optimizer state that is about 12 bytes per parameter, or 16 with an fp32 master copy of the
+		weights. For Qwen3-8B that means 98 GB or 131 GB before a single activation is stored. Each
+		fine-tune is also a full 16 GB checkpoint. LoRA's hypothesis is that the <em>update</em> a
+		fine-tune makes to a weight matrix has a low “intrinsic rank”, so it can be written as the
+		product of two thin matrices <Cite id="lora" />:
 	</p>
 	<Tex
 		display
@@ -46,7 +46,7 @@
 		<Tex expr={String.raw`r\,(d_\text{in}+d_\text{out})`} /> parameters per matrix instead of
 		<Tex expr={String.raw`d_\text{in}\, d_\text{out}`} />. For one 4096 × 4096 attention projection
 		at <Tex expr="r = 16" /> that is 131k instead of 16.8M, 0.8%. Move the rank slider in the demo: the
-		thin orange strips are drawn to scale.
+		thin orange strips are drawn to scale, apart from a minimum width that keeps them visible.
 	</p>
 
 	<h3>Starting at zero, ending with no trace</h3>
@@ -61,18 +61,20 @@
 		<Cite id="peft-lora" />.
 	</p>
 	<p>
-		The toy also shows two things that hold beyond it. A rank-<Tex expr="r" /> update can only hold
+		The toy also shows two more things. A rank-<Tex expr="r" /> update can only hold
 		<Tex expr="r" /> directions: the error stops at the dashed line, which is the energy of the singular
 		values it has no room for. And gradient descent from a small start picks up the strongest directions
-		first, one after another, a classic result for linear networks <Cite id="saxe-linear" />.
+		first, one after another. That is a classic result for deep <em>linear</em> networks <Cite
+			id="saxe-linear"
+		/>; real transformers need not behave this cleanly.
 	</p>
 
 	<h2>Rank, alpha and the scale factor</h2>
 	<p>
 		The update is multiplied by <Tex expr={String.raw`\gamma = \alpha / r`} />. The original paper
-		fixed <Tex expr={String.raw`\alpha`} /> to the first rank it tried and didn't tune it, so that changing
-		<Tex expr="r" /> wouldn't require re-tuning the learning rate <Cite id="lora" />. PEFT's
-		defaults are <code>r=8</code>, <code>lora_alpha=8</code>
+		fixed <Tex expr={String.raw`\alpha`} /> to the first rank it tried and didn't tune it; the scaling
+		reduces the need to re-tune hyperparameters when <Tex expr="r" /> changes <Cite id="lora" />.
+		PEFT's defaults are <code>r=8</code>, <code>lora_alpha=8</code>
 		<Cite id="peft-lora" />. rsLoRA argues that
 		<Tex expr={String.raw`\alpha/r`} /> shrinks updates too much at high rank, so higher ranks learn too
 		slowly, and proposes <Tex expr={String.raw`\gamma = \alpha/\sqrt{r}`} /> (<code
@@ -101,20 +103,22 @@
 		The practical lesson is that the scale convention decides how the learning rate transfers across
 		ranks. Thinking Machines' 2025 sweep found that with <Tex expr={String.raw`\alpha = 32`} /> and the
 		<Tex expr={String.raw`1/r`} /> convention the best learning rate changed by less than 2× between ranks
-		4 and 512, and was about 10× the full fine-tuning optimum (roughly 15× on very short runs)
+		4 and 512, and was about 10× the full fine-tuning optimum (their preliminary figure for very short
+		runs is about 15×)
 		<Cite id="lora-without-regret" />. Rank itself matters less than you might expect: QLoRA found
 		that once all linear layers are adapted, the choice of <Tex expr="r" /> was unrelated to final quality
-		(LLaMA 7B on Alpaca) <Cite id="qlora" />.
+		(LLaMA 7B on Alpaca, ranks 8 to 64) <Cite id="qlora" />.
 	</p>
 
 	<h2>Which matrices to adapt</h2>
 	<p>
-		The 2021 paper adapted only the query and value projections <Cite id="lora" />. That turned out
-		to leave quality on the table: QLoRA found that LoRA on all linear layers of each block was
-		needed to match full fine-tuning <Cite id="qlora" />, and Thinking Machines found that
-		attention-only LoRA clearly underperforms MLP-only LoRA at a similar parameter count (rank 256
-		on attention, 0.25B, vs rank 128 on the MLPs, 0.24B), while adding attention on top of the MLPs
-		gave no further gain <Cite id="lora-without-regret" />. PEFT's
+		In most of its experiments the 2021 paper adapted only the query and value projections <Cite
+			id="lora"
+		/>. That turned out to leave quality on the table: QLoRA found that LoRA on all linear layers of
+		each block was needed to match full fine-tuning <Cite id="qlora" />, and Thinking Machines found
+		that attention-only LoRA clearly underperforms MLP-only LoRA at a similar parameter count (rank
+		256 on attention, 0.25B, vs rank 128 on the MLPs, 0.24B), while adding attention on top of the
+		MLPs gave no further gain <Cite id="lora-without-regret" />. PEFT's
 		<code>target_modules="all-linear"</code>
 		selects every linear layer except the output head <Cite id="peft-lora" />. On Qwen3-8B at <Tex
 			expr="r = 16"
@@ -136,9 +140,9 @@
 
 	<h2>QLoRA: shrink the frozen part too</h2>
 	<p>
-		Once the optimizer state is gone, the frozen bf16 weights are what fills the GPU. QLoRA keeps
-		them in 4 bits and backpropagates through them into the adapters (bf16 in the paper): weights
-		are dequantised on the fly for each matrix multiply, and gradients flow only into <Tex
+		Once the optimizer state is gone, the frozen bf16 weights are the largest fixed cost. QLoRA
+		keeps them in 4 bits and backpropagates through them into the adapters (bf16 in the paper):
+		weights are dequantised on the fly for each matrix multiply, and gradients flow only into <Tex
 			expr="A"
 		/> and <Tex expr="B" />. With it a 65B model could be fine-tuned on one 48 GB GPU instead of
 		more than 780 GB <Cite id="qlora" />. Three pieces make it work:
@@ -167,14 +171,14 @@
 		conservative choice. Common recipes also upcast the unquantised parts: PEFT's
 		<code>prepare_model_for_kbit_training</code> casts every remaining 16-bit parameter (embeddings,
 		output head, norms) to fp32, which adds about 2.5 GB on Qwen3-8B <Cite id="peft-kbit" />. And
-		QLoRA trades memory for speed: every matrix multiply first dequantises the 4-bit weights.
+		QLoRA adds work to every step: each multiply by a quantised matrix has to dequantise it first.
 	</p>
 
 	<h2>Does LoRA match full fine-tuning?</h2>
 	<p>
 		Hu et al. reported parity on the benchmarks of the time, with GPT-3's checkpoint shrinking from
-		350 GB to 35 MB <Cite id="lora" />. The most careful recent study is Thinking Machines' “LoRA
-		Without Regret” (2025) <Cite id="lora-without-regret" />:
+		350 GB to 35 MB <Cite id="lora" />. A detailed recent study is Thinking Machines' “LoRA Without
+		Regret” (2025) <Cite id="lora-without-regret" />:
 	</p>
 	<ul>
 		<li>
@@ -183,17 +187,22 @@
 			less sample-efficient and falls behind.
 		</li>
 		<li>
-			For reinforcement learning, even <strong>rank 1</strong> matches full fine-tuning: a policy-gradient
-			run absorbs very few bits per episode, far below what a rank-1 adapter can hold.
+			In their reinforcement learning experiments, all on maths, even <strong>rank 1</strong> matched
+			full fine-tuning. Policy gradients deliver very little information per episode, and by their estimate
+			a whole run needs less than a rank-1 adapter can hold.
 		</li>
-		<li>LoRA is less tolerant of large batch sizes, and raising the rank doesn't fix that.</li>
+		<li>
+			In some settings LoRA is less tolerant of large batch sizes, and raising the rank doesn't fix
+			that.
+		</li>
 	</ul>
 	<p>
 		An earlier study framed the trade-off as “LoRA learns less and forgets less”: on code and math,
-		both continued pretraining and instruction tuning, LoRA learned the new domain less well than
-		full fine-tuning but kept more of the base model's other skills <Cite id="lora-learns-less" />.
-		So LoRA is a natural fit for the RL stages of the next chapters (RLHF, RLVR), and a riskier one
-		for very large SFT mixes.
+		both continued pretraining and instruction tuning, LoRA at the usual low ranks learned the new
+		domain less well than full fine-tuning but kept more of the base model's other skills; for
+		instruction tuning, higher ranks closed most of the gap <Cite id="lora-learns-less" />. Taken
+		together, this makes LoRA a good candidate for RL with checkable rewards (chapter 6), and a
+		riskier one for very large SFT mixes.
 	</p>
 
 	<h2>Variants</h2>

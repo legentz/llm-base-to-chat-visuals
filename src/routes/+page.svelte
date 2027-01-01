@@ -15,9 +15,9 @@
 	<p class="eyebrow">Interactive explainer</p>
 	<h1>How a base LLM becomes a chat model</h1>
 	<p class="lede">
-		A pretrained model only knows how to continue text. Everything that makes it answer, follow
-		instructions, reason, or refuse comes from <strong>post-training</strong>. Every technique here
-		is a hands-on simulation you can poke at.
+		A pretrained model is trained to continue text. <strong>Post-training</strong> turns that into an
+		assistant: it answers in a chat format, follows instructions, reasons at length and knows when to
+		refuse. Each technique here comes with a hands-on simulation and links to the primary sources.
 	</p>
 </section>
 

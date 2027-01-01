@@ -89,13 +89,13 @@
 	</dl>
 	<figcaption>
 		{#if delta < -0.05}
-			The model ranks this pair the wrong way round: the loss grows almost linearly with the gap and
-			the gradient stays close to 1.
+			The model ranks this pair the wrong way round. The wider the gap, the closer the gradient gets
+			to 1 and the closer the loss to a straight line.
 		{:else if delta > 2.5}
 			The model already agrees by a wide margin: almost no loss, almost no gradient. Easy pairs stop
 			teaching.
 		{:else}
-			Near a tie the loss is ln 2 ≈ 0.693 and every bit of extra margin still pays.
+			At a tie the loss is ln 2 ≈ 0.693. Extra margin still pays, a little less with every step.
 		{/if}
 	</figcaption>
 </figure>

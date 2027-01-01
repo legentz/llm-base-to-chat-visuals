@@ -27,8 +27,8 @@
 		it, every causal LM, chat-trained or not, just continues a sequence of tokens
 		<Cite id="hf-chat-templates" />. So a prompt is read as the <em>beginning of a document</em>,
 		and the model writes whatever that kind of document usually says next. InstructGPT framed this
-		as a mismatch: “predict the next token on a webpage” isn't the same objective as “follow the
-		user's instructions helpfully and safely” <Cite id="instructgpt" />.
+		as a mismatch: “predicting the next token on a webpage from the internet” is a different
+		objective from “follow the user's instructions helpfully and safely” <Cite id="instructgpt" />.
 	</p>
 
 	<h2>Why it doesn't answer, and why it doesn't stop</h2>
@@ -44,10 +44,12 @@
 		Look at how each column ends, though. The post-trained model emits its end-of-turn token
 		<code>&lt;|im_end|&gt;</code> and stops. The base model has no notion of a “turn”. It keeps
 		writing the next Q/A pair until it hits the <code>max_new_tokens</code> limit (or emits a
-		document separator like <code>&lt;|endoftext|&gt;</code>). In the Qwen3 release the two
-		checkpoints are even configured with different end-of-sequence tokens:
-		<code>&lt;|endoftext|&gt;</code> for the base and <code>&lt;|im_end|&gt;</code> for the
-		post-trained model <Cite id="qwen3-8b-card" />.
+		document separator like <code>&lt;|endoftext|&gt;</code>). In the Qwen3 release the tokenizer
+		configurations of the two checkpoints even set different end-of-sequence tokens:
+		<code>&lt;|endoftext|&gt;</code>
+		for the base and <code>&lt;|im_end|&gt;</code> for the post-trained model <Cite
+			id="qwen3-tokenizer"
+		/>.
 	</p>
 	<p>
 		Notice also <em>what the chat model receives</em>: your message wrapped in a chat template (<code
@@ -59,14 +61,18 @@
 
 	<h2>Modern “base” models are not raw</h2>
 	<p>
-		The GPT-3-era picture of a base model as pure web text is out of date. Current recipes add a
-		short <strong>mid-training</strong> stage after the main pretraining run: typically a few
-		percent of the tokens, spent on up-sampled high-quality, math, code, reasoning and
-		instruction-like data, with the learning rate annealed toward zero and the context window
-		extended. Llama 3 anneals on high-quality data at the end of pretraining <Cite id="llama3" />.
-		OLMo 2 names the stage explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" />.
-		Qwen3 runs a dedicated reasoning stage and then a long-context stage <Cite id="qwen3" />.
-		SmolLM3 adds a 140B-token reasoning mid-training phase <Cite id="smollm3" />.
+		The GPT-3-era picture of a base model as pure web text is out of date. Many current recipes end
+		pretraining with extra stages, often called <strong>mid-training</strong>. They are much shorter
+		than the main run and use up-sampled high-quality, math, code, reasoning or instruction-like
+		data, sometimes with an annealed learning rate or a longer context window. Llama 3 anneals on
+		high-quality data at the end of pretraining <Cite id="llama3" />. OLMo 2 names the stage
+		explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" />. Qwen3's pretraining
+		ends with a stage richer in STEM, coding and reasoning data and then a long-context stage <Cite
+			id="qwen3"
+		/>. SmolLM3 has a 140B-token reasoning mid-training phase too <Cite id="smollm3" />, but its
+		model card counts it as post-training: the released base checkpoint does not include it <Cite
+			id="smollm3-base-card"
+		/>.
 	</p>
 	<StageTimeline />
 	<p>
@@ -75,8 +81,8 @@
 		the model emit them at inference. GSM8K fell from 49.4 to 0, mostly because answer parsing
 		broke. The same data with plain text in place of the special tokens scored 46.0. So the team
 		strips the template from its mid-training instruction data and leaves special tokens to SFT
-		<Cite id="olmo3" />. The practical consequence: 2025-era base checkpoints have already seen
-		plenty of question-and-answer text and will sometimes answer. The demo above shows the typical
+		<Cite id="olmo3" />. One practical consequence: a recent base checkpoint may have seen a good
+		deal of question-and-answer text, so it may simply answer. The demo above shows a typical
 		behaviour, not a guarantee.
 	</p>
 

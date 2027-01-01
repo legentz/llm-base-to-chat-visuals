@@ -23,8 +23,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   `PairLoss` (−log σ(Δ) explorer, labels are props) was built for ch.4 and is meant to be reused for the DPO margin.
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
-- `docs/research/<chapter>.md`: verified notes with sources, written before the chapter is built. Items marked
-  UNVERIFIED must not be presented as fact on the site.
+- `docs/research/<chapter>.md`: claims ledger written before the chapter is built: each claim with a verbatim quote,
+  source + section, and scope; plus a "Do not say" list. Anything UNVERIFIED must not be presented as fact on the site.
 
 ## Domain invariants (if these break you get plausible-looking but false numbers, with no error)
 
@@ -37,7 +37,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   model, πθ policy (the InstructGPT paper uses them the other way round).
 - RLHF toy (`math/rlhf.ts`, `data/rlhf.ts`): labelers = hidden utility 3·correct − 0.375·(tokens/100 − 2)², RM linear
   in (correct, tokens/100), policy = categorical over 8 canned answers with an exact natural-gradient step that
-  stays in the tilted family (λ_t = (1 − (1 − ηβ)^t)/β, needs ηβ ≤ 1). The story (RM trained on SFT-like answers
+  stays in the tilted family (λ_t = (1 − (1 − ηβ)^t)/β, monotone for ηβ ≤ 1). The story (RM trained on SFT-like answers
   prefers the padded answer H; gold peaks then falls below the SFT level; wide-coverage data removes the collapse)
   is pinned in `rlhf.spec.ts`: re-run it after touching candidates, seeds, learning rate or step counts.
 - DPO: implicit reward r = β·log(πθ/πref); a larger β keeps the policy closer to the reference. Loss = −log σ(margin).
@@ -64,7 +64,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 
 ## Working agreement
 
-- Workflow per chapter: research note (cheap agent) → build → SOTA review by a separate agent → link check → PR.
+- Workflow per chapter: claims ledger (cheap agent) → build → review by a separate agent that must find the exact
+  passage for every claim (not "does it sound right") and cross-check the page against the other chapters, the home
+  page and the ledgers → link check → PR.
 - Never commit to `main` directly; never force-push `main`. Each branch → `gh pr create` → wait for CI
   (`gh pr checks --watch`). **The agent merges (`gh pr merge --merge`) only if CI is green, there are no conflicts
   and nothing regressed** (full local suite + visual check of existing chapters); otherwise it hands the PR link +
@@ -80,6 +82,10 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 
 ## Traps already hit
 
+- Content errors that passed a "sounds right" review: one paper's finding written as a general rule; a lab's hypothesis
+  written as a result; library behaviour that had changed since (TRL docs move fast: re-read them); Qwen3-8B shown as
+  the product of SFT → DPO → RLVR (it was distilled from larger Qwen3 models; the home map uses Tülu 3 instead);
+  "documented" used for numbers we made up. Name the model/setting, and say "illustrative" for anything hand-written.
 - Kit 3 uses the `#lib` alias (package.json `imports`), not `$lib`. TS imports need the `.js` extension
   (`'#lib/chapters.js'`); `.svelte` imports don't.
 - `resolve()` from `$app/paths` takes paths **without** a leading slash for pathnames (`resolve('references/')`);
