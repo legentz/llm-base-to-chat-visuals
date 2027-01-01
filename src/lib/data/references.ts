@@ -574,6 +574,101 @@ export const references: Reference[] = [
 			'Reasoning or Memorization? Unreliable Results of Reinforcement Learning Due to Data Contamination',
 		url: 'https://arxiv.org/abs/2507.10532',
 		cite: 'Wu et al., 2025'
+	},
+	{
+		id: 'hinton-kd',
+		authors: 'Geoffrey Hinton, Oriol Vinyals, Jeff Dean',
+		year: 2015,
+		title: 'Distilling the Knowledge in a Neural Network',
+		url: 'https://arxiv.org/abs/1503.02531',
+		venue: 'NIPS 2014 Deep Learning Workshop',
+		cite: 'Hinton et al., 2015'
+	},
+	{
+		id: 'seqkd',
+		authors: 'Yoon Kim, Alexander M. Rush',
+		year: 2016,
+		title: 'Sequence-Level Knowledge Distillation',
+		url: 'https://arxiv.org/abs/1606.07947',
+		venue: 'EMNLP 2016',
+		cite: 'Kim & Rush, 2016'
+	},
+	{
+		id: 'minillm',
+		authors: 'Yuxian Gu, Li Dong, Furu Wei, Minlie Huang',
+		year: 2023,
+		title: 'MiniLLM: On-Policy Distillation of Large Language Models',
+		url: 'https://arxiv.org/abs/2306.08543',
+		venue: 'ICLR 2024',
+		cite: 'Gu et al., 2023'
+	},
+	{
+		id: 'gkd',
+		authors: 'Rishabh Agarwal, Nino Vieillard, Yongchao Zhou, et al.',
+		year: 2023,
+		title: 'On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes',
+		url: 'https://arxiv.org/abs/2306.13649',
+		venue: 'ICLR 2024',
+		cite: 'Agarwal et al., 2023'
+	},
+	{
+		id: 'tm-opd',
+		authors: 'Kevin Lu, Thinking Machines Lab',
+		year: 2025,
+		title: 'On-Policy Distillation',
+		url: 'https://thinkingmachines.ai/blog/on-policy-distillation/',
+		venue: 'Thinking Machines Lab: Connectionism',
+		cite: 'Lu et al., 2025'
+	},
+	{
+		id: 'r1-0528-qwen3-8b',
+		authors: 'DeepSeek-AI',
+		year: 2025,
+		title: 'DeepSeek-R1-0528-Qwen3-8B model card',
+		url: 'https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B',
+		cite: 'R1-0528-Qwen3-8B card'
+	},
+	{
+		id: 'deepseek-r1-card',
+		authors: 'DeepSeek-AI',
+		year: 2025,
+		title: 'DeepSeek-R1 model card',
+		url: 'https://huggingface.co/deepseek-ai/DeepSeek-R1',
+		cite: 'DeepSeek-R1 card'
+	},
+	{
+		id: 'uld',
+		authors: 'Nicolas Boizard, Kevin El Haddad, Céline Hudelot, Pierre Colombo',
+		year: 2024,
+		title: 'Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs',
+		url: 'https://arxiv.org/abs/2402.12030',
+		venue: 'TMLR',
+		cite: 'Boizard et al., 2024'
+	},
+	{
+		id: 'false-promise',
+		authors: 'Arnav Gudibande, Eric Wallace, Charlie Snell, et al.',
+		year: 2023,
+		title: 'The False Promise of Imitating Proprietary LLMs',
+		url: 'https://arxiv.org/abs/2305.15717',
+		cite: 'Gudibande et al., 2023'
+	},
+	{
+		id: 'subliminal',
+		authors: 'Alex Cloud, Minh Le, James Chua, et al.',
+		year: 2025,
+		title:
+			'Subliminal Learning: Language models transmit behavioral traits via hidden signals in data',
+		url: 'https://arxiv.org/abs/2507.14805',
+		cite: 'Cloud et al., 2025'
+	},
+	{
+		id: 'openai-terms',
+		authors: 'OpenAI',
+		year: 2026,
+		title: 'Terms of Use (effective 1 January 2026)',
+		url: 'https://openai.com/policies/row-terms-of-use/',
+		cite: 'OpenAI Terms of Use'
 	}
 ];
 
