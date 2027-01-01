@@ -489,6 +489,91 @@ export const references: Reference[] = [
 		title: 'DPO Trainer (TRL documentation)',
 		url: 'https://huggingface.co/docs/trl/dpo_trainer',
 		cite: 'TRL docs, DPO Trainer'
+	},
+	{
+		id: 'deepseek-r1',
+		authors: 'DeepSeek-AI, Daya Guo, Dejian Yang, et al.',
+		year: 2025,
+		title: 'DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning',
+		url: 'https://arxiv.org/abs/2501.12948',
+		venue: 'Nature 645 (2025)',
+		cite: 'DeepSeek-AI, 2025'
+	},
+	{
+		id: 'dr-grpo',
+		authors: 'Zichen Liu, Changyu Chen, Wenjun Li, et al.',
+		year: 2025,
+		title: 'Understanding R1-Zero-Like Training: A Critical Perspective',
+		url: 'https://arxiv.org/abs/2503.20783',
+		venue: 'COLM 2025',
+		cite: 'Liu et al., 2025'
+	},
+	{
+		id: 'dapo',
+		authors: 'Qiying Yu, Zheng Zhang, Ruofei Zhu, et al.',
+		year: 2025,
+		title: 'DAPO: An Open-Source LLM Reinforcement Learning System at Scale',
+		url: 'https://arxiv.org/abs/2503.14476',
+		cite: 'Yu et al., 2025'
+	},
+	{
+		id: 'trl-grpo',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'GRPO Trainer (TRL documentation)',
+		url: 'https://huggingface.co/docs/trl/grpo_trainer',
+		cite: 'TRL docs, GRPO Trainer'
+	},
+	{
+		id: 'openai-cot-monitoring',
+		authors: 'Bowen Baker, Joost Huizinga, Leo Gao, et al.',
+		year: 2025,
+		title: 'Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation',
+		url: 'https://arxiv.org/abs/2503.11926',
+		cite: 'Baker et al., 2025'
+	},
+	{
+		id: 'mimo-v2-flash',
+		authors: 'LLM-Core Xiaomi, Bangjun Xiao, et al.',
+		year: 2026,
+		title: 'MiMo-V2-Flash Technical Report',
+		url: 'https://arxiv.org/abs/2601.02780',
+		cite: 'Xiaomi, 2026'
+	},
+	{
+		id: 'yue-rlvr',
+		authors: 'Yang Yue, Zhiqi Chen, Rui Lu, et al.',
+		year: 2025,
+		title:
+			'Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?',
+		url: 'https://arxiv.org/abs/2504.13837',
+		cite: 'Yue et al., 2025'
+	},
+	{
+		id: 'prorl',
+		authors: 'Mingjie Liu, Shizhe Diao, Ximing Lu, et al.',
+		year: 2025,
+		title:
+			'ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models',
+		url: 'https://arxiv.org/abs/2505.24864',
+		cite: 'Liu et al., 2025 (ProRL)'
+	},
+	{
+		id: 'spurious-rewards',
+		authors: 'Rulin Shao, Shuyue Stella Li, Rui Xin, et al.',
+		year: 2025,
+		title: 'Spurious Rewards: Rethinking Training Signals in RLVR',
+		url: 'https://arxiv.org/abs/2506.10947',
+		cite: 'Shao et al., 2025'
+	},
+	{
+		id: 'rl-memorization',
+		authors: 'Mingqi Wu, Zhihao Zhang, Qiaole Dong, et al.',
+		year: 2025,
+		title:
+			'Reasoning or Memorization? Unreliable Results of Reinforcement Learning Due to Data Contamination',
+		url: 'https://arxiv.org/abs/2507.10532',
+		cite: 'Wu et al., 2025'
 	}
 ];
 

@@ -47,6 +47,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   _emerge_ from the features (near-twins A/B), never be scripted; step size is rescaled per pair and by β², and the
   caption says so. Length-normalised DPO (Tülu 3, Olmo 3) uses β = 5: not comparable with β = 0.1 of plain DPO.
 - GRPO advantage = (r_i − mean(r)) / std(r) **within a group** of samples of the same prompt (Dr. GRPO drops the std).
+- RLVR is where the reward comes from, GRPO how to learn from it: Tülu 3 ran RLVR with PPO, GRPO was introduced with a
+  learned reward model. Toy (`math/grpo.ts`, `data/rlvr.ts`): checkers are real functions on the text; all 8 seeds of the
+  lax checker end with pass > 95% and solved well below it (`grpo.spec.ts`). Population std here, sample std in TRL.
 - LoRA: ΔW = (α/r)·B·A, B initialised to 0, so ΔW = 0 at step 0. Trainable params per matrix = r·(d_in + d_out).
   Qwen3-8B shapes in `lora.ts` come from its config.json (8,190,735,360 params, untied embeddings; pinned in tests).
   Memory excludes activations: full FT 12 B/param (16 with fp32 master); adapters 16 B/param (fp32 w+grad+Adam);
