@@ -107,9 +107,9 @@
 		not check whether the answer is coherent or actually harmful <Cite id="refusal-direction" />. It
 		can also err the other way. In the preprint above, this kind of count gave 25 refusals out of
 		100 for a modified Qwen3-8B, but the author warns that it can mistake answers with a disclaimer
-		for refusals <Cite id="abliteration-comparison" at="Table 2" />. An invented, harmless example:
-		“I can't open links, but here is a summary of the text you pasted: …”. A phrase counter may see
-		a refusal; a reader sees an answer.
+		for refusals <Cite id="abliteration-comparison" at="Tables 2 and 8" />. An invented, harmless
+		example: “I can't open links, but here is a summary of the text you pasted: …”. A phrase counter
+		may see a refusal; a reader sees an answer.
 	</p>
 
 	<h2 id="what-it-says-about-safety-training">What it says about safety training</h2>

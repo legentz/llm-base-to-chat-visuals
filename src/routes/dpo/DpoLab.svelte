@@ -99,9 +99,9 @@
 			/>
 		</div>
 		<p class="lab-note">
-			The learning rate is rescaled for each setting, so that all runs fit the same axis.
-			{#if method === 'dpo'}That is why the loss curve does not move with β here; with a fixed
-				learning rate it would.{/if}
+			{#if method === 'dpo'}The step size is rescaled for each pair and for β². That is why the loss
+				at a given step is the same for every β here; with a fixed learning rate it would not be.
+			{:else}The step size is rescaled for each pair, not for τ.{/if}
 		</p>
 		<StepControls
 			bind:step
@@ -228,9 +228,8 @@
 	<p class="illustrative">
 		A live toy, not a recording of a real model. The answers, their starting probabilities and their
 		two features are hand-written. Training is real gradient descent on the DPO or IPO loss of one
-		pair, with a policy π ∝ π_ref · exp(features · θ). Step sizes are rescaled so that every setting
-		fits the same axis: for DPO all values of β follow the same loss curve and differ in how far the
-		policy travels.
+		pair, with a policy π ∝ π_ref · exp(features · θ). Step sizes are rescaled: for DPO, all values
+		of β have the same loss at each step and differ in how far the policy travels.
 	</p>
 </div>
 

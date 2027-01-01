@@ -99,11 +99,31 @@ export const references: Reference[] = [
 		id: 'qwen3-tokenizer',
 		authors: 'Qwen Team',
 		year: 2025,
-		title: 'tokenizer_config.json of Qwen3-8B-Base (compare with Qwen3-8B)',
+		title: 'tokenizer_config.json of Qwen3-8B-Base',
 		url: 'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/main/tokenizer_config.json',
 		snapshot:
 			'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/49e3418fbbbca6ecbdf9608b4d22e5a407081db4/tokenizer_config.json',
-		cite: 'Qwen3 tokenizer configs'
+		cite: 'Qwen3-8B-Base tokenizer config'
+	},
+	{
+		id: 'qwen3-8b-tokenizer',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'tokenizer_config.json of Qwen3-8B',
+		url: 'https://huggingface.co/Qwen/Qwen3-8B/blob/main/tokenizer_config.json',
+		snapshot:
+			'https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/tokenizer_config.json',
+		cite: 'Qwen3-8B tokenizer config'
+	},
+	{
+		id: 'trl-qwen3-template',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'qwen3_training.jinja: TRL training template for Qwen3',
+		url: 'https://github.com/huggingface/trl/blob/main/trl/chat_templates/qwen3_training.jinja',
+		snapshot:
+			'https://github.com/huggingface/trl/blob/v1.21.0/trl/chat_templates/qwen3_training.jinja',
+		cite: 'TRL, Qwen3 training template'
 	},
 	{
 		id: 'smollm3-base-card',

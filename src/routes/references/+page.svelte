@@ -14,7 +14,7 @@
 	<p>
 		Every claim in the chapters links here. Sources are primary where possible: papers, technical
 		reports, official blog posts and Hugging Face model cards. Documentation, source files and model
-		cards change over time, so those entries also link the version we read.
+		cards change over time, so most of those entries also link the version we read.
 	</p>
 	<ol class="refs">
 		{#each sorted as r (r.id)}
