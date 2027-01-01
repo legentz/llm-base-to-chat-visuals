@@ -81,7 +81,7 @@ export const chapters: Chapter[] = [
 		short: 'RLVR',
 		blurb: 'Reward only what a checker can verify, and let the model find its own way there.',
 		stage: 'alignment',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'distillation',
