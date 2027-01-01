@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { line, scaleLinear } from 'd3';
+	import { pct } from '#lib/format.js';
 	import LossCurve from '#lib/components/LossCurve.svelte';
 	import Slider from '#lib/components/Slider.svelte';
 	import StepControls from '#lib/components/StepControls.svelte';
@@ -209,7 +210,13 @@
 						>
 					</div>
 				</div>
-				<StepControls bind:step={rmStep} max={RM_STEPS} interval={30} label="Step" />
+				<StepControls
+					bind:step={rmStep}
+					max={RM_STEPS}
+					name="Reward model training step"
+					interval={30}
+					label="Step"
+				/>
 				<LossCurve
 					series={[
 						{
@@ -286,6 +293,11 @@
 
 	<div class="card step">
 		<p class="eyebrow">Step 3 · Optimise the policy against the reward model</p>
+		<p class="hint">
+			Exact policy update on eight answers: no sampling, critic or clipping. What PPO does instead
+			is in
+			<a href="#ppos-clipped-step">PPO's clipped step</a>.
+		</p>
 		<div class="cols">
 			<div class="col">
 				<div class="controls">
@@ -298,7 +310,13 @@
 						format={(i) => (BETAS[i] === 0 ? '0 (no leash)' : String(BETAS[i]))}
 					/>
 				</div>
-				<StepControls bind:step={rlStep} max={RL_STEPS} interval={40} label="Step" />
+				<StepControls
+					bind:step={rlStep}
+					max={RL_STEPS}
+					name="Policy training step"
+					interval={40}
+					label="Step"
+				/>
 				<p class="eyebrow sub">Probability of each answer</p>
 				<ul class="probs">
 					{#each candidates as c, i (c.id)}
@@ -309,7 +327,7 @@
 								<span class="fill" style:width={`${100 * pi[i]}%`}></span>
 								<span class="reftick" style:left={`${100 * ref[i]}%`}></span>
 							</span>
-							<span class="num">{(100 * pi[i]).toFixed(1)}%</span>
+							<span class="num">{pct(pi[i])}</span>
 						</li>
 					{/each}
 				</ul>

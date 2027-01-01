@@ -2,6 +2,7 @@
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
 	import Tex from '#lib/components/Tex.svelte';
+	import CheckerTable from './CheckerTable.svelte';
 	import GroupWeights from './GroupWeights.svelte';
 	import GrpoLab from './GrpoLab.svelte';
 </script>
@@ -11,7 +12,7 @@
 		<GrpoLab />
 	{/snippet}
 
-	<h2>When the answer can be checked</h2>
+	<h2 id="when-the-answer-can-be-checked">When the answer can be checked</h2>
 	<p>
 		RLHF and DPO both start from someone's opinion about which answer is better. For some tasks no
 		opinion is needed. A program can compare a final number with the known result, run unit tests,
@@ -28,10 +29,10 @@
 		work on bootstrapping reasoning. They ran it after SFT and DPO, on about 30,000 prompts covering
 		grade-school math, competition math and precise instructions. On their 8B model it moved GSM8K
 		from 84.3 to 87.6 and MATH from 42.0 to 43.7. On the 70B model the gains were smaller, and GSM8K
-		did not move <Cite id="tulu3" />.
+		did not move <Cite id="tulu3" at="Table 23" />.
 	</p>
 
-	<h2>GRPO: let the group be the baseline</h2>
+	<h2 id="grpo-let-the-group-be-the-baseline">GRPO: let the group be the baseline</h2>
 	<p>
 		A reward of 1 says little by itself. If the model almost always solves a problem, one more
 		success is no news. Policy-gradient methods therefore compare each reward with a
@@ -42,14 +43,16 @@
 	</p>
 	<Tex
 		display
-		expr={String.raw`\hat{A}_i = \frac{r_i - \mathrm{mean}(r_1, \dots, r_G)}{\mathrm{std}(r_1, \dots, r_G)}`}
+		expr={String.raw`\hat{A}_i = \begin{cases} \dfrac{r_i - \mathrm{mean}(r_1, \dots, r_G)}{\mathrm{std}(r_1, \dots, r_G)} & \text{if the rewards differ} \\[10pt] 0 & \text{if they are all equal} \end{cases}`}
 	/>
 	<p>
-		Step through the demo to see it: eight samples, eight rewards, eight advantages. When all eight
-		pass or all eight fail, there is no signal at all. The full method adds PPO's clipping of the
-		probability ratio, and puts the KL penalty in the loss instead of in the reward <Cite
-			id="deepseekmath"
-		/>.
+		The second line matters. When all eight samples pass, or all eight fail, the fraction would be
+		0/0. TRL, for example, gets the same result by adding a small constant to the denominator <Cite
+			id="trl-grpo-source"
+		/>. Such a group teaches nothing, although a separate KL term, where there is one, can still
+		move the policy. Step through the demo to see it: eight samples, eight rewards, eight
+		advantages. The full method adds PPO's clipping of the probability ratio, and puts the KL
+		penalty in the loss instead of in the reward <Cite id="deepseekmath" />.
 	</p>
 	<p>
 		RLVR and GRPO are often mentioned together, but they are answers to different questions. RLVR
@@ -58,7 +61,7 @@
 		<Cite id="deepseekmath" />.
 	</p>
 
-	<h2>What the normalisation does</h2>
+	<h2 id="what-the-normalisation-does">What the normalisation does</h2>
 	<p>
 		Two details of the formula attracted criticism. Dividing by the standard deviation gives more
 		weight to questions that are almost always solved or almost never solved. And the original
@@ -77,13 +80,15 @@
 		different objectives.
 	</p>
 
-	<h2>R1-Zero: RL straight on a base model</h2>
+	<h2 id="r1-zero-rl-straight-on-a-base-model">R1-Zero: RL straight on a base model</h2>
 	<p>
 		DeepSeek-R1-Zero applied this idea to a base model, DeepSeek-V3-Base, with no supervised
 		fine-tuning first. The reward had two rule-based parts of equal weight: is the answer correct,
 		and is the format respected. During training its AIME 2024 score rose from 15.6% to 77.9% in the
-		version published in Nature; the first preprint had reported 71.0% <Cite id="deepseek-r1" />.
-		Two cautions when you read that number:
+		version published in Nature; the first preprint had reported 71.0% <Cite
+			id="deepseek-r1"
+			at="§2.3"
+		/>. Two cautions when you read that number:
 	</p>
 	<ul>
 		<li>
@@ -95,6 +100,7 @@
 			self-reflection, the well-known “aha moment”, already in the DeepSeek-V3 base model. It became
 			more frequent in R1-Zero, but was not positively correlated with accuracy <Cite
 				id="dr-grpo"
+				at="§2.3"
 			/>.
 		</li>
 	</ul>
@@ -105,7 +111,7 @@
 		helpfulness and safety <Cite id="deepseek-r1" />.
 	</p>
 
-	<h2>A checker can be gamed too</h2>
+	<h2 id="a-checker-can-be-gamed-too">A checker can be gamed too</h2>
 	<p>
 		Switch the demo to the lax checker. It asks whether “408” appears somewhere, so an answer that
 		lists five candidates passes. The policy is not cheating; it is maximising exactly what we wrote
@@ -123,12 +129,14 @@
 		</li>
 	</ul>
 	<p>
-		The opposite error matters as well. The strict checker gives 0 to “The answer is 408.” because
-		the number is not in a box. Part of what the model then learns is the format the checker
-		expects.
+		The strict checker answers a narrower question than it seems. It gives 0 to “The answer is
+		408.”: the number is right, but the prompt asked for a box. Two criteria hide in that single 0
+		or 1, and part of what the model learns is the format.
 	</p>
 
-	<h2>Does it teach anything new?</h2>
+	<CheckerTable />
+
+	<h2 id="does-it-teach-anything-new">Does it teach anything new?</h2>
 	<p>This is an open debate, and the studies disagree.</p>
 	<ul>
 		<li>
@@ -158,7 +166,7 @@
 		for fresh test problems and for a comparison with the base model at equal effort.
 	</p>
 
-	<h2>In current recipes</h2>
+	<h2 id="in-current-recipes">In current recipes</h2>
 	<p>
 		Olmo 3's reasoning models get a final RL stage built on GRPO, with roughly 100,000 prompts in
 		math, coding, instruction following and general chat. Only part of that is verifiable: chat

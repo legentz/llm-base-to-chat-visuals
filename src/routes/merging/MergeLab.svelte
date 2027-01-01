@@ -47,7 +47,8 @@
 		{ name: 'Merged', tau: merged, color: 'var(--c-ref)' }
 	]);
 	const scores = $derived(models.map((m) => ({ ...m, s: learned(m.tau) })));
-	const pct = (v: number) => (v < 0 ? 'worse than base' : `${(100 * v).toFixed(0)}%`);
+	const pct = (v: number) =>
+		v < 0 ? `−${(100 * -v).toFixed(0)}%, worse than base` : `${(100 * v).toFixed(0)}%`;
 	const both = $derived(scores[2].s);
 
 	const W = 560;
@@ -85,6 +86,11 @@
 				/>
 			{/if}
 		</div>
+		<p class="lab-note">
+			The slider sets how many weights the two skills want to move in opposite directions. At 0 they
+			need different weights, but fine-tuning also nudges the other weights at random, so each model
+			can end up a little better or worse at the skill it was not trained on.
+		</p>
 		<div class="lab-cols">
 			<div class="lab-col">
 				<p class="eyebrow">What changed in each of the {N} weights, compared with the base</p>
@@ -180,8 +186,9 @@
 	</div>
 	<p class="illustrative">
 		A toy with {N} weights and made-up skills, not a real model. Each skill is a target for some of the
-		weights; the percentage is how much of the base model's error on it is gone. The merging formulas
-		are the real ones, with SLERP applied to the changes, not to the full weights.
+		weights; the percentage is how much of the base model's error on it is gone, and a negative one means
+		that the error grew. The merging formulas are the real ones, with SLERP applied to the changes, not
+		to the full weights.
 	</p>
 </div>
 

@@ -58,7 +58,7 @@
 			<button class="btn" aria-pressed={mu0 === 1} onclick={() => (mu0 = 1)}>Start right</button>
 		</div>
 	</div>
-	<StepControls bind:step max={STEPS} interval={25} label="Step" />
+	<StepControls bind:step max={STEPS} name="KL fitting step" interval={25} label="Step" />
 	<svg
 		viewBox={`0 0 ${W} ${H}`}
 		class="plot"

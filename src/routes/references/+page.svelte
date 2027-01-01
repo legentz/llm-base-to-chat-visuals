@@ -13,7 +13,8 @@
 	<h1>References</h1>
 	<p>
 		Every claim in the chapters links here. Sources are primary where possible: papers, technical
-		reports, official blog posts and Hugging Face model cards.
+		reports, official blog posts and Hugging Face model cards. Documentation, source files and model
+		cards change over time, so those entries also link the version we read.
 	</p>
 	<ol class="refs">
 		{#each sorted as r (r.id)}
@@ -21,7 +22,11 @@
 				<span class="authors">{r.authors}</span>
 				<span class="year">({r.year}).</span>
 				<a href={r.url} rel="external noopener">{r.title}</a>{#if r.venue}.
-					<span class="venue">{r.venue}</span>{/if}
+					<span class="venue">{r.venue}</span>{/if}{#if r.snapshot}&nbsp;· <a
+						href={r.snapshot}
+						rel="external noopener"
+						aria-label={`Version read of: ${r.title}`}>version read</a
+					>{/if}
 			</li>
 		{/each}
 	</ol>

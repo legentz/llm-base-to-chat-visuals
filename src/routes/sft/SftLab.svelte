@@ -145,7 +145,13 @@
 	{#if !inference}
 		<div class="train">
 			<div class="card pane">
-				<StepControls bind:step max={TRAIN_STEPS} interval={40} label="Step" />
+				<StepControls
+					bind:step
+					max={TRAIN_STEPS}
+					name="SFT training step"
+					interval={40}
+					label="Step"
+				/>
 				<LossCurve
 					series={[
 						{ name: 'loss on this example', color: 'var(--c-instruct)', values: curves.train },
@@ -169,8 +175,12 @@
 			At inference the assistant turn is empty: the prompt ends with the assistant header
 			{#if template === 'chatml' && !thinking}
 				and, with <code>enable_thinking=False</code>, a pre-filled empty
-				<code>&lt;think&gt;&lt;/think&gt;</code> block{/if}. The model's first sampled token is the
-			start of its reply, which is exactly the position SFT trained.
+				<code>&lt;think&gt;&lt;/think&gt;</code> block, so the first sampled token starts the answer itself
+			{:else if template === 'chatml'}
+				. With <code>enable_thinking=True</code> nothing is pre-filled, so the first sampled token
+				should be <code>&lt;think&gt;</code>
+			{:else}
+				, so the first sampled token starts the reply{/if}. That is exactly a position SFT trained.
 		</p>
 	{/if}
 

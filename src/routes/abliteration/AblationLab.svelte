@@ -138,6 +138,11 @@
 					</div>
 				</dl>
 				<p class="lab-note">
+					How to read them. Refusal: the toy model's probability of refusing, averaged over the 60
+					prompts of each kind. Signal: the variance left along the direction the other skill reads,
+					divided by the variance before any removal, so it starts at 100%. It is not an accuracy.
+				</p>
+				<p class="lab-note">
 					{#if strength < 0.3}
 						The two groups of prompts sit apart. r̂ points from the average harmless prompt to the
 						average harmful one. Move the slider to flatten every point along it.

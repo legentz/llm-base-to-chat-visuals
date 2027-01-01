@@ -201,7 +201,7 @@
 				format={(i) => String(TOY_RANKS[i])}
 			/>
 		</div>
-		<StepControls bind:step max={STEPS} interval={35} label="Step" />
+		<StepControls bind:step max={STEPS} name="LoRA training step" interval={35} label="Step" />
 		<div class="maps">
 			<Heatmap values={target.T} n={N} max={vmax} label="target ΔW* (full fine-tune)" />
 			<Heatmap values={dW} n={N} max={vmax} label={`LoRA ΔW = BA at step ${step}`} />

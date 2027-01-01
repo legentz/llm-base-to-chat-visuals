@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { chapters, chapterHref, neighbours, stageLabel } from '#lib/chapters.js';
 
 	/**
@@ -10,6 +10,17 @@
 
 	const chapter = $derived(chapters.find((c) => c.slug === slug)!);
 	const nav = $derived(neighbours(slug));
+
+	// Section index, read from the headings of the article (each has an explicit id).
+	let article: HTMLElement;
+	let sections: { id: string; text: string; sub: boolean }[] = $state([]);
+	onMount(() => {
+		sections = [...article.querySelectorAll<HTMLElement>('h2[id], h3[id]')].map((h) => ({
+			id: h.id,
+			text: h.textContent ?? '',
+			sub: h.tagName === 'H3'
+		}));
+	});
 </script>
 
 <svelte:head>
@@ -30,7 +41,18 @@
 	{@render hero()}
 </section>
 
-<article class="prose">
+<nav class="prose" aria-label="On this page">
+	<details class="toc">
+		<summary>On this page</summary>
+		<ol>
+			{#each sections as s (s.id)}
+				<li class:sub={s.sub}><a href={`#${s.id}`}>{s.text}</a></li>
+			{/each}
+		</ol>
+	</details>
+</nav>
+
+<article class="prose" bind:this={article}>
 	{@render children()}
 </article>
 
@@ -50,6 +72,26 @@
 </nav>
 
 <style>
+	.toc {
+		padding: 10px 14px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		font-size: 15px;
+	}
+	.toc summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.toc ol {
+		list-style: none;
+		margin: 10px 0 4px;
+		padding: 0;
+		display: grid;
+		gap: 6px;
+	}
+	.toc .sub {
+		padding-left: 18px;
+	}
 	.title {
 		max-width: var(--maxw);
 		margin: 0 auto;

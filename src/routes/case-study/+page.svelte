@@ -10,7 +10,7 @@
 		<FamilyTree />
 	{/snippet}
 
-	<h2>How a family tree is made</h2>
+	<h2 id="how-a-family-tree-is-made">How a family tree is made</h2>
 	<p>
 		Model hubs show which model comes from which. On Hugging Face the information comes from the
 		model card: whoever uploads a model can name its parent, or several parents for a merge. The Hub
@@ -23,15 +23,15 @@
 		Three differences are worth a closer look.
 	</p>
 
-	<h2>Three things the labels hide</h2>
-	<h3>A missing parent</h3>
+	<h2 id="three-things-the-labels-hide">Three things the labels hide</h2>
+	<h3 id="a-missing-parent">A missing parent</h3>
 	<p>
 		DeepSeek-R1-0528-Qwen3-8B declares no parent. In the Hub's view it starts a family of its own.
 		Its card, however, says in plain text that it was made by post-training Qwen3-8B-Base on the
 		chain-of-thought of a much larger model <Cite id="r1-0528-qwen3-8b" />. No label means “not
 		declared”, not “made from scratch”.
 	</p>
-	<h3>“Finetune” as a catch-all</h3>
+	<h3 id="finetune-as-a-catch-all">“Finetune” as a catch-all</h3>
 	<p>
 		Qwen3-8B, a safety classifier and an abliterated model carry the same label. The first was
 		distilled from larger models <Cite id="qwen3" />, the second trained with SFT on labelled
@@ -39,7 +39,7 @@
 		<Cite id="qwen3guard" />, and the third, according to its card, had its weights edited to remove
 		a refusal direction. Three different chapters of this site, one word on the Hub.
 	</p>
-	<h3>A merge with a training run inside</h3>
+	<h3 id="a-merge-with-a-training-run-inside">A merge with a training run inside</h3>
 	<p>
 		The Cantonese model is filed as a merge of Qwen3-8B-Base and Qwen3-8B. Averaging those two would
 		not teach anyone Cantonese. The important step came before: the base was pretrained further on
@@ -47,7 +47,7 @@
 		declared parents <Cite id="cantonese-chat-vector" />.
 	</p>
 
-	<h2>Licences and numbers</h2>
+	<h2 id="licences-and-numbers">Licences and numbers</h2>
 	<p>
 		A derived model may declare a different licence from its parents, or none. The Qwen models here
 		are under Apache 2.0, the DeepSeek model declares MIT, and mergekit-105 declares nothing at all
@@ -58,7 +58,7 @@
 		people <Cite id="hf-downloads" />. We left them out.
 	</p>
 
-	<h2>How to read a model card</h2>
+	<h2 id="how-to-read-a-model-card">How to read a model card</h2>
 	<p>After ten chapters you have the questions to ask. Many cards answer only some of them.</p>
 	<ol>
 		<li>
@@ -88,7 +88,7 @@
 		<li>Who measured the scores it reports, and can someone else repeat the test?</li>
 	</ol>
 
-	<h2>From base to chat, and beyond</h2>
+	<h2 id="from-base-to-chat-and-beyond">From base to chat, and beyond</h2>
 	<p>
 		We started with a model that only continues text. The steps in this guide turn it into an
 		assistant, make it cheaper to adapt, pass its abilities on, and take some of them away again.

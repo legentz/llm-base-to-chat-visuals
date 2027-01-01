@@ -7,7 +7,8 @@ describe('family tree', () => {
 	it('parents, chapters and references exist', () => {
 		for (const n of family) {
 			for (const p of n.parents) expect(nodeById.has(p.from)).toBe(true);
-			expect(chapters.some((c) => c.slug === n.chapter)).toBe(true);
+			for (const s of [n.chapter, ...(n.alsoIn ?? [])])
+				expect(chapters.some((c) => c.slug === s)).toBe(true);
 			for (const id of [n.card, ...n.cites]) if (id) expect(referenceById.has(id)).toBe(true);
 		}
 	});

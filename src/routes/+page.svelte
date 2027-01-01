@@ -16,8 +16,8 @@
 	<h1>How a base LLM becomes a chat model</h1>
 	<p class="lede">
 		A pretrained model is trained to continue text. <strong>Post-training</strong> turns that into an
-		assistant: it answers in a chat format, follows instructions, reasons at length and knows when to
-		refuse. Each technique here comes with a hands-on simulation and links to the primary sources.
+		assistant: it answers in a chat format, follows instructions, knows when to refuse and, in some recipes,
+		reasons at length. Each technique here comes with a hands-on simulation and links to the primary sources.
 	</p>
 </section>
 

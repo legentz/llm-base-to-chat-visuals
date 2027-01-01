@@ -10,6 +10,8 @@
 </script>
 
 <script lang="ts">
+	import { pct, sci } from '#lib/format.js';
+
 	/** Probability of each canned answer under the current policy, with a tick at the reference. */
 	let {
 		rows,
@@ -26,7 +28,7 @@
 			<span class="text"
 				>{r.text}{#if r.tag}<span class="tag">{r.tag}</span>{/if}</span
 			>
-			<span class="num">{(100 * pi[i]).toFixed(1)}%</span>
+			<span class="num" title={sci(pi[i])}>{pct(pi[i])}</span>
 			<span class="track">
 				<span class="fill" style:width={`${100 * pi[i]}%`}></span>
 				<span class="reftick" style:left={`${100 * ref[i]}%`}></span>

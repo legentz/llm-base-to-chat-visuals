@@ -13,7 +13,7 @@
 		<RlhfLab />
 	{/snippet}
 
-	<h2>Why learn from comparisons?</h2>
+	<h2 id="why-learn-from-comparisons">Why learn from comparisons?</h2>
 	<p>
 		SFT imitates demonstrations, so it mostly inherits their quality, and it gets no signal about
 		which of two acceptable answers people would rather read. Writing the ideal answer is hard.
@@ -28,7 +28,7 @@
 		<Cite id="instructgpt" />.
 	</p>
 
-	<h2>The three-step recipe</h2>
+	<h2 id="the-three-step-recipe">The three-step recipe</h2>
 	<p>InstructGPT's pipeline is still the reference description <Cite id="instructgpt" />:</p>
 	<ol>
 		<li>
@@ -54,7 +54,7 @@
 		reward model gets right and what it gets wrong.
 	</p>
 
-	<h2>Step 2: a reward model from comparisons</h2>
+	<h2 id="step-2-a-reward-model-from-comparisons">Step 2: a reward model from comparisons</h2>
 	<p>
 		The reward model <Tex expr={String.raw`r_\phi(x, y)`} /> reads a prompt and a response and outputs
 		one number. In InstructGPT it is a 6B language model whose final unembedding layer is replaced by
@@ -76,11 +76,12 @@
 	<p>Three practical consequences follow.</p>
 	<ul>
 		<li>
-			<strong>Only differences are learned.</strong> Adding a constant to every reward leaves the
-			loss unchanged, so the absolute scale is arbitrary. InstructGPT shifts the trained reward
-			model so that labeler demonstrations score 0 on average before RL starts <Cite
-				id="instructgpt"
-			/>. The demo does something similar: every score is shown relative to the average SFT answer.
+			<strong>Only differences are learned.</strong> Adding the same constant to every answer to a
+			prompt leaves the loss unchanged, so the zero point is arbitrary. The size of the gaps is not:
+			doubling every reward turns a gap of 1 into a gap of 2, and the predicted preference from 73%
+			into 88%. InstructGPT shifts the trained reward model so that labeler demonstrations score 0
+			on average before RL starts <Cite id="instructgpt" />. The demo does something similar: every
+			score is shown relative to the average SFT answer.
 		</li>
 		<li>
 			<strong>Rankings become pairs.</strong> A ranking of <Tex expr="K" /> responses gives
@@ -99,7 +100,7 @@
 		</li>
 	</ul>
 
-	<h2>Step 3: optimise the policy, on a leash</h2>
+	<h2 id="step-3-optimise-the-policy-on-a-leash">Step 3: optimise the policy, on a leash</h2>
 	<p>
 		The policy <Tex expr={String.raw`\pi_\theta`} /> now generates responses, the reward model scores
 		them, and RL raises the probability of high-scoring responses. Left alone, that would drift far from
@@ -121,7 +122,7 @@
 		<Tex expr={String.raw`\beta`} /> values look so different.
 	</p>
 
-	<h3>What the leash allows</h3>
+	<h3 id="what-the-leash-allows">What the leash allows</h3>
 	<p>
 		Without the pretraining term, the best possible policy for this objective has a closed form,
 		written out in the DPO paper <Cite id="dpo" />:
@@ -142,7 +143,7 @@
 		out of a policy.
 	</p>
 
-	<h3>Rewards, token by token</h3>
+	<h3 id="rewards-token-by-token">Rewards, token by token</h3>
 	<p>
 		For the RL algorithm, a response is an episode and each token is an action. Implementations give
 		every token its share of the KL penalty and add the reward model's score once, on the final
@@ -160,7 +161,7 @@
 		value function described next.
 	</p>
 
-	<h3>PPO's clipped step</h3>
+	<h3 id="ppos-clipped-step">PPO's clipped step</h3>
 	<p>
 		Policy-gradient methods raise the probability of actions with a positive
 		<em>advantage</em>
@@ -190,7 +191,7 @@
 		eight answers.
 	</p>
 
-	<h2>When the reward model is wrong</h2>
+	<h2 id="when-the-reward-model-is-wrong">When the reward model is wrong</h2>
 	<p>
 		In the demo, train the reward model on SFT answers only and look at its scores. It agrees with
 		the labelers about as often as the labelers' noise allows, and it has learned that longer
@@ -258,7 +259,7 @@
 		<Cite id="sycophancy" />.
 	</p>
 
-	<h2>Feedback from a model instead of people</h2>
+	<h2 id="feedback-from-a-model-instead-of-people">Feedback from a model instead of people</h2>
 	<p>
 		The comparisons don't have to come from humans. Constitutional AI replaces them with a model
 		applying written principles, in two phases. In the supervised phase the model critiques and
@@ -272,7 +273,7 @@
 		end up in the reward too.
 	</p>
 
-	<h2>Where PPO-based RLHF stands now</h2>
+	<h2 id="where-ppo-based-rlhf-stands-now">Where PPO-based RLHF stands now</h2>
 	<p>
 		The ideas of this chapter are everywhere in post-training, and learned reward models are still
 		used to score open-ended answers: the general RL stage of Qwen3 combines rule-based checks, an

@@ -11,12 +11,14 @@
 		<SftLab />
 	{/snippet}
 
-	<h2>Same loss, different data</h2>
+	<h2 id="same-loss-different-data">Same loss, different data</h2>
 	<p>
 		Supervised fine-tuning (SFT) uses exactly the pretraining objective, next-token cross-entropy.
-		Two things change: <strong>the data</strong> are conversations written the way we want the model
-		to behave, and <strong>a mask</strong> restricts the loss to the assistant's tokens. Given a
-		prompt <Tex expr="c" /> (system + user turns, template included) and a demonstration
+		What defines it is <strong>the data</strong>: demonstrations of how we want the model to behave.
+		Which tokens count in the loss is a separate choice. In the recipe shown here,
+		<strong>a mask</strong>
+		keeps only the assistant's tokens. Given a prompt <Tex expr="c" /> (system + user turns, template
+		included) and a demonstration
 		<Tex expr="y" />, with <Tex expr="m_t = 1" /> only inside the assistant turn:
 	</p>
 	<Tex
@@ -25,14 +27,18 @@
 	/>
 	<p>
 		In Hugging Face code the masked positions get the label <code>-100</code>, which PyTorch's
-		cross-entropy ignores. TRL exposes this as <code>assistant_only_loss=True</code>. It relies on
+		cross-entropy ignores. In TRL the choice depends on the dataset and the settings. By default the
+		loss covers the whole sequence for plain conversations, and only the completion for
+		prompt–completion pairs. <code>assistant_only_loss=True</code> gives the mask of the demo. It
+		relies on
 		<code>{'{% generation %}'}</code> markers in the chat template to know where assistant text
 		starts and ends; it patches the templates of known families such as Qwen3 for you
 		<Cite id="trl-sft" />. Turn the switch off in the demo: now the model would also be trained to
-		<em>write the user's messages</em>, which is not what you want from an assistant.
+		<em>write the user's messages</em>, which is usually not the goal for an assistant. Even then 39
+		of the 40 tokens count, not 40: the first one has nothing before it to be predicted from.
 	</p>
 
-	<h2>Chat templates: the format is just tokens</h2>
+	<h2 id="chat-templates-the-format-is-just-tokens">Chat templates: the format is just tokens</h2>
 	<p>
 		A chat model doesn't receive a list of messages. It receives one token sequence produced by a
 		<strong>chat template</strong>, a Jinja snippet shipped with the tokenizer and applied by
@@ -59,7 +65,7 @@
 		in the prompt selecting the mode <Cite id="qwen3" />.
 	</p>
 
-	<h3>Learning to stop</h3>
+	<h3 id="learning-to-stop">Learning to stop</h3>
 	<p>
 		The end-of-turn token (<code>&lt;|im_end|&gt;</code> or <code>&lt;|eot_id|&gt;</code>) is
 		<em>inside</em> the trainable span. Ordinary documents don't contain that token, so the demo
@@ -74,7 +80,7 @@
 		template's end-of-turn token to the trained model's stop tokens <Cite id="trl-sft" />.
 	</p>
 
-	<h2>Packing: don't pay for padding</h2>
+	<h2 id="packing-dont-pay-for-padding">Packing: don't pay for padding</h2>
 	<p>
 		Conversations vary wildly in length. Padding each one to the longest in the batch wastes most of
 		the compute on padding tokens. Modern recipes <strong>pack</strong> several examples into each
@@ -94,7 +100,7 @@
 		which weights all of them equally, and adjusted the learning rate to match <Cite id="tulu3" />.
 	</p>
 
-	<h2>How much data does it take?</h2>
+	<h2 id="how-much-data-does-it-take">How much data does it take?</h2>
 	<p>
 		Opinions here have swung. InstructGPT's SFT step used about 13k training prompts, most written
 		by labelers and the rest submitted to the API
@@ -145,7 +151,7 @@
 		</tbody>
 	</table>
 
-	<h2>What changed in 2025–2026</h2>
+	<h2 id="what-changed-in-2025-2026">What changed in 2025–2026</h2>
 	<ul>
 		<li>
 			<strong>Reasoning traces.</strong> SFT data now often includes long chain-of-thought,
@@ -171,7 +177,7 @@
 		</li>
 	</ul>
 
-	<h2>Where SFT stops</h2>
+	<h2 id="where-sft-stops">Where SFT stops</h2>
 	<p>
 		SFT teaches the model to <em>imitate</em> demonstrations, one token at a time. It never sees a
 		bad answer and never learns <em>which of two good answers people prefer</em>. It also inherits

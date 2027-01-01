@@ -6,8 +6,16 @@
 		step = $bindable(0),
 		max,
 		interval = 450,
-		label = 'Step'
-	}: { step: number; max: number; interval?: number; label?: string } = $props();
+		label = 'Step',
+		name = label
+	}: {
+		step: number;
+		max: number;
+		interval?: number;
+		label?: string;
+		/** Accessible name; tell the experiments apart when a page has more than one. */
+		name?: string;
+	} = $props();
 
 	let playing = $state(false);
 	let timer: ReturnType<typeof setInterval> | undefined;
@@ -27,7 +35,7 @@
 	onDestroy(stop);
 </script>
 
-<div class="controls">
+<div class="controls" role="group" aria-label={name}>
 	<button
 		class="btn"
 		onclick={() => (playing ? stop() : play())}
@@ -47,8 +55,15 @@
 	>
 	<button class="btn" onclick={() => (stop(), (step = 0))}>Reset</button>
 	<label class="scrub">
-		<span class="sr-only">{label}</span>
-		<input type="range" min="0" {max} bind:value={step} oninput={stop} />
+		<span class="sr-only">{name}</span>
+		<input
+			type="range"
+			min="0"
+			{max}
+			bind:value={step}
+			oninput={stop}
+			aria-valuetext={`${step} of ${max}`}
+		/>
 	</label>
 	<span class="count mono">{label} {step}/{max}</span>
 </div>
