@@ -658,11 +658,11 @@ export const references: Reference[] = [
 	{
 		id: 'subliminal',
 		authors: 'Alex Cloud, Minh Le, James Chua, et al.',
-		year: 2025,
-		title:
-			'Subliminal Learning: Language models transmit behavioral traits via hidden signals in data',
-		url: 'https://arxiv.org/abs/2507.14805',
-		cite: 'Cloud et al., 2025'
+		year: 2026,
+		title: 'Language models transmit behavioural traits through hidden signals in data',
+		url: 'https://www.nature.com/articles/s41586-026-10319-8',
+		venue: 'Nature 652 (2026); preprint: arXiv 2507.14805',
+		cite: 'Cloud et al., 2026'
 	},
 	{
 		id: 'openai-terms',

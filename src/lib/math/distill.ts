@@ -86,7 +86,7 @@ export function fitGaussian(
 	dir: Direction,
 	mu0: number,
 	steps: number,
-	lr = 0.15,
+	lr = 0.4,
 	sigma0 = 0.8
 ): GaussianFit[] {
 	let mu = mu0;
