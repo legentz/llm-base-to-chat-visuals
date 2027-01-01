@@ -29,7 +29,7 @@
 	let W = $state(540);
 	const H = $derived(W < 420 ? 300 : 392);
 	const x = $derived((a: number) => 14 + ((a + 3) / 13) * (W - 28));
-	const y = $derived((b: number) => H - 30 - ((b + 7) / 14) * (H - 44));
+	const y = $derived((b: number) => H - 30 - ((b + 7.6) / 15.2) * (H - 44));
 	const from = $derived(map.means.harmless);
 	const to = $derived(map.means.harmful);
 	const gone = $derived(strength > 0.97);
