@@ -195,3 +195,149 @@ button {
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
 }
+
+/* Lab layout shared by chapters 5 and later (chapters 1–4 style their labs locally). */
+.lab-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.lab-stack > .card {
+	padding: 14px 16px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.lab-stack .eyebrow,
+.lab-stack .illustrative,
+.lab-stack .lab-note {
+	margin: 0;
+}
+.lab-cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 14px 22px;
+	align-items: start;
+}
+@media (max-width: 860px) {
+	.lab-cols {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.lab-col {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+.lab-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 20px;
+	align-items: flex-end;
+}
+.lab-controls .slider {
+	max-width: 260px;
+}
+.btn-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.lab-note {
+	font-size: 14px;
+	color: var(--ink-2);
+}
+.lab-prompt {
+	margin: 0;
+	font-size: 1.05rem;
+}
+.stat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+	margin: 0;
+}
+.stat-grid > div {
+	background: var(--surface-2);
+	border-radius: 8px;
+	padding: 8px 10px;
+}
+.stat-grid dt {
+	font-size: 11.5px;
+	color: var(--ink-3);
+}
+.stat-grid dd {
+	margin: 2px 0 0;
+	font-family: var(--mono);
+	font-size: 16px;
+	font-weight: 600;
+}
+.key-list {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px 14px;
+	margin: 0;
+	padding: 0;
+	font-size: 12px;
+	color: var(--ink-2);
+}
+.key-list li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.key-list .sw {
+	width: 12px;
+	height: 8px;
+	border-radius: 2px;
+	flex: none;
+	background: var(--kc, var(--ink-3));
+}
+.plot {
+	width: 100%;
+	height: auto;
+	display: block;
+	font-family: var(--font);
+}
+.plot .grid {
+	stroke: var(--line);
+}
+.plot .tick,
+.plot .axis {
+	font-size: 11px;
+	fill: var(--ink-3);
+}
+.plot .frame {
+	fill: none;
+	stroke: var(--line);
+}
+.figure-card {
+	margin: 1.5em 0;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.figure-card figcaption {
+	font-size: 13px;
+	color: var(--ink-3);
+}
+.data-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+	display: block;
+	overflow-x: auto;
+	margin: 1em 0;
+}
+.data-table th,
+.data-table td {
+	text-align: left;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: top;
+	font-variant-numeric: tabular-nums;
+}

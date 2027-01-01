@@ -72,7 +72,7 @@ export const chapters: Chapter[] = [
 		short: 'DPO',
 		blurb: 'Skip the reward model: optimise preferences directly from pairs.',
 		stage: 'alignment',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'rlvr',

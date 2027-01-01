@@ -386,6 +386,109 @@ export const references: Reference[] = [
 		title: 'TRL v1.13.0 release notes (PPOTrainer removed)',
 		url: 'https://github.com/huggingface/trl/releases/tag/v1.13.0',
 		cite: 'TRL v1.13.0 release notes'
+	},
+	{
+		id: 'ipo',
+		authors: 'Mohammad Gheshlaghi Azar, Mark Rowland, Bilal Piot, et al.',
+		year: 2023,
+		title: 'A General Theoretical Paradigm to Understand Learning from Human Preferences',
+		url: 'https://arxiv.org/abs/2310.12036',
+		cite: 'Azar et al., 2023'
+	},
+	{
+		id: 'kto',
+		authors: 'Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, Dan Jurafsky, Douwe Kiela',
+		year: 2024,
+		title: 'KTO: Model Alignment as Prospect Theoretic Optimization',
+		url: 'https://arxiv.org/abs/2402.01306',
+		venue: 'ICML 2024',
+		cite: 'Ethayarajh et al., 2024'
+	},
+	{
+		id: 'orpo',
+		authors: 'Jiwoo Hong, Noah Lee, James Thorne',
+		year: 2024,
+		title: 'ORPO: Monolithic Preference Optimization without Reference Model',
+		url: 'https://arxiv.org/abs/2403.07691',
+		cite: 'Hong et al., 2024'
+	},
+	{
+		id: 'simpo',
+		authors: 'Yu Meng, Mengzhou Xia, Danqi Chen',
+		year: 2024,
+		title: 'SimPO: Simple Preference Optimization with a Reference-Free Reward',
+		url: 'https://arxiv.org/abs/2405.14734',
+		venue: 'NeurIPS 2024',
+		cite: 'Meng et al., 2024'
+	},
+	{
+		id: 'dpo-length',
+		authors: 'Ryan Park, Rafael Rafailov, Stefano Ermon, Chelsea Finn',
+		year: 2024,
+		title: 'Disentangling Length from Quality in Direct Preference Optimization',
+		url: 'https://arxiv.org/abs/2403.19159',
+		cite: 'Park et al., 2024'
+	},
+	{
+		id: 'razin-displacement',
+		authors: 'Noam Razin, Sadhika Malladi, Adithya Bhaskar, et al.',
+		year: 2024,
+		title: 'Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization',
+		url: 'https://arxiv.org/abs/2410.08847',
+		venue: 'ICLR 2025',
+		cite: 'Razin et al., 2024'
+	},
+	{
+		id: 'smaug',
+		authors: 'Arka Pal, Deep Karkhanis, Samuel Dooley, et al.',
+		year: 2024,
+		title: 'Smaug: Fixing Failure Modes of Preference Optimisation with DPO-Positive',
+		url: 'https://arxiv.org/abs/2402.13228',
+		cite: 'Pal et al., 2024'
+	},
+	{
+		id: 'dpo-vs-ppo',
+		authors: 'Shusheng Xu, Wei Fu, Jiaxuan Gao, et al.',
+		year: 2024,
+		title: 'Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study',
+		url: 'https://arxiv.org/abs/2404.10719',
+		cite: 'Xu et al., 2024'
+	},
+	{
+		id: 'unpacking-dpo-ppo',
+		authors: 'Hamish Ivison, Yizhong Wang, Jiacheng Liu, et al.',
+		year: 2024,
+		title:
+			'Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback',
+		url: 'https://arxiv.org/abs/2406.09279',
+		venue: 'NeurIPS 2024',
+		cite: 'Ivison et al., 2024'
+	},
+	{
+		id: 'apo',
+		authors: "Karel D'Oosterlinck, Winnie Xu, Chris Develder, et al.",
+		year: 2024,
+		title:
+			'Anchored Preference Optimization and Contrastive Revisions: Addressing Underspecification in Alignment',
+		url: 'https://arxiv.org/abs/2408.06266',
+		cite: "D'Oosterlinck et al., 2024"
+	},
+	{
+		id: 'delta-learning',
+		authors: 'Scott Geng, Hamish Ivison, Chun-Liang Li, et al.',
+		year: 2025,
+		title: 'The Delta Learning Hypothesis: Preference Tuning on Weak Data can Yield Strong Gains',
+		url: 'https://arxiv.org/abs/2507.06187',
+		venue: 'COLM 2025',
+		cite: 'Geng et al., 2025'
+	},
+	{
+		id: 'trl-dpo',
+		authors: 'Hugging Face',
+		year: 2026,
+		title: 'DPO Trainer (TRL documentation)',
+		url: 'https://huggingface.co/docs/trl/dpo_trainer',
+		cite: 'TRL docs, DPO Trainer'
 	}
 ];
 
