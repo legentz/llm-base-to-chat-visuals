@@ -24,6 +24,12 @@
 	);
 	const label = (n: (typeof family)[number]) =>
 		view === 'docs' ? n.docs : (n.hub ?? (n.id === 'base' ? 'no parent' : 'no parent declared'));
+	/** Narrow layout only: the list has no lines, so each node names its parents. */
+	const from = (n: (typeof family)[number]) =>
+		n.parents
+			.filter((p) => view === 'docs' || p.in === 'both')
+			.map((p) => nodeById.get(p.from)!.name + (p.in === 'docs' ? ' (named only in the card)' : ''))
+			.join(' and ');
 	const parentNames = $derived(
 		node.parents
 			.filter((p) => p.in === 'both')
@@ -64,17 +70,17 @@
 					style:--nc={n.color}
 					style:--x={`${n.x}%`}
 					style:--y={`${n.y}%`}
-					class:child={n.parents.some((p) => view === 'docs' || p.in === 'both')}
 					aria-pressed={selected === n.id}
 					onclick={() => (selected = n.id)}
 				>
 					<span class="name">{n.name}</span>
 					<span class="op" class:none={view === 'hub' && !n.hub}>{label(n)}</span>
+					{#if from(n)}<span class="from">from {from(n)}{n.hubExtra ?? ''}</span>{/if}
 				</button>
 			{/each}
 		</div>
 		{#if view === 'docs'}
-			<p class="lab-note">
+			<p class="lab-note dashed-note">
 				Dashed line: a parent named only in the card's text, not in the Hub metadata.
 			</p>
 		{/if}
@@ -92,7 +98,7 @@
 					{:else if node.id === 'base'}
 						no parent: this is where the family starts
 					{:else}
-						<strong>no parent declared</strong>, so the Hub's tree does not show it
+						<strong>no parent declared</strong>, so the Hub does not connect it to Qwen3-8B-Base
 					{/if}
 				</dd>
 			</div>
@@ -191,7 +197,18 @@
 		color: var(--ink-3);
 		font-style: italic;
 	}
+	.from {
+		display: none;
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
 	@media (max-width: 860px) {
+		.from {
+			display: block;
+		}
+		.dashed-note {
+			display: none;
+		}
 		.tree {
 			height: auto;
 			display: grid;
@@ -205,10 +222,6 @@
 			transform: none;
 			width: 100%;
 			min-height: 0;
-		}
-		.node.child {
-			margin-left: 18px;
-			width: calc(100% - 18px);
 		}
 	}
 	h3 {

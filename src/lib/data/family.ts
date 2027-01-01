@@ -17,7 +17,9 @@ export interface FamilyNode {
 	card?: string;
 	/** Relation to its parents as the Hub shows it; null = no parent declared. */
 	hub: string | null;
-	/** Declared parents that are not drawn as nodes. */ hubExtra?: string; /** The operation according to the documents. */
+	/** Declared parents that are not drawn as nodes. */
+	hubExtra?: string;
+	/** The operation according to the documents. */
 	docs: string;
 	color: string;
 	/** Chapter that explains the operation. */
@@ -160,7 +162,7 @@ export const family: FamilyNode[] = [
 		id: 'abliterated',
 		name: 'an abliterated version',
 		hub: 'finetune',
-		docs: 'weights edited, no training',
+		docs: 'refusal direction edited out',
 		color: 'var(--c-direction)',
 		chapter: 'abliteration',
 		parents: [{ from: 'chat', in: 'both' }],
