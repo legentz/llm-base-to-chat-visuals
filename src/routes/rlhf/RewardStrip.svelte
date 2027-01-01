@@ -68,8 +68,8 @@
 	<figcaption class="illustrative">
 		Illustrative probabilities for one 11-token answer (assigned by hand, not measured). The sum of
 		the log-ratios over a sampled answer, here {sumRatio.toFixed(2)} nats, is a one-sample estimate of
-		KL(π ‖ π_ref). A single token can have a negative log-ratio (the full stop here): only the average
-		over many samples is guaranteed to be non-negative.
+		KL(π ‖ π_ref). A single token can have a negative log-ratio (the full stop here): only the expectation
+		over answers sampled from π is guaranteed to be non-negative.
 	</figcaption>
 </figure>
 

@@ -90,6 +90,22 @@ export const references: Reference[] = [
 		cite: 'Qwen3-8B card'
 	},
 	{
+		id: 'qwen3-tokenizer',
+		authors: 'Qwen Team',
+		year: 2025,
+		title: 'tokenizer_config.json of Qwen3-8B-Base (compare with Qwen3-8B)',
+		url: 'https://huggingface.co/Qwen/Qwen3-8B-Base/blob/main/tokenizer_config.json',
+		cite: 'Qwen3 tokenizer configs'
+	},
+	{
+		id: 'smollm3-base-card',
+		authors: 'Hugging Face',
+		year: 2025,
+		title: 'SmolLM3-3B-Base model card',
+		url: 'https://huggingface.co/HuggingFaceTB/SmolLM3-3B-Base',
+		cite: 'SmolLM3-3B-Base card'
+	},
+	{
 		id: 'smollm3',
 		authors: 'Elie Bakouch, et al. (Hugging Face)',
 		year: 2025,
@@ -208,7 +224,7 @@ export const references: Reference[] = [
 		authors: 'Hugging Face',
 		year: 2025,
 		title: 'LoRA (PEFT documentation)',
-		url: 'https://huggingface.co/docs/peft/main/en/developer_guides/lora',
+		url: 'https://huggingface.co/docs/peft/main/en/package_reference/lora',
 		cite: 'PEFT docs, LoRA'
 	},
 	{

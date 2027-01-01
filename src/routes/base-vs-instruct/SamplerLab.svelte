@@ -69,6 +69,9 @@
 		Entropy {entropyBits(out.final).toFixed(2)} bits · try top-p 0.90 (keeps 6) or min-p 0.10 (keeps 5)
 		at T = 1.
 	</p>
+	<p class="illustrative">
+		Hand-written probabilities, not real model output. The sampler maths is real.
+	</p>
 </div>
 
 <style>

@@ -180,7 +180,7 @@ export function policyStep(
 	return softmax(pi.map((p, i) => Math.log(p) + eta * (R[i] - baseline)));
 }
 
-/** Policies after 0..steps updates starting from the reference. Needs η·β ≤ 1 to be stable. */
+/** Policies after 0..steps updates starting from the reference. η·β ≤ 1 makes λ_t rise monotonically to 1/β. */
 export function optimisePolicy(
 	ref: number[],
 	r: number[],

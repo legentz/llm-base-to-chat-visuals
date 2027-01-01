@@ -1,7 +1,7 @@
 /**
- * ILLUSTRATIVE numbers for the chapter 2 SFT simulation. Not measured. They're shaped to match what
- * is documented: a base model gives special/template tokens almost no probability (it never saw
- * them, see the Olmo 3 finding in docs/research/base-vs-instruct.md), knows the facts (moderate
+ * ILLUSTRATIVE numbers for the chapter 2 SFT simulation. Not measured. They encode
+ * assumptions, which the UI states: a base model starts with almost no probability on the chat special
+ * tokens (true if its pretraining data had none; not verified for Qwen3), knows the facts (moderate
  * probability on content tokens), and SFT drives the assistant span toward the demonstration.
  */
 import { hash01 } from '#lib/math/rng.js';

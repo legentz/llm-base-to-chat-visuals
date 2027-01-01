@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { chapters, chapterHref } from '#lib/chapters.js';
+	import Cite from './Cite.svelte';
 
 	/**
-	 * Landing-page map: model checkpoints are nodes, techniques are edges (the same shape as a
-	 * Hugging Face "model tree"). Edge pills link to the chapter that explains the technique.
+	 * Landing-page map: model checkpoints are nodes, techniques are edges. Edge pills link to the
+	 * chapter that explains the technique. The top row names a model that really went through these
+	 * stages in this order (Tülu 3 on Llama 3.1). Don't put Qwen3-8B there: it was post-trained by
+	 * distillation from larger Qwen3 models.
 	 */
 	interface Node {
 		id: string;
@@ -30,7 +33,7 @@
 			x: 85,
 			y: 90,
 			title: 'Web-scale text',
-			sub: '10T+ tokens',
+			sub: '~15T tokens',
 			color: 'var(--ink-3)'
 		},
 		{
@@ -38,7 +41,7 @@
 			x: 365,
 			y: 90,
 			title: 'Base model',
-			sub: 'Qwen3-8B-Base',
+			sub: 'Llama 3.1 8B',
 			color: 'var(--c-base)'
 		},
 		{
@@ -54,7 +57,7 @@
 			x: 925,
 			y: 90,
 			title: 'Preference-tuned',
-			sub: 'helpful, harmless',
+			sub: 'chosen ≻ rejected',
 			color: 'var(--stage-alignment)'
 		},
 		{
@@ -62,7 +65,7 @@
 			x: 1185,
 			y: 90,
 			title: 'Chat model',
-			sub: 'Qwen3-8B',
+			sub: 'Tülu 3 8B',
 			color: 'var(--c-instruct)'
 		},
 		{
@@ -70,7 +73,7 @@
 			x: 365,
 			y: 320,
 			title: 'Small student',
-			sub: 'R1-distilled',
+			sub: 'copies outputs',
 			color: 'var(--stage-efficiency)'
 		},
 		{
@@ -208,9 +211,12 @@
 		{/each}
 	</svg>
 	<figcaption>
-		Nodes are checkpoints; arrows are techniques. Each arrow is also an edge in a Hugging Face model
-		tree (<code>base_model</code> → fine-tune / adapter / merge). Click a technique to open its chapter.
-		LoRA adapters and abliteration can be applied at any stage; the map shows the common case.
+		Nodes are checkpoints, arrows are techniques; click one to open its chapter. The top row follows
+		Tülu 3, which applied SFT, then DPO, then RLVR to Llama 3.1 base models <Cite id="tulu3" />.
+		Other labs order, repeat or skip these stages: the smaller Qwen3 models, for example, were
+		post-trained by distillation from larger ones <Cite id="qwen3" />. The bottom row shows typical
+		derivations. A distilled student learns from the chat model's outputs but starts from its own
+		base weights, and LoRA can be used at any training stage.
 	</figcaption>
 </figure>
 

@@ -83,9 +83,9 @@
 
 	<p class="lesson">{pc.lesson}</p>
 	<p class="illustrative">
-		Illustrative simulation: token paths and probabilities are hand-written to match documented
-		behaviour of base vs post-trained Qwen3 checkpoints. They aren't recorded outputs. The path is
-		fixed; the sliders show how sampling would reshape each step.
+		Illustrative simulation: token paths and probabilities are hand-written to show the typical
+		behaviour of base and post-trained models, in Qwen3's chat format. They aren't recorded outputs
+		of these checkpoints. The path is fixed; the sliders show how sampling would reshape each step.
 	</p>
 </div>
 

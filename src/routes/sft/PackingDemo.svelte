@@ -62,9 +62,9 @@
 	</div>
 	<figcaption>
 		Twelve chat examples. Padding gives each one its own row, filled with padding up to the longest.
-		Packing concatenates them into {CAP}-token rows. With packing, attention has to be masked per
-		example (or position ids reset, "padding-free") so one conversation can't attend to another.
-		Grey = wasted compute.
+		Packing concatenates them into {CAP}-token rows. One conversation must not attend to another, so
+		the trainer has to mask attention per example or use an attention kernel that respects the
+		boundaries. Grey = wasted compute.
 	</figcaption>
 </figure>
 

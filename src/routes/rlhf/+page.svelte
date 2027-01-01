@@ -15,12 +15,12 @@
 
 	<h2>Why learn from comparisons?</h2>
 	<p>
-		SFT imitates demonstrations, so it can be no better than the people who wrote them, and it never
-		learns which of two acceptable answers people would rather read. Writing the ideal answer is
-		hard. Saying which of two answers is better is easy. Reinforcement learning from human feedback
-		(RLHF) builds on that asymmetry: collect comparisons, fit a model that predicts them, and use
-		that model as the reward for reinforcement learning. The idea comes from deep RL, where a reward
-		function was learned from human comparisons of short clips of behaviour
+		SFT imitates demonstrations, so it mostly inherits their quality, and it gets no signal about
+		which of two acceptable answers people would rather read. Writing the ideal answer is hard.
+		Saying which of two answers is better is usually easier. Reinforcement learning from human
+		feedback (RLHF) builds on that asymmetry: collect comparisons, fit a model that predicts them,
+		and use that model as the reward for reinforcement learning. The idea comes from deep RL, where
+		a reward function was learned from human comparisons of short clips of behaviour
 		<Cite id="christiano-prefs" />. It was then carried over to language models, first for stylistic
 		continuation and summarisation <Cite id="ziegler-prefs" />
 		<Cite id="stiennon-summarize" />, and then for general instruction following with InstructGPT,
@@ -89,12 +89,13 @@
 			the dataset, which overfits <Cite id="instructgpt" />.
 		</li>
 		<li>
-			<strong>Labels are noisy, and that caps accuracy.</strong> InstructGPT's training labelers
+			<strong>Labels are noisy, and that limits accuracy.</strong> InstructGPT's training labelers
 			agreed with each other 72.6 ± 1.5% of the time. Its reward models predicted the preferences of
 			labelers in their own training group with 72.4 ± 0.4% accuracy, and of held-out labelers with
-			69.6 ± 0.9% <Cite id="instructgpt" />. Accuracy near the level of agreement between labelers
-			is not a sign of a weak model: the labels themselves are that noisy. The dashed line in the
-			demo is the same kind of ceiling for the toy labelers.
+			69.6 ± 0.9% <Cite id="instructgpt" />. No model can predict noisy choices perfectly, so an
+			accuracy far below 100% is not by itself a sign of a weak model. The dashed line in the demo
+			shows this limit for the toy labelers: how often their own hidden utility predicts their noisy
+			choices.
 		</li>
 	</ul>
 
@@ -195,16 +196,16 @@
 		the labelers about as often as the labelers' noise allows, and it has learned that longer
 		answers are better. On its training data that is true: the SFT model writes short answers, and
 		the labelers like more detail, up to about 200 tokens. Beyond that they like padding less and
-		less, but the reward model has never seen such answers and keeps extrapolating. Its favourite is
-		H, the 430-token padded answer.
+		less, but the reward model has seen very few answers longer than 200 tokens, and none anywhere
+		near 430, so it extrapolates the trend. Its favourite is H, the 430-token padded answer.
 	</p>
 	<p>
 		Now press play in step 3 with a small <Tex expr={String.raw`\beta`} />. At first everything
 		improves: probability moves from the wrong answers to the correct ones. Then the policy finds H.
 		The reward model's score keeps rising, the labelers' utility peaks and falls well below where
-		SFT started, and mean length climbs from 68 tokens to over 400. The policy has moved to a region
-		where the reward model has no data and is wrong, and nothing in the training signal can tell.
-		This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law
+		SFT started, and mean length climbs from 68 tokens to around 400. The policy has moved to a
+		region where the reward model has no data and is wrong, and nothing in the training signal can
+		tell. This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law
 		<Cite id="rm-overoptimization" />. Raise
 		<Tex expr={String.raw`\beta`} /> to around 0.5 to 0.75 and training settles near the peak instead.
 	</p>
@@ -239,11 +240,11 @@
 			<strong>Where the data comes from matters.</strong> Switch the demo to “+ answers of any
 			length”: with comparisons that cover long answers the length shortcut disappears, and so does
 			the collapse. The toy's two-weight reward model still cannot express “200 tokens is best”, so
-			the policy settles on short correct answers: better than SFT, short of ideal. In practice this
-			coverage comes from iterating steps 2 and 3, with new comparisons collected on the outputs of
-			the current policy <Cite id="instructgpt" />. Llama 2-Chat was refined over five RLHF
-			versions, with rejection-sampling fine-tuning alone in the early ones and PPO applied on top
-			later, using two separate reward models for helpfulness and safety <Cite id="llama2" />.
+			the policy settles on short correct answers: better than SFT, short of ideal. In practice, one
+			way to get such coverage is to iterate steps 2 and 3, collecting new comparisons on the
+			outputs of the current policy. Llama 2-Chat was refined over five RLHF versions, with
+			rejection-sampling fine-tuning alone in the early ones and PPO applied on top later, using two
+			separate reward models for helpfulness and safety <Cite id="llama2" />.
 		</li>
 	</ul>
 	<p>
@@ -263,10 +264,12 @@
 		applying written principles, in two phases. In the supervised phase the model critiques and
 		revises its own responses against a principle, and is fine-tuned on the revisions. In the RL
 		phase a model judges which of two samples better follows the principles, a preference model is
-		trained on those AI-generated labels, and it becomes the reward for RL. The authors call this RL
-		from AI feedback, RLAIF <Cite id="constitutional-ai" />. The human input shrinks to the list of
-		principles. The Bradley–Terry loss, the KL leash and overoptimisation work the same way, but now
-		the labelling model's own biases end up in the reward too.
+		trained on those AI-generated harmlessness labels mixed with human helpfulness labels, and it
+		becomes the reward for RL. The authors call this RL from AI feedback, RLAIF <Cite
+			id="constitutional-ai"
+		/>. For harmlessness, the human input shrinks to the list of principles. The Bradley–Terry loss,
+		the KL leash and overoptimisation work the same way, but now the labelling model's own biases
+		end up in the reward too.
 	</p>
 
 	<h2>Where PPO-based RLHF stands now</h2>
@@ -317,7 +320,7 @@
 			<tr>
 				<td>GRPO <Cite id="deepseekmath" /></td>
 				<td>policy</td>
-				<td>no critic</td>
+				<td>frozen reference (for the KL term); no critic</td>
 				<td>reward of each sample relative to its group</td>
 			</tr>
 		</tbody>
@@ -325,7 +328,7 @@
 	<p>
 		The next chapter takes the closed-form optimum from this one and removes the reward model and
 		the RL loop altogether. The chapter after that keeps the RL loop and replaces the reward model
-		with a checker that cannot be flattered.
+		with a program that checks the answer. It cannot be flattered, though it can still be gamed.
 	</p>
 </ChapterShell>
 

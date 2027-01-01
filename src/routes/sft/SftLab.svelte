@@ -176,9 +176,9 @@
 
 	<p class="illustrative">
 		Illustrative simulation: the templates are rendered exactly like the published ones, with
-		word-level token boundaries instead of real BPE pieces. Probabilities and curves are synthetic
-		but follow the documented pattern: special tokens start near zero and the facts are already
-		known.
+		word-level token boundaries instead of real BPE pieces. Probabilities and curves are synthetic,
+		not measured on any model. They assume that chat special tokens start near zero and that the
+		fact itself is already known.
 	</p>
 </div>
 

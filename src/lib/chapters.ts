@@ -34,7 +34,7 @@ export const chapters: Chapter[] = [
 		n: 1,
 		title: 'Base vs Instruct',
 		short: 'Base',
-		blurb: 'A pretrained model continues documents. It does not answer.',
+		blurb: 'A pretrained model is trained to continue documents, not to answer you.',
 		stage: 'foundation',
 		ready: true
 	},
@@ -79,7 +79,7 @@ export const chapters: Chapter[] = [
 		n: 6,
 		title: 'RLVR & GRPO',
 		short: 'RLVR',
-		blurb: 'Reward what a checker can verify. Reasoning emerges.',
+		blurb: 'Reward only what a checker can verify, and let the model find its own way there.',
 		stage: 'alignment',
 		ready: false
 	},
@@ -97,7 +97,8 @@ export const chapters: Chapter[] = [
 		n: 8,
 		title: 'Abliteration',
 		short: 'Abliterate',
-		blurb: 'Refusal lives along one direction. Project it out of the weights.',
+		blurb:
+			'In many chat models a single direction mediates refusal. What happens if you project it out?',
 		stage: 'derivation',
 		ready: false
 	},

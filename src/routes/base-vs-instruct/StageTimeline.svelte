@@ -16,7 +16,7 @@
 			stages: [
 				{ label: 'Pretraining (3 stages)', tokens: 11.2e12, kind: 'pre' },
 				{ label: 'Long context', tokens: 100e9, kind: 'long' },
-				{ label: 'Reasoning mid-training', tokens: 140e9, kind: 'mid' }
+				{ label: 'Reasoning mid-training*', tokens: 140e9, kind: 'mid' }
 			]
 		}
 	];
@@ -38,7 +38,7 @@
 
 <figure class="card timeline">
 	<div class="head">
-		<p class="eyebrow">Tokens per training stage, before any post-training</p>
+		<p class="eyebrow">Tokens per training stage, before SFT</p>
 		<label><input type="checkbox" bind:checked={log} /> log scale</label>
 	</div>
 	{#each families as f (f.name)}
@@ -60,9 +60,9 @@
 		</div>
 	{/each}
 	<figcaption>
-		On a linear scale the later stages are barely visible. They're about 1–3% of the tokens (OLMo 2
-		budgets 5–10% of FLOPs for mid-training), but they shape what a released “base” checkpoint looks
-		like.
+		On a linear scale the later stages are barely visible: about 1–2% of the tokens each (OLMo 2
+		budgets 5–10% of training FLOPs for mid-training). * Not part of the released SmolLM3-3B-Base,
+		whose model card files this stage under post-training.
 	</figcaption>
 </figure>
 

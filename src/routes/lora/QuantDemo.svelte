@@ -98,11 +98,11 @@
 	<figcaption>
 		One block of 64 weights drawn from a normal distribution, as pretrained weights roughly are.
 		Each block is divided by its absolute maximum, so the largest weight lands exactly on ±1, and
-		every value snaps to the nearest of 16 codes. NF4 puts its codes at quantiles of a normal
-		distribution, packed densely where most weights live, with an exact zero. Uniform int4 spaces
-		them evenly. The per-block absmax is a 32-bit constant, 0.5 extra bits per weight; double
-		quantisation stores those constants in 8 bits (blocks of 256) and brings the overhead to about
-		0.127 bits.
+		every value snaps to the nearest code (16 for NF4, 15 for symmetric int4). NF4 puts its codes at
+		quantiles of a normal distribution, packed densely where most weights live, with an exact zero.
+		Uniform int4 spaces them evenly. The per-block absmax is a 32-bit constant, 0.5 extra bits per
+		weight; double quantisation stores those constants in 8 bits (blocks of 256) and brings the
+		overhead to about 0.127 bits.
 	</figcaption>
 </figure>
 

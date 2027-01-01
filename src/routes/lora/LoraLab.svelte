@@ -149,7 +149,7 @@
 			>
 			<strong>{pct(loraParams(r, shape) / (shape.dIn * shape.dOut))} of this matrix</strong>
 			<span class="dimtxt"
-				>· drawn to scale{#if !targeted}
+				>· drawn to scale (thin strips widened to stay visible){#if !targeted}
 					· not adapted with this target_modules preset{/if}</span
 			>
 		</p>
@@ -157,7 +157,7 @@
 		<div class="group" role="group" aria-label="Target modules">
 			<span class="eyebrow">target_modules</span>
 			<button class="btn" aria-pressed={preset === 'qv'} onclick={() => (preset = 'qv')}
-				>q, v (2021 paper)</button
+				>q, v (most of the 2021 paper)</button
 			>
 			<button class="btn" aria-pressed={preset === 'attn'} onclick={() => (preset = 'attn')}
 				>attention</button
