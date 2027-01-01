@@ -1,13 +1,24 @@
 <script lang="ts">
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
 	import Tex from '#lib/components/Tex.svelte';
 	import AblationLab from './AblationLab.svelte';
+	import AblationTour from './AblationTour.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="abliteration">
 	{#snippet hero()}
-		<AblationLab />
+		<AblationTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Erase as much of the arrow as you like, with one signal or two, and a skill that shares it or not."
+		>
+			<AblationLab />
+		</LabFold>
 	{/snippet}
 
 	<p>
@@ -30,17 +41,30 @@
 	</p>
 	<p>
 		The direction comes from a comparison. Take the average activation over a set of harmful prompts
-		and over a set of harmless ones, subtract, and scale to length one:
+		and over a set of harmless ones, subtract, and scale to length one. What is left is a pure
+		direction: an arrow that points from “harmless” to “harmful”.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\hat{r} = \frac{\mu_\text{harmful} - \mu_\text{harmless}}{\lVert \mu_\text{harmful} - \mu_\text{harmless} \rVert}`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\hat{r} = \frac{\mu_\text{harmful} - \mu_\text{harmless}}{\lVert \mu_\text{harmful} - \mu_\text{harmless} \rVert}`}
+		/>
+		<p>
+			μ is the average activation of each set, and the bars mean “length of”. The result, r̂, is the
+			direction.
+		</p>
+	</Fold>
 	<p>
-		Ablating the direction means removing from every activation <Tex expr="x" /> its component along
-		<Tex expr={String.raw`\hat{r}`} />, and leaving the rest alone:
+		Ablating the direction means removing from every activation its component along that arrow, and
+		leaving the rest alone.
 	</p>
-	<Tex display expr={String.raw`x' = x - \hat{r}\,(\hat{r}^\top x)`} />
+	<Fold
+		><Tex display expr={String.raw`x' = x - \hat{r}\,(\hat{r}^\top x)`} />
+		<p>
+			x is an activation before and x' after. The part in brackets measures how far x reaches along
+			the direction r̂; that much of r̂ is then taken away.
+		</p></Fold
+	>
 	<p>
 		That is a projection, the same operation as casting a shadow on a plane. Because it is linear,
 		it can also be applied once to the weights that write into the activations, with an equivalent
@@ -72,13 +96,13 @@
 		So “one knob” and “more than one direction” can both be right. The original authors were
 		cautious too: they wrote that the meaning of the direction is unclear, that it could stand for
 		“harm” or “danger”, and that the finding may not hold for other or larger models
-		<Cite id="refusal-direction" />. Switch the demo to two directions to see why it matters.
+		<Cite id="refusal-direction" />. Switch the lab to two directions to see why it matters.
 	</p>
 
 	<h2 id="what-it-costs">What it costs</h2>
 	<p>
-		The projection removes everything that lies along <Tex expr={String.raw`\hat{r}`} />, whatever
-		it was used for. How much is lost has to be measured, and it varies:
+		The projection removes everything that lies along the arrow, whatever it was used for. How much
+		is lost has to be measured, and it varies:
 	</p>
 	<ul>
 		<li>

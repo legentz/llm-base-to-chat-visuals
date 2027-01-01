@@ -2,12 +2,22 @@
 	import { chapterHref } from '#lib/chapters.js';
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
+	import FamilyTour from './FamilyTour.svelte';
 	import FamilyTree from './FamilyTree.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="case-study">
 	{#snippet hero()}
-		<FamilyTree />
+		<FamilyTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Open each of the nine models: what the Hub says, what the documents say, and what nobody says."
+		>
+			<FamilyTree />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="how-a-family-tree-is-made">How a family tree is made</h2>
@@ -19,8 +29,8 @@
 	</p>
 	<p>
 		So the tree is a set of declarations. It is very useful, and it can be incomplete or coarse.
-		Switch between the two views above to compare the Hub's labels with what the documents say.
-		Three differences are worth a closer look.
+		Switch between the two views in the explorer above to compare the Hub's labels with what the
+		documents say. Three differences are worth a closer look.
 	</p>
 
 	<h2 id="three-things-the-labels-hide">Three things the labels hide</h2>

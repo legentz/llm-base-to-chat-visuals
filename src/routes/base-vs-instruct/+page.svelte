@@ -35,8 +35,9 @@
 			expr={String.raw`\mathcal{L}_{\text{PT}}(\theta) = -\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t})`}
 		/>
 		<p>
-			Here x<sub>t</sub> is the token at position t, T the number of tokens, and p<sub>θ</sub> the probability
-			the model gave to the right token. A low probability means a large −log, a big surprise.
+			Here x<sub>t</sub> is the token at position t, x<sub>&lt;t</sub> all the tokens before it, T
+			the number of tokens, and p<sub>θ</sub> the probability the model gave to the right token. A low
+			probability means a large −log, a big surprise.
 		</p>
 	</Fold>
 	<p>
@@ -128,9 +129,11 @@
 	</p>
 	<SamplerLab />
 	<p>
-		Model publishers recommend sampler settings alongside their weights. For Qwen3-8B these are T =
-		0.6, top-p 0.95, top-k 20 in thinking mode and T = 0.7, top-p 0.8, top-k 20 otherwise, with an
-		explicit warning against greedy decoding in thinking mode <Cite id="qwen3-8b-card" />.
+		Model publishers recommend sampler settings alongside their weights. For Qwen3-8B these are
+		temperature 0.6, top-p 0.95, top-k 20 in thinking mode and temperature 0.7, top-p 0.8, top-k 20
+		otherwise, with an explicit warning against greedy decoding in thinking mode <Cite
+			id="qwen3-8b-card"
+		/>.
 	</p>
 
 	<h2 id="what-post-training-has-to-add">What post-training has to add</h2>

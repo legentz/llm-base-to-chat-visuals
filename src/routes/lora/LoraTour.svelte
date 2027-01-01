@@ -129,9 +129,9 @@
 				standards, has {big(real.total)}.
 			</p>
 			<p>
-				Ordinary fine-tuning changes all of them, and keeps notes on each while it works. That takes
-				about <strong>{Math.round(real.fullGB)} GB of memory</strong>, before the model has read a
-				single example.
+				Ordinary fine-tuning changes all of them, and keeps notes on each while it works. Model and
+				notes together take about <strong>{Math.round(real.fullGB)} GB of memory</strong> in a common
+				setup. The working space for the text it reads comes on top.
 			</p>
 		{:else if step === 'freeze'}
 			<p>
@@ -145,7 +145,9 @@
 		{:else if step === 'strips'}
 			<p>
 				Here is the trick. Store two thin strips and <strong>cross them</strong>: each cell of the
-				square comes from one row of the left strip and one column of the top one.
+				square comes from one row of the left strip and one column of the top one <Cite
+					id="lora"
+				/>.
 			</p>
 			<p>
 				{stripNumbers(width)} numbers fill a square of {N * N}. In a real {real.side.toLocaleString(
@@ -153,7 +155,7 @@
 				)} × {real.side.toLocaleString('en-US')} table, strips of width {REAL_WIDTH} need {(
 					(100 * real.strips) /
 					real.matrix
-				).toFixed(1)}% of the space <Cite id="lora" />.
+				).toFixed(1)}% of the space.
 			</p>
 			<p class="small">Move over the square to see which row and column meet.</p>
 			<Fold label="Show the calculation">
@@ -180,10 +182,17 @@
 			<p>
 				It does not arrive all the way: {Math.round(
 					100 * runOf(WIDTHS[DEFAULT_WIDTH]).relError[STEPS]
-				)}% is still missing. Strips this thin can only draw simple patterns, and
-				<strong>they pick the strongest first</strong>.
+				)}% is still missing. Strips this thin can only draw simple patterns. In this toy
+				<strong>they end up with the strongest ones</strong>.
 			</p>
 			{@render replay()}
+			<Fold label="What does “missing” mean?"
+				><p class="small">
+					Take the difference between the two squares, cell by cell, square it and add everything
+					up. Then compare with the same sum for the wanted change alone. 100% = nothing learned
+					yet.
+				</p></Fold
+			>
 		{:else if step === 'width'}
 			<p>Make the strips wider and they can draw more.</p>
 			<Slider
@@ -199,9 +208,9 @@
 				missing. Its real name is <strong>rank</strong>.
 			</p>
 			<p class="small">
-				This toy's change is complicated on purpose. The bet behind LoRA is that real fine-tunes
-				need only a simple one <Cite id="lora" />. It often holds, not always: the article says
-				where.
+				This toy's change is complicated on purpose. The bet behind LoRA is that a simple change is
+				enough for a real fine-tune <Cite id="lora" />. Often it matches full training, not always:
+				the article says where.
 			</p>
 		{:else if step === 'merge'}
 			<p>
@@ -220,8 +229,8 @@
 				width {REAL_WIDTH}.
 			</p>
 			<p>
-				What is left is mostly the locked model. <strong>QLoRA</strong> shrinks that too, by storing it
-				with fewer digits.
+				What is left is mostly the locked model. <strong>QLoRA</strong> shrinks that too, by storing
+				it with fewer digits <Cite id="qlora" />.
 			</p>
 			<p>In the lab, draw the real matrices to scale and train other widths.</p>
 			<div class="actions"><button class="btn nudge" onclick={onlab}>Open the lab</button></div>

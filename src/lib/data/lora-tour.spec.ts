@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { learnedFractions } from '../math/lowrank.js';
 import {
 	DEFAULT_WIDTH,
 	N,
@@ -47,6 +48,14 @@ describe('guided tour of LoRA: what the text says is what the numbers say', () =
 		const err = runOf(W).relError;
 		expect(err[STEPS]).toBeLessThan(0.18);
 		err.slice(1).forEach((e, i) => expect(e).toBeLessThanOrEqual(err[i] + 1e-9));
+	});
+	it('the strips end up with the strongest patterns of the change', () => {
+		const got = learnedFractions(target, runOf(W).snapshots[STEPS]);
+		got.slice(0, W).forEach((f) => expect(f).toBeGreaterThan(0.8));
+		got.slice(W).forEach((f) => expect(Math.abs(f)).toBeLessThan(0.2));
+	});
+	it('with LoRA almost all the memory left is the locked model', () => {
+		expect((2 * real.total) / 1e9 / real.loraGB).toBeGreaterThan(0.9);
 	});
 	it('wider strips always end closer, each near the best its width allows', () => {
 		const ends = WIDTHS.map((w) => runOf(w).relError[STEPS]);

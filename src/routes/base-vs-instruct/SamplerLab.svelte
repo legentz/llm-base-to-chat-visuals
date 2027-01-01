@@ -66,7 +66,7 @@
 		/>
 	</div>
 	<p class="foot">
-		Entropy {entropyBits(out.final).toFixed(2)} bits. Two settings to try at T = 1:
+		Entropy {entropyBits(out.final).toFixed(2)} bits. Two settings to try at temperature 1:
 		<strong>top-p 0.90</strong>
 		keeps 6 tokens, because the first five add up to 88% and the sixth brings the sum to 92%;
 		<strong>min-p 0.10</strong> keeps 5, because the bar is a tenth of the top probability, 4.2%.

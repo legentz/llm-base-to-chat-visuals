@@ -22,7 +22,7 @@ describe('guided tour of chapter 1: what the text says is what the traces show',
 		expect(chances(traces.base, 0)[paris]).toBeGreaterThan(0.05);
 		expect(chances(traces.base, 0)[paris]).toBeLessThan(0.1);
 	});
-	it('temperature: low makes the favourite nearly certain, high evens things out', () => {
+	it('temperature: low mostly picks the favourite, high evens things out', () => {
 		expect(chances(traces.base, 0, 0.1)[0]).toBeGreaterThan(0.7);
 		const hot = chances(traces.base, 0, 2);
 		expect(hot[0]).toBeLessThan(chances(traces.base, 0)[0]);
@@ -30,10 +30,12 @@ describe('guided tour of chapter 1: what the text says is what the traces show',
 			Math.min(...chances(traces.base, 0).filter(Boolean))
 		);
 	});
-	it('the base model goes on with questions about Germany and Italy', () => {
+	it('the base model goes on with more questions, then an answer key', () => {
 		expect(
 			text('base').startsWith(' What is the capital of Germany? What is the capital of Italy?')
 		).toBe(true);
+		// The trace ends with an answer key, and the text says so.
+		expect(text('base')).toMatch(/Answer: Paris, Berlin, Rome\n$/);
 	});
 	it('as a quiz page it answers Paris, then writes the next questions, and hits the limit', () => {
 		expect(top('quiz', 0).token).toBe(' Paris');

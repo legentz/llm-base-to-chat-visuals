@@ -185,7 +185,7 @@
 			</p>
 			<p>
 				Two limits. You need a teacher that is already better. And <strong
-					>the student copies whatever the teacher says</strong
+					>the student is trained to copy whatever the teacher says</strong
 				>, right or wrong.
 			</p>
 			<p>In the lab, compare the three lessons step by step.</p>

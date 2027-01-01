@@ -37,9 +37,14 @@
 			expr={String.raw`\mathcal{L}_{\text{SFT}}(\theta) = -\frac{1}{\sum_t m_t}\sum_{t} m_t \,\log p_\theta(x_t \mid x_{<t}), \qquad x = (c, y)`}
 		/>
 		<p>
-			Here c is the prompt with its template, y the demonstrated reply and x the two together. The
-			mask m<sub>t</sub> is 1 inside the assistant turn and 0 elsewhere. p<sub>θ</sub> is the probability
-			the model gives to the right token.
+			Here c is the prompt with its template, y the demonstrated reply and x the two together: x<sub
+				>t</sub
+			>
+			is the token at position t and x<sub>&lt;t</sub> all the tokens before it. The mask m<sub
+				>t</sub
+			>
+			is 1 inside the assistant turn and 0 elsewhere. p<sub>θ</sub> is the probability the model gives
+			to the right token.
 		</p>
 	</Fold>
 	<p>

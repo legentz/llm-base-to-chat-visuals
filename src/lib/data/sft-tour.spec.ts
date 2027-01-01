@@ -34,6 +34,16 @@ describe('guided tour of SFT: what the text says is what the lab shows', () => {
 		expect(chanceAt(0)[i]).toBeLessThan(0.02);
 		for (const s of [0, 90, TRAIN_STEPS]) expect(chanceAt(s)[i]).toBe(afterAnswer(s)[0]);
 	});
+	it('at the start the markers in angle brackets are the most surprising tokens', () => {
+		const p = chanceAt(0);
+		const angle = (t: string) => /^<.+>$/.test(t);
+		const of = (want: boolean) =>
+			p.filter((_, i) => scoredAll[i] && angle(tokens[i].text) === want);
+		expect(Math.max(...of(true))).toBeLessThan(Math.min(...of(false)));
+	});
+	it('every scored token ends up expected', () => {
+		chanceAt(TRAIN_STEPS).forEach((p, i) => scoredOwn[i] && expect(p).toBeGreaterThan(0.8));
+	});
 	it('the loss falls at every step', () => {
 		loss.slice(1).forEach((l, i) => expect(l).toBeLessThan(loss[i]));
 	});

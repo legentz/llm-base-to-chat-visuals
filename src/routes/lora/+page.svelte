@@ -76,8 +76,9 @@
 		>
 		the base model at step 0. The paper initialised A from a Gaussian <Cite id="lora" />; PEFT's
 		default is Kaiming-uniform <Cite id="peft-lora" />. Press play on the toy in the lab: at step 0
-		the middle heatmap is blank. After training, the update can be added to the original weights, so
-		inference costs nothing extra. In PEFT that is <code>merge_and_unload()</code>
+		the middle heatmap is blank. After training, the update, scale included, can be added to the
+		original weights, so inference costs nothing extra. In PEFT that is
+		<code>merge_and_unload()</code>
 		<Cite id="peft-lora" />.
 	</p>
 	<p>

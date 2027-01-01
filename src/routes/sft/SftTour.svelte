@@ -123,8 +123,8 @@
 	{#snippet card(step)}
 		{#if step === 'example'}
 			<p>
-				The base model of chapter 1 knew the capital of France, but did not answer. How do we teach
-				it to? <strong>We show it conversations that go well.</strong>
+				The base model of chapter 1 knew the capital of France, but did not simply reply. How do we
+				teach it to? <strong>We show it conversations that go well.</strong>
 			</p>
 			<p>
 				This is one: an instruction, a question, and the reply we would like. A person wrote it, or
@@ -137,8 +137,10 @@
 				>, and where each turn ends.
 			</p>
 			<p>
-				The recipe for adding them is called a <strong>chat template</strong>. This is Qwen3's.
-				Other families use other markers for the same job.
+				The recipe for adding them is called a <strong>chat template</strong>. This is Qwen3's <Cite
+					id="qwen3-8b-tokenizer"
+				/>: its empty <code>&lt;think&gt;</code> pair is a slot for reasoning, not used here. Other families,
+				such as Llama, have their own markers.
 			</p>
 		{:else if step === 'guess'}
 			<p>
@@ -155,11 +157,11 @@
 			<p>
 				We want an assistant, not something that writes our questions for us. So <strong
 					>only the assistant's part is scored</strong
-				>: {nScored} tokens out of {tokens.length}.
+				>: {nScored} tokens out of {tokens.length}, markers included.
 			</p>
 			<p>
 				The grey part is still read, or the reply would make no sense. It just earns no marks. That
-				is a choice, and some recipes score everything.
+				is a choice: some tools score everything by default <Cite id="trl-sft" />.
 			</p>
 		{:else if step === 'train'}
 			<p>
@@ -189,7 +191,8 @@
 			</p>
 			<p>
 				After training it gives {pc(afterAnswer(TRAIN_STEPS)[0])}.
-				<strong>That one token cures the endless talking</strong> of chapter 1.
+				<strong>That one token ends the endless talking</strong> of chapter 1, as long as the program
+				that runs the model stops there.
 			</p>
 			{@render replay()}
 		{:else if step === 'use'}
@@ -205,9 +208,9 @@
 			{@render replay()}
 		{:else}
 			<p>
-				Conversations in, next-token training, only the assistant's lines scored. That is <strong
+				Good conversations in, next-token training as before. That is <strong
 					>supervised fine-tuning</strong
-				>, SFT.
+				>, SFT. Scoring only the assistant's lines is a common choice, not part of the definition.
 			</p>
 			<p>
 				It copies what it is shown, mistakes included. It never hears that one answer is better than

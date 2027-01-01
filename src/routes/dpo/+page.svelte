@@ -87,8 +87,8 @@
 			at="§5.4.2"
 		/>. The curve is the one from the last chapter, with a new quantity on the horizontal axis: how
 		much more the preferred answer gained than the rejected one. Each gain is a log-ratio, the
-		logarithm of the chance now divided by the chance at the start, and β is the strength of the
-		leash.
+		logarithm of the chance now divided by the chance at the start. The difference is then
+		multiplied by β, the strength of the leash.
 	</p>
 	<PairLoss
 		deltaLabel="β · (log-ratio of chosen − log-ratio of rejected)"

@@ -18,9 +18,9 @@
 	const steps = [
 		{ id: 'next', title: 'One piece at a time' },
 		{ id: 'dial', title: 'Bold or cautious' },
-		{ id: 'goon', title: "It doesn't answer. It goes on" },
+		{ id: 'goon', title: "It doesn't reply. It goes on" },
 		{ id: 'dress', title: 'Dress it up as a quiz' },
-		{ id: 'endless', title: 'It never hangs up' },
+		{ id: 'endless', title: "It doesn't hang up" },
 		{ id: 'chat', title: 'The chat model stops' },
 		{ id: 'loop', title: 'What has to be taught' }
 	] as const;
@@ -149,7 +149,7 @@
 				/>
 			</div>
 			<p>
-				Low: almost always the favourite. High: the outsiders get a chance. The model itself has not
+				Low: mostly the favourite. High: the outsiders get a better chance. The model itself has not
 				changed at all.
 			</p>
 			<Fold label="Show the calculation">
@@ -166,13 +166,13 @@
 			</Fold>
 		{:else if step === 'goon'}
 			<p>
-				Let it write. It was asked for the capital of France, and it replies with <strong
+				Let it write. It was asked for the capital of France. It writes <strong
 					>more questions</strong
-				>.
+				>, and then an answer key, like a quiz sheet.
 			</p>
 			<p>
 				It is not being difficult. To this model your question is the first line of some page, and
-				pages with one such question often hold a whole list. It is trained to continue, not to help <Cite
+				on many pages more lines like it would follow. It is trained to continue, not to help <Cite
 					id="instructgpt"
 				/>.
 			</p>
@@ -184,8 +184,8 @@
 			</p>
 			<p>
 				Paris jumps from {pc(paris('base'))} to {pc(paris('quiz'))}.
-				<strong>It knew all along</strong>. What was missing is not knowledge, it is the habit of
-				answering.
+				<strong>For this question, it had the answer all along</strong>. What was missing was the
+				habit of giving it.
 			</p>
 			{@render replay()}
 		{:else if step === 'endless'}
@@ -194,14 +194,16 @@
 				another.
 			</p>
 			<p>
-				Nothing tells it that its turn is over, because <strong>it has no idea of turns</strong>.
-				Here we cut it off after {traces.quiz.steps.length} tokens.
+				Nothing tells it that its turn is over. <strong
+					>It knows how a document ends, not a turn</strong
+				>. Here we cut it off after {traces.quiz.steps.length} tokens.
 			</p>
 			{@render replay()}
 		{:else if step === 'chat'}
 			<p>
 				Now a <strong>chat model</strong>: the same kind of model after more training. Your question
-				reaches it between markers that say who is speaking.
+				reaches it between markers that say who is speaking. The empty <code>&lt;think&gt;</code> pair
+				is a slot for reasoning, not used here.
 			</p>
 			<p>
 				It answers. Then look at the last choice: with {pc(stopShare)}, the favourite is a special
@@ -210,14 +212,15 @@
 			{@render replay()}
 		{:else}
 			<p>
-				The base model has the knowledge. What it lacks is the behaviour: see a question as a
-				question, answer it, stop.
+				Here the base model had the knowledge. What it lacked was the behaviour: see a question as a
+				question, answer it, stop. How far this holds in general is debated <Cite id="urial" />;
+				chapter 2 returns to it.
 			</p>
 			<p>
 				Later chapters add the rest: which of two good answers people prefer, and how to get better
 				at problems that can be checked. <strong>The first step is to show it examples.</strong>
 			</p>
-			<p>In the lab, step through both models side by side and try the other filters.</p>
+			<p>In the lab, step through both models side by side and try the other sampler settings.</p>
 			<div class="actions"><button class="btn nudge" onclick={onlab}>Open the lab</button></div>
 		{/if}
 	{/snippet}
