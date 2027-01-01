@@ -87,7 +87,7 @@
 		and is the format respected. During training its AIME 2024 score rose from 15.6% to 77.9% in the
 		version published in Nature; the first preprint had reported 71.0% <Cite
 			id="deepseek-r1"
-			at="§2.3"
+			at="§2.3; 71.0% in arXiv v1"
 		/>. Two cautions when you read that number:
 	</p>
 	<ul>

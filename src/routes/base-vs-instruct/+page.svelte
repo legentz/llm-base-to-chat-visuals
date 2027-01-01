@@ -51,7 +51,8 @@
 		<code>&lt;|endoftext|&gt;</code>
 		for the base and <code>&lt;|im_end|&gt;</code> for the post-trained model <Cite
 			id="qwen3-tokenizer"
-		/>.
+		/>
+		<Cite id="qwen3-8b-tokenizer" />.
 	</p>
 	<p>
 		Notice also <em>what the chat model receives</em>: your message wrapped in a chat template (<code
@@ -68,7 +69,7 @@
 		than the main run and use up-sampled high-quality, math, code, reasoning or instruction-like
 		data, sometimes with an annealed learning rate or a longer context window. Llama 3 anneals on
 		high-quality data at the end of pretraining <Cite id="llama3" />. OLMo 2 names the stage
-		explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" at="§2.4" />. Qwen3's
+		explicitly and spends 5–10% of training FLOPs on it <Cite id="olmo2" at="§2.3" />. Qwen3's
 		pretraining ends with a stage richer in STEM, coding and reasoning data and then a long-context
 		stage <Cite id="qwen3" />. SmolLM3 has a 140B-token reasoning mid-training phase too <Cite
 			id="smollm3"

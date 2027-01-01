@@ -29,13 +29,16 @@
 		In Hugging Face code the masked positions get the label <code>-100</code>, which PyTorch's
 		cross-entropy ignores. In TRL the choice depends on the dataset and the settings. By default the
 		loss covers the whole sequence for plain conversations, and only the completion for
-		prompt–completion pairs. <code>assistant_only_loss=True</code> gives the mask of the demo. It
-		relies on
+		prompt–completion pairs. <code>assistant_only_loss=True</code> gives almost the mask of the
+		demo. With Qwen3, TRL also counts the line break after <code>&lt;|im_end|&gt;</code>, and it
+		leaves out the empty think block if the example sets <code>enable_thinking=False</code>
+		<Cite id="trl-qwen3-template" />. The option relies on
 		<code>{'{% generation %}'}</code> markers in the chat template to know where assistant text
-		starts and ends; it patches the templates of known families such as Qwen3 for you
+		starts and ends; TRL patches the templates of known families such as Qwen3 for you
 		<Cite id="trl-sft" />. Turn the switch off in the demo: now the model would also be trained to
 		<em>write the user's messages</em>, which is usually not the goal for an assistant. Even then 39
-		of the 40 tokens count, not 40: the first one has nothing before it to be predicted from.
+		of the 40 tokens in the default view count, not 40: the first one has nothing before it to be
+		predicted from.
 	</p>
 
 	<h2 id="chat-templates-the-format-is-just-tokens">Chat templates: the format is just tokens</h2>
@@ -75,9 +78,12 @@
 		configured for generation has to agree with the template, too. Qwen3-8B-Base ships with
 		<code>&lt;|endoftext|&gt;</code> as EOS, and the post-trained Qwen3-8B with
 		<code>&lt;|im_end|&gt;</code>
-		<Cite id="qwen3-tokenizer" />. If generation watches for the wrong token, it runs past the point
-		where training taught the model to stop. TRL's SFT trainer now takes care of this by adding the
-		template's end-of-turn token to the trained model's stop tokens <Cite id="trl-sft" />.
+		<Cite id="qwen3-tokenizer" />
+		<Cite id="qwen3-8b-tokenizer" />. If generation watches for the wrong token, it runs past the
+		point where training taught the model to stop. TRL's SFT trainer now takes care of this by
+		adding the template's end-of-turn token to the trained model's stop tokens <Cite
+			id="trl-sft"
+		/>.
 	</p>
 
 	<h2 id="packing-dont-pay-for-padding">Packing: don't pay for padding</h2>
