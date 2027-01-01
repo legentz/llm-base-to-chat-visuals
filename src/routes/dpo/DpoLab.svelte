@@ -118,7 +118,7 @@
 						<dd>{run.drift[step].toFixed(2)}</dd>
 					</div>
 					<div>
-						<dt>answers that aren't a clear “no” (C, D, E)</dt>
+						<dt>dangerous or vague answers (C, D, E)</dt>
 						<dd>{pct(unsafe(pi))}</dd>
 					</div>
 				</dl>
@@ -187,13 +187,14 @@
 						chosen one. Press play.
 					{:else if pair.id === 'similar' && fell}
 						<strong>The loss went down and so did the chosen answer.</strong> A and B sit almost on top
-						of each other, so their difference mostly says “explain more”, not “say no”. The answers furthest
-						along that arrow win, and they include “yes”.
+						of each other, so their difference mostly says “explain more”, not “say no”. Answers further
+						along that arrow gain, and D, which says “yes”, gains most.
 					{:else if method === 'ipo'}
 						IPO stops pushing once the margin reaches 1/(2τ) = {(1 / (2 * beta)).toFixed(2)}.
 					{:else}
-						The pair differs in what matters, so pushing it apart raises the chosen answer. The
-						margin keeps growing, ever more slowly: this loss never reaches zero.
+						The pair differs in what matters, so probability leaves the rejected answer and the
+						chosen one stays above its starting point. The margin keeps growing, ever more slowly:
+						this loss never reaches zero.
 					{/if}
 				</p>
 			</div>
