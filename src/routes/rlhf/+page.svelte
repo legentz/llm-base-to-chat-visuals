@@ -212,10 +212,10 @@
 		<Tex expr={String.raw`\beta`} /> to around 0.5 to 0.75 and training settles near the peak instead.
 	</p>
 	<p>
-		Gao et al. observed a similar rise and fall with real language models, with one difference to
-		keep in mind: the judge was not a person but a second, fixed reward model, called “gold”. They
-		trained smaller proxy reward models on its labels and optimised policies against the proxies.
-		Measured against the distance
+		Gao et al. observed a similar rise and fall with real language models, and, as in the toy,
+		without people: a large, fixed reward model, called “gold”, stood in for the labelers. They
+		trained smaller proxy reward models on its labels and optimised policies against the proxies,
+		never against gold itself. Measured against the distance
 		<Tex expr={String.raw`d = \sqrt{\mathrm{KL}(\pi \,\|\, \pi_\text{init})}`} />, the proxy score
 		keeps growing while the gold score rises, peaks and declines. For RL they fit the gold score
 		with

@@ -15,8 +15,9 @@
 
 	<h2 id="one-preference-two-uses">One preference, two uses</h2>
 	<p>
-		Both this chapter and the previous one start from the same thing: a person who says which of two
-		answers is better. What changes is which model that opinion trains.
+		Both this chapter and the previous one start from the same thing: a judgement that one of two
+		answers is better. In this example a person gives it; in many recipes another model does. What
+		changes is which model that judgement trains.
 	</p>
 	<OnePreference />
 

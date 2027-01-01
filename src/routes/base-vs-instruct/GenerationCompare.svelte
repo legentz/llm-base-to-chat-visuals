@@ -7,7 +7,7 @@
 
 	let caseId = $state(promptCases[0].id);
 	let step = $state(0);
-	let sampler: SamplerSettings = $state({ ...defaultSampler, temperature: 0.7 });
+	let sampler: SamplerSettings = $state({ ...defaultSampler });
 
 	const pc = $derived(promptCases.find((c) => c.id === caseId)!);
 	const maxStep = $derived(Math.max(pc.base.steps.length, pc.instruct.steps.length));
@@ -57,7 +57,7 @@
 	</div>
 
 	<details class="sampler card">
-		<summary>Second experiment: change how the next token is picked</summary>
+		<summary>Second experiment: see how sampler settings reshape the probabilities</summary>
 		<p class="fixed">
 			Fixed example path: the controls change the displayed probabilities, not the token that comes
 			next, even when a filter would have removed it.

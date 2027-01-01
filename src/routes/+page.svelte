@@ -23,8 +23,8 @@
 
 <section class="map-wrap">
 	<p class="first">
-		A <strong>checkpoint</strong> is a saved set of model weights that you can load and use. Follow an
-		arrow to see how one version becomes another.
+		A <strong>checkpoint</strong> is a saved set of model weights. Each arrow is a technique: follow it
+		to see what goes in and what comes out.
 	</p>
 	<PipelineMap />
 </section>

@@ -33,7 +33,7 @@
 		<p class="lab-note">
 			Under each token, how likely the teacher finds it after the text before it. The slip stands
 			out: the teacher expected 68. What follows is likely again, because after “58” the sum really
-			is 398.
+			is 398. Training compares these numbers with the student's own probabilities.
 		</p>
 	</div>
 	<figcaption>

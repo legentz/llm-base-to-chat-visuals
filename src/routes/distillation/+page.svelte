@@ -50,9 +50,10 @@
 		The two routes are closer than they look. If the teacher's answers are sampled at random from
 		its own probabilities, the text is an unbiased estimate of its distribution, and on average both
 		routes train towards the same objective <Cite id="tm-opd" />. This holds for plain samples.
-		Keeping only the correct answers, cutting off unlikely tokens or changing the temperature
-		changes the target. The demo shows the difference in practice: one sample says little, 64 say a
-		lot, and the probabilities say it all at once.
+		Keeping only the correct answers, cutting off unlikely tokens or sampling the text at another
+		temperature changes the target. (The <Tex expr="T" /> above is different: it softens teacher and student
+		alike.) The demo shows the difference in practice: one sample says little, 64 say a lot, and the probabilities
+		say it all at once.
 	</p>
 
 	<h2 id="when-the-student-is-too-small">When the student is too small</h2>

@@ -18,7 +18,10 @@
 			<ol>
 				<li>The preference trains a <strong>judge</strong>, the reward model.</li>
 				<li>The model that answers writes <strong>new</strong> answers.</li>
-				<li>The judge scores them, and the scores update the model that answers.</li>
+				<li>
+					The judge scores them. The scores, minus a penalty for drifting from a frozen copy of the
+					starting model, update the model that answers.
+				</li>
 			</ol>
 			<dl>
 				<dt>The preference updates</dt>
