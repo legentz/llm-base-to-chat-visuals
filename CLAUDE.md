@@ -64,6 +64,9 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   Educational only: explain the geometry and trade-offs. No runnable recipes for real models. No links to how-to guides,
   tools or modified weights. Toy (`math/abliteration.ts`) = synthetic clouds with planted directions; the toy refuses if
   _either_ planted direction fires. "Single direction" is one paper's finding on 13 models and is contested: say so.
+- Merging: τ = θ_ft − θ_base, all models share the base. mergekit `slerp` acts on full weights (≈ linear when nearly
+  parallel), `nuslerp` on task vectors; its DARE rescales by L1 norm, not 1/(1−p). Toy (`math/merging.ts`): quadratic
+  skills, seed 4; the captions per method/conflict are pinned in `merging.spec.ts`. DARE is not in the lab on purpose.
 
 ## Conventions
 

@@ -732,6 +732,94 @@ export const references: Reference[] = [
 		title: 'Decoy Direction Optimization: A Post-Hoc Defense Against LLM Abliteration',
 		url: 'https://arxiv.org/abs/2609.16204',
 		cite: 'Muhamed et al., 2026'
+	},
+	{
+		id: 'model-soups',
+		authors: 'Mitchell Wortsman, Gabriel Ilharco, Samir Yitzhak Gadre, et al.',
+		year: 2022,
+		title:
+			'Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time',
+		url: 'https://arxiv.org/abs/2203.05482',
+		venue: 'ICML 2022',
+		cite: 'Wortsman et al., 2022'
+	},
+	{
+		id: 'task-arithmetic',
+		authors: 'Gabriel Ilharco, Marco Tulio Ribeiro, Mitchell Wortsman, et al.',
+		year: 2022,
+		title: 'Editing Models with Task Arithmetic',
+		url: 'https://arxiv.org/abs/2212.04089',
+		venue: 'ICLR 2023',
+		cite: 'Ilharco et al., 2022'
+	},
+	{
+		id: 'ties',
+		authors: 'Prateek Yadav, Derek Tam, Leshem Choshen, Colin Raffel, Mohit Bansal',
+		year: 2023,
+		title: 'TIES-Merging: Resolving Interference When Merging Models',
+		url: 'https://arxiv.org/abs/2306.01708',
+		venue: 'NeurIPS 2023',
+		cite: 'Yadav et al., 2023'
+	},
+	{
+		id: 'dare',
+		authors: 'Le Yu, Bowen Yu, Haiyang Yu, Fei Huang, Yongbin Li',
+		year: 2023,
+		title:
+			'Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch',
+		url: 'https://arxiv.org/abs/2311.03099',
+		venue: 'ICML 2024',
+		cite: 'Yu et al., 2023'
+	},
+	{
+		id: 'mergekit',
+		authors: 'Charles Goddard, Shamane Siriwardhana, Malikeh Ehghaghi, et al.',
+		year: 2024,
+		title: "Arcee's MergeKit: A Toolkit for Merging Large Language Models",
+		url: 'https://arxiv.org/abs/2403.13257',
+		venue: 'EMNLP 2024 Industry Track',
+		cite: 'Goddard et al., 2024'
+	},
+	{
+		id: 'mergekit-repo',
+		authors: 'Arcee AI',
+		year: 2026,
+		title: 'mergekit: merge methods documentation and source',
+		url: 'https://github.com/arcee-ai/mergekit/blob/main/docs/merge_methods.md',
+		cite: 'mergekit docs'
+	},
+	{
+		id: 'transfer-basin',
+		authors: 'Behnam Neyshabur, Hanie Sedghi, Chiyuan Zhang',
+		year: 2020,
+		title: 'What is being transferred in transfer learning?',
+		url: 'https://arxiv.org/abs/2008.11687',
+		venue: 'NeurIPS 2020',
+		cite: 'Neyshabur et al., 2020'
+	},
+	{
+		id: 'warp',
+		authors: 'Alexandre Ramé, Johan Ferret, Nino Vieillard, et al.',
+		year: 2024,
+		title: 'WARP: On the Benefits of Weight Averaged Rewarded Policies',
+		url: 'https://arxiv.org/abs/2406.16768',
+		cite: 'Ramé et al., 2024'
+	},
+	{
+		id: 'cantonese-chat-vector',
+		authors: 'hon9kon9ize',
+		year: 2026,
+		title: 'CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged model card',
+		url: 'https://huggingface.co/hon9kon9ize/CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged',
+		cite: 'CantoneseLLM card'
+	},
+	{
+		id: 'hf-leaderboard-faq',
+		authors: 'Hugging Face',
+		year: 2024,
+		title: 'Open LLM Leaderboard: FAQ',
+		url: 'https://huggingface.co/docs/leaderboards/open_llm_leaderboard/faq',
+		cite: 'HF leaderboard docs'
 	}
 ];
 
