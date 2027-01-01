@@ -884,6 +884,14 @@ export const references: Reference[] = [
 		title: 'Models Download Stats (Hub documentation)',
 		url: 'https://huggingface.co/docs/hub/models-download-stats',
 		cite: 'HF Hub docs, Download Stats'
+	},
+	{
+		id: 'mergekit-slerp',
+		authors: 'Arcee AI',
+		year: 2026,
+		title: 'mergekit: slerp.py (source code)',
+		url: 'https://github.com/arcee-ai/mergekit/blob/main/mergekit/merge_methods/slerp.py',
+		cite: 'mergekit source'
 	}
 ];
 

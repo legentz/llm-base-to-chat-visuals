@@ -22,18 +22,17 @@
 		expr={String.raw`\tau = \theta_\text{fine-tuned} - \theta_\text{base} \qquad\qquad \theta_\text{merged} = \theta_\text{base} + \lambda \sum_i \tau_i`}
 	/>
 	<p>
-		Merging means doing arithmetic with these vectors: no gradients and no training data. It needs
-		models with the same architecture and, for the methods in this chapter, the same starting point
-		<Cite id="mergekit" />. Simply averaging networks that started from different random weights
-		does not work well, even if each one does.
+		The methods here are arithmetic on these vectors, with no training. They need models with the
+		same architecture and the same starting point: simple combinations do not work well when the
+		initial weights differ <Cite id="mergekit" />.
 	</p>
 	<p>
 		Why would the middle of two good models be good? One explanation is that fine-tuning moves the
 		weights only a little, so models with a common ancestor stay in the same valley of the loss.
 		Image models fine-tuned from the same pretrained weights have indeed been joined by a straight
 		line without a bump in the error, while models trained from random weights were not
-		<Cite id="transfer-basin" />. That evidence comes from computer vision. For language models the
-		practice runs ahead of the theory.
+		<Cite id="transfer-basin" />. That evidence comes from computer vision, so take it as an
+		intuition for language models, not as a proof.
 	</p>
 
 	<h2>Averaging: model soups</h2>
@@ -50,23 +49,26 @@
 
 	<h2>Adding and subtracting skills</h2>
 	<p>
-		With task vectors you can also add, or subtract. In experiments with image classifiers and T5
-		models, adding the vectors of several tasks gave one model that handled all of them. Subtracting
-		a vector made the model worse at that task, with little change elsewhere. For example, GPT-2
-		Large fine-tuned on toxic text gave a vector whose subtraction cut toxic outputs from 4.8% to
-		0.8% <Cite id="task-arithmetic" />.
+		With task vectors you can also add, or subtract. In experiments with image classifiers, adding
+		the vectors of eight tasks gave one model that kept about 91% of the specialists' accuracy on
+		average. With T5, pairs of tasks could be added with little loss. Subtracting a vector made the
+		model worse at that task, with little change elsewhere. For example, GPT-2 Large fine-tuned on
+		toxic text gave a vector whose subtraction cut toxic outputs from 4.8% to 0.8% <Cite
+			id="task-arithmetic"
+		/>.
 	</p>
 	<p>
 		The same idea is used with chat models. CantoneseLLM continued pretraining Qwen3-8B-Base on
-		Cantonese text, then added the difference between Qwen3-8B and its base, a “chat vector”. The
-		authors call the result an intermediate checkpoint and a baseline, not a finished model
+		Cantonese and Hong Kong text, then added the difference between Qwen3-8B and its base, a “chat
+		vector”. The authors call the result an intermediate checkpoint and a baseline, not a finished
+		model
 		<Cite id="cantonese-chat-vector" />.
 	</p>
 
 	<h2>When changes collide: TIES</h2>
 	<p>
-		Two models may want to move the same weight in opposite directions. Averaging then cancels both.
-		TIES works in three steps <Cite id="ties" />:
+		Two models may want to move the same weight in opposite directions. Averaging then cancels them,
+		partly or completely. TIES works in three steps <Cite id="ties" />:
 	</p>
 	<ol>
 		<li><strong>Trim.</strong> Keep only the largest changes of each model and reset the rest.</li>
@@ -78,22 +80,26 @@
 		</li>
 	</ol>
 	<p>
-		In its 2023 experiments on T5 and image models it did better than plain averaging and adding
-		<Cite id="ties" />. Set the demo to 6 or 12 disputed weights and compare it with the others: a
-		conflict gets a clean decision, but someone still loses.
+		In its 2023 experiments, mostly on T5 and image models, it usually did better than plain
+		averaging and adding, though not in every setting <Cite id="ties" />. Set the demo to 6 or 12
+		disputed weights and compare it with the others: each weight gets at most one direction, and
+		someone still loses.
 	</p>
 
-	<h2>Most changes are redundant: DARE</h2>
+	<h2>Dropping changes at random: DARE</h2>
 	<p>
 		DARE takes one task vector, sets a random share <Tex expr="p" /> of its entries to zero, and divides
-		the rest by <Tex expr="1 - p" />, which keeps the expected value the same. In the paper's tests,
-		SFT models survived the loss of 90% of their changes with little damage, and a 70B model the
-		loss of 99%. Sparse vectors then collide less when they are merged <Cite id="dare" />.
+		the rest by <Tex expr="1 - p" />, which keeps the expected value the same. In the paper's tests
+		many SFT models survived the loss of 90% of their changes with little damage, and a 70B math
+		model the loss of 99%. There were exceptions: a 70B instruction model got much worse at 90%. The
+		authors suggest that such sparse vectors also interfere less when merged <Cite id="dare" />.
 	</p>
 	<p>
-		The limit is stated in the same paper. It works because SFT changes are tiny. After continued
-		pretraining the changes are much larger, and DARE may fail <Cite id="dare" />. DARE is not in
-		the demo, because 48 weights have no redundancy to exploit.
+		The limit is stated in the same paper. It works when the changes are small, as they usually are
+		after SFT. After continued pretraining the changes are much larger, and DARE may fail <Cite
+			id="dare"
+		/>. DARE is not in the demo: it drops weights at random, and with only 48 the result would
+		mostly be luck.
 	</p>
 
 	<h2>Along the arc: SLERP</h2>
@@ -103,11 +109,13 @@
 	</p>
 	<SlerpFigure />
 	<p>
-		How much that matters depends on what you interpolate. A study on Gemma policies found that the
-		changes of two fine-tuned models are nearly at right angles, while their full weights point in
-		almost the same direction <Cite id="warp" />. The popular tool mergekit applies its
+		How much that matters depends on what you interpolate. In a study of Gemma models fine-tuned
+		separately with reinforcement learning, the changes were nearly at right angles, while the full
+		weights pointed in almost the same direction <Cite id="warp" />. The popular tool mergekit
+		applies its
 		<code>slerp</code> method to the full weights, and switches to plain linear interpolation when
-		they are nearly parallel. A separate method, <code>nuslerp</code>, can work on the changes
+		they are nearly parallel <Cite id="mergekit-slerp" />. A separate method, <code>nuslerp</code>,
+		can work on the changes
 		<Cite id="mergekit-repo" />. So “merged with SLERP” may be close to an ordinary average.
 	</p>
 
@@ -123,8 +131,9 @@
 	<ul>
 		<li>
 			SmolLM3 averaged its preference-tuned checkpoints, then mixed 90% of the result with 10% of an
-			earlier mid-training checkpoint. This recovered the long-context ability that alignment had
-			worn down <Cite id="smollm3" />.
+			earlier mid-training checkpoint. This recovered long-context ability that had dropped. The
+			team traced the drop back to the reasoning stage of mid-training, and noted that the
+			preference data was short as well <Cite id="smollm3" />.
 		</li>
 		<li>
 			Olmo 3's 32B base model merges two mid-training runs that differ in random seed. For the 7B
@@ -135,13 +144,16 @@
 	<h2>Is a merge better? Measure it</h2>
 	<p>
 		Merging needs no training, but it does need evaluation: weights such as
-		<Tex expr={String.raw`\lambda`} /> are chosen on held-out data. Scores also deserve some suspicion.
-		In January 2024 a 7B merge reached first place on the Open LLM Leaderboard <Cite id="dare" />.
-		Hugging Face's own notes say that merged models can show superior test results that do not
-		always carry over to real use <Cite id="hf-leaderboard-faq" />.
+		<Tex expr={String.raw`\lambda`} /> are usually chosen on held-out data <Cite
+			id="task-arithmetic"
+		/>. Scores also deserve some suspicion. In January 2024 a merged model ranked first among 7B
+		models on the Open LLM Leaderboard <Cite id="dare" />. Hugging Face's own notes say that merged
+		models can show superior test results that do not always carry over to real use <Cite
+			id="hf-leaderboard-faq"
+		/>.
 	</p>
 	<p>
-		You now have all the operations that produce the models on a hub: pretraining, SFT, adapters,
+		You now have the main operations behind the models on a hub: pretraining, SFT, adapters,
 		preference and reinforcement learning, distillation, abliteration and merging. The last chapter
 		puts them on the map of one real family.
 	</p>

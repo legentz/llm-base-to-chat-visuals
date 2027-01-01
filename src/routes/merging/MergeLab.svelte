@@ -153,14 +153,16 @@
 						The two skills use different weights, so adding both changes keeps both. This is the
 						lucky case.
 					{:else if conflict === 0 && method === 'ties'}
-						Trimming drops the smallest changes. Where only one model made a real change, TIES keeps
-						it at full size instead of halving it.
+						TIES drops each model's smallest changes. A change that survives in only one model keeps
+						its full size. Keep too few and real changes are lost; keep many and the other model's
+						random drift is averaged in.
 					{:else if conflict === 0}
 						SLERP moves along an arc instead of a straight line. The result is longer than the
 						average, so more of each skill is left.
 					{:else if method === 'ties'}
-						TIES picks one direction per weight. Here model A made the larger changes on the
-						disputed weights, so it wins them and skill B pays.
+						TIES picks one direction per weight. Model A made the larger changes on the disputed
+						weights, so where a change survives trimming, A wins and skill B pays. A weight trimmed
+						in both models stays as in the base.
 					{:else}
 						On the disputed weights the changes partly cancel out. The result is a compromise, and
 						neither skill is complete.
