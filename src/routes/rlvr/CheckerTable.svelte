@@ -8,7 +8,7 @@
 	<table class="data-table">
 		<thead>
 			<tr>
-				<th>Answer in the demo</th><th>Gives 408</th><th>Number in a box</th><th>Strict</th><th
+				<th>Answer in the toy</th><th>Gives 408</th><th>Number in a box</th><th>Strict</th><th
 					>Lax</th
 				>
 			</tr>

@@ -105,6 +105,68 @@
 	.content :global(strong) {
 		color: var(--ink);
 	}
+	/* Small vocabulary shared by the cards of every tour. */
+	.content :global(p.small) {
+		font-size: 13.5px;
+		margin-bottom: 8px;
+	}
+	.content :global(.actions) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+	.content :global(.btn:disabled) {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.content :global(.slider) {
+		margin-bottom: 12px;
+	}
+	.content :global(.calc) {
+		font-family: var(--mono);
+		font-size: 13px;
+		line-height: 2.9;
+	}
+	.content :global(.nudge) {
+		border-color: var(--c-instruct);
+		animation: nudge 1.8s ease-out infinite;
+	}
+	@keyframes -global-nudge {
+		from {
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-instruct) 55%, transparent);
+		}
+		70%,
+		to {
+			box-shadow: 0 0 0 10px transparent;
+		}
+	}
+	/* Scene furniture: a question on top, a reading panel and a chart below. */
+	.scene :global(.ask) {
+		margin: 0 0 8px;
+		font-size: 1.05rem;
+		color: var(--ink-2);
+	}
+	.scene :global(.ask strong) {
+		color: var(--ink);
+	}
+	.scene :global(.reading) {
+		padding: 10px 14px;
+		border-radius: var(--radius);
+		background: var(--surface-2);
+	}
+	.scene :global(.reading p) {
+		margin: 0;
+		font-size: 14px;
+		color: var(--ink-2);
+	}
+	.scene :global(.reading .eyebrow) {
+		font-size: 11px;
+		margin-bottom: 4px;
+	}
+	.scene :global(.illustrative) {
+		margin: 8px 0 0;
+	}
 	.nav {
 		display: flex;
 		align-items: center;
@@ -181,7 +243,8 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.content {
+		.content,
+		.content :global(.nudge) {
 			animation: none;
 		}
 	}

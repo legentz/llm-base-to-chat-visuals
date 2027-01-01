@@ -18,7 +18,8 @@
 		xLabel = 'training step',
 		yMax = undefined,
 		yMin = 0,
-		height = 180
+		height = 180,
+		format = (v: number) => v.toFixed(3)
 	}: {
 		series: Series[];
 		step: number;
@@ -27,6 +28,8 @@
 		yMax?: number;
 		yMin?: number;
 		height?: number;
+		/** How the current values are printed in the legend. */
+		format?: (v: number) => string;
 	} = $props();
 
 	const W = 520;
@@ -76,7 +79,7 @@
 	{#each series as s (s.name)}
 		<li>
 			<span class="sw" class:dashed={s.dashed} style:border-color={s.color}></span>{s.name}
-			<span class="mono">{s.values[clamped].toFixed(3)}</span>
+			<span class="mono">{format(s.values[clamped])}</span>
 		</li>
 	{/each}
 </ul>

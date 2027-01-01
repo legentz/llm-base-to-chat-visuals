@@ -213,7 +213,7 @@
 						of each other, so their difference mostly says “explain more”, not “say no”. Answers further
 						along that arrow gain, and D, which says “yes”, gains most. How extreme this gets depends
 						on the features we invented. Now compare “A over C” at the same step: which quantity did both
-						runs optimise? Only the margin. Here it is the same at every step, because the demo rescales
+						runs optimise? Only the margin. Here it is the same at every step, because the toy rescales
 						the step size for each pair.
 					{:else if method === 'ipo'}
 						IPO stops pushing once the margin reaches 1/(2τ) = {(1 / (2 * beta)).toFixed(2)}.

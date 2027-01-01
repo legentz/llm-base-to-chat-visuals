@@ -4,12 +4,23 @@
 	import Tex from '#lib/components/Tex.svelte';
 	import CheckerTable from './CheckerTable.svelte';
 	import GroupWeights from './GroupWeights.svelte';
+	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
 	import GrpoLab from './GrpoLab.svelte';
+	import RlvrTour from './RlvrTour.svelte';
+
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="rlvr">
 	{#snippet hero()}
-		<GrpoLab />
+		<RlvrTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Switch the checker, step through the groups and try other random draws."
+		>
+			<GrpoLab />
+		</LabFold>
 	{/snippet}
 
 	<h2 id="when-the-answer-can-be-checked">When the answer can be checked</h2>
@@ -18,12 +29,19 @@
 		opinion is needed. A program can compare a final number with the known result, run unit tests,
 		or count whether the answer really has three bullet points. Reinforcement learning with
 		verifiable rewards (RLVR) keeps the objective of RLHF and replaces the reward model with such a
-		check <Cite id="tulu3" />:
+		check: a fixed reward if the answer passes, zero if it does not <Cite id="tulu3" />.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\begin{gathered} \max_\theta\; \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)}\big[\, v(x, y) \,\big] - \beta\, \mathrm{KL}\!\left(\pi_\theta \,\|\, \pi_\text{ref}\right) \\[6pt] v(x, y) = \begin{cases} \alpha & \text{if the check passes} \\ 0 & \text{otherwise} \end{cases} \end{gathered}`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\begin{gathered} \max_\theta\; \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)}\big[\, v(x, y) \,\big] - \beta\, \mathrm{KL}\!\left(\pi_\theta \,\|\, \pi_\text{ref}\right) \\[6pt] v(x, y) = \begin{cases} \alpha & \text{if the check passes} \\ 0 & \text{otherwise} \end{cases} \end{gathered}`}
+		/>
+		<p>
+			Here x is the prompt, y an answer and v the check, which pays α or nothing. π<sub>θ</sub> is
+			the policy in training, π<sub>ref</sub> the model it started from and β the strength of the leash
+			between them.
+		</p>
+	</Fold>
 	<p>
 		The name comes from Tülu 3, whose authors describe the method as a simplified form of earlier
 		work on bootstrapping reasoning. They ran it after SFT and DPO, on about 30,000 prompts covering
@@ -38,19 +56,26 @@
 		success is no news. Policy-gradient methods therefore compare each reward with a
 		<strong>baseline</strong>. PPO trains a second network, the critic, to predict it. Group
 		Relative Policy Optimization (GRPO) needs no critic: it samples several answers to the same
-		prompt and uses their average reward <Cite id="deepseekmath" />. Every token of answer
-		<Tex expr="i" /> gets the same advantage, where <Tex expr={String.raw`\bar{r}`} /> is the mean and
-		<Tex expr="s" /> the standard deviation of the group's rewards:
+		prompt and uses their average reward <Cite id="deepseekmath" />. An answer's
+		<strong>advantage</strong> is its reward minus that average, divided by the spread of the group's
+		rewards. Every token of the answer gets the same one. If all rewards in the group are equal, the advantage
+		is zero.
 	</p>
-	<Tex
-		display
-		expr={String.raw`\hat{A}_i = \begin{cases} \dfrac{r_i - \bar{r}}{s} & \text{if } s > 0 \\[10pt] 0 & \text{if } s = 0 \end{cases}`}
-	/>
+	<Fold>
+		<Tex
+			display
+			expr={String.raw`\hat{A}_i = \begin{cases} \dfrac{r_i - \bar{r}}{s} & \text{if } s > 0 \\[10pt] 0 & \text{if } s = 0 \end{cases}`}
+		/>
+		<p>
+			Here r<sub>i</sub> is the reward of answer i, r̄ the average and s the standard deviation of the
+			rewards in its group.
+		</p>
+	</Fold>
 	<p>
-		The second line matters. When all samples pass, or all fail, every reward is the same and the
-		fraction would be 0/0. TRL, for example, gets the same result by adding a small constant to the
+		That last case matters. When all samples pass, or all fail, every reward is the same and the
+		division would be 0/0. TRL, for example, gets the same result by adding a small constant to the
 		denominator <Cite id="trl-grpo-source" />. Such a group teaches nothing, although a separate KL
-		term, where there is one, can still move the policy. Step through the demo to see it: eight
+		term, where there is one, can still move the policy. Step through the lab to see it: eight
 		samples, eight rewards, eight advantages. The full method adds PPO's clipping of the probability
 		ratio, and puts the KL penalty in the loss instead of in the reward <Cite id="deepseekmath" />.
 	</p>
@@ -63,7 +88,7 @@
 
 	<h2 id="what-the-normalisation-does">What the normalisation does</h2>
 	<p>
-		Two details of the formula attracted criticism. Dividing by the standard deviation gives more
+		Two details of this recipe attracted criticism. Dividing by the standard deviation gives more
 		weight to questions that are almost always solved or almost never solved. And the original
 		objective averages over the tokens of each answer, so a long wrong answer is penalised less per
 		token than a short one, which favours long wrong answers. The authors of Dr. GRPO propose to
@@ -113,7 +138,7 @@
 
 	<h2 id="a-checker-can-be-gamed-too">A checker can be gamed too</h2>
 	<p>
-		Switch the demo to the lax checker. It asks whether “408” appears somewhere, so an answer that
+		Switch the lab to the lax checker. It asks whether “408” appears somewhere, so an answer that
 		lists five candidates passes. The policy is not cheating; it is maximising exactly what we wrote
 		down. Real cases look the same, only less obvious:
 	</p>
