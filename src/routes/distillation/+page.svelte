@@ -27,7 +27,7 @@
 	</p>
 	<Tex
 		display
-		expr={String.raw`\mathcal{L} = (1 - \alpha)\, \mathrm{CE}\big(y,\, p_S\big) + \alpha\, T^2\, \mathrm{KL}\big(p_T^{(T)} \,\|\, p_S^{(T)}\big)`}
+		expr={String.raw`\mathcal{L} = (1 - \alpha)\, \mathrm{CE}\big(y,\, p_\text{student}\big) + \alpha\, T^2\, \mathrm{KL}\big(p^{(T)}_\text{teacher} \,\|\, p^{(T)}_\text{student}\big)`}
 	/>
 	<p>
 		The factor <Tex expr="T^2" /> is there because the gradients of the soft term shrink as
@@ -73,7 +73,7 @@
 	</p>
 	<Tex
 		display
-		expr={String.raw`\mathcal{L}_\text{GKD} = (1 - \lambda)\, \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_T \,\|\, p_S)(y \mid x) \big] + \lambda\, \mathbb{E}_{x,\; y \sim p_S}\big[ D(p_T \,\|\, p_S)(y \mid x) \big]`}
+		expr={String.raw`\begin{aligned} \mathcal{L}_\text{GKD} ={}& (1 - \lambda)\; \mathbb{E}_{(x, y) \sim \text{data}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \\ &+ \lambda\; \mathbb{E}_{x,\; y \sim p_\text{student}}\big[ D(p_\text{teacher} \,\|\, p_\text{student})(y \mid x) \big] \end{aligned}`}
 	/>
 	<p>
 		In its experiments with T5 models, on summarisation, translation and arithmetic, purely

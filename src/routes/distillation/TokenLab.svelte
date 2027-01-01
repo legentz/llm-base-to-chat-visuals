@@ -101,7 +101,7 @@
 			</div>
 			<div class="lab-col">
 				<p class="eyebrow">Distance from the teacher, KL(teacher ‖ student)</p>
-				<LossCurve series={curves} {step} yMin={0} yMax={2.5} yLabel="KL (nats)" height={190} />
+				<LossCurve series={curves} {step} yMin={0} yMax={1.2} yLabel="KL (nats)" height={190} />
 				<p class="lab-note">
 					{#if signal === 'one'}
 						The teacher wrote one continuation, “{candidates[target.one.indexOf(1)].token}”. Trained
