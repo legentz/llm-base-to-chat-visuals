@@ -78,7 +78,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Home map: the top row is Tülu 3's recipe, so its preference edge is DPO → `/dpo/`; RLHF is linked from the caption.
 - Case study (`data/family.ts`): `hub` = Hub metadata, `docs` = what card/paper says; facts read on 2027-01-01, re-read
   the cards before changing them. Lineage is self-declared; no download counts; the abliterated node has no name or link
-  (pinned in `family.spec.ts`). The report does not say which teacher Qwen3-8B had.
+  (pinned in `family.spec.ts`; the same goes for `docs/research/`, where such names and links are “omitted on purpose”). The report does not say which teacher Qwen3-8B had.
 
 ## Conventions
 
