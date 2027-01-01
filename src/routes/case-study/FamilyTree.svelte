@@ -137,6 +137,16 @@
 					{node.known}{#each node.cites as c (c)}&nbsp;<Cite id={c} />{/each}
 				</dd>
 			</div>
+			{#if node.roles}
+				<div>
+					<dt>Starting weights</dt>
+					<dd>{node.roles.weights}</dd>
+				</div>
+				<div>
+					<dt>Training examples</dt>
+					<dd>{node.roles.examples}</dd>
+				</div>
+			{/if}
 			<div>
 				<dt>Not stated</dt>
 				<dd>{node.unknown}</dd>

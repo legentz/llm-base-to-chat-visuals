@@ -76,6 +76,9 @@
 
 <div class="lab">
 	<div class="card anatomy">
+		<p class="first">
+			The original matrix stays in place. The two smaller matrices learn a change to it.
+		</p>
 		<div class="controls">
 			<Slider
 				label="rank r"
@@ -240,9 +243,14 @@
 				<p class="hint">Shaded: directions a rank-{toyR} update can't hold.</p>
 			</div>
 			<div>
+				<p class="eyebrow">How far BA is from the target matrix</p>
 				<LossCurve
 					series={[
-						{ name: 'relative error', color: 'var(--c-lora)', values: traj.relError },
+						{
+							name: 'relative matrix reconstruction error',
+							color: 'var(--c-lora)',
+							values: traj.relError
+						},
 						{
 							name: `best possible at rank ${toyR}`,
 							color: 'var(--ink-3)',
@@ -255,6 +263,7 @@
 					yLabel="‖ΔW* − ΔW‖² / ‖ΔW*‖²"
 					height={150}
 				/>
+				<p class="hint">An error on this invented matrix, not a loss of quality of Qwen3.</p>
 			</div>
 		</div>
 	</div>
@@ -267,6 +276,9 @@
 </div>
 
 <style>
+	.first {
+		margin: 0 0 4px;
+	}
 	.lab {
 		display: flex;
 		flex-direction: column;

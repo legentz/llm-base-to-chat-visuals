@@ -109,8 +109,9 @@
 						“located” a fair chance and “banana” almost none.
 					{:else if signal === 'many'}
 						Many samples from the same context approximate the teacher's distribution, and the
-						student gets close to it. In real text a context rarely repeats, so most positions are
-						seen once.
+						student gets close to it. But they are 64 samples of this one sentence: change a word
+						and you need new ones. In real text a context rarely repeats, so most positions are seen
+						once.
 					{:else if T === 1}
 						With all the probabilities, one position teaches the whole distribution, including which
 						wrong answers are almost right.

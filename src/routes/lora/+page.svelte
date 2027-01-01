@@ -189,8 +189,8 @@
 		</li>
 		<li>
 			In their reinforcement learning experiments, all on maths, even <strong>rank 1</strong> matched
-			full fine-tuning. Policy gradients deliver very little information per episode, and by their estimate
-			a whole run needs less than a rank-1 adapter can hold.
+			full fine-tuning. The authors offer an explanation, as an estimate: if each answer brings about
+			one bit of feedback, their whole run needs less than a rank-1 adapter can hold.
 		</li>
 		<li>
 			In some settings LoRA is less tolerant of large batch sizes, and raising the rank doesn't fix

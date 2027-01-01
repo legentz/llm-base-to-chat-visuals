@@ -22,6 +22,10 @@
 </section>
 
 <section class="map-wrap">
+	<p class="first">
+		A <strong>checkpoint</strong> is a saved set of model weights that you can load and use. Follow an
+		arrow to see how one version becomes another.
+	</p>
 	<PipelineMap />
 </section>
 
@@ -41,6 +45,10 @@
 </ol>
 
 <style>
+	.first {
+		margin: 0 0 12px;
+		color: var(--ink-2);
+	}
 	.intro {
 		max-width: var(--maxw);
 		margin: 0 auto;

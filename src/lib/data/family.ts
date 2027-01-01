@@ -30,6 +30,8 @@ export interface FamilyNode {
 	licence: string;
 	known: string;
 	unknown: string;
+	/** When two models are involved: whose weights it starts from, and who wrote the examples. */
+	roles?: { weights: string; examples: string };
 	/** Further reference ids for `known`. */
 	cites: string[];
 	/** Position in the wide layout, in percent of the canvas. */
@@ -85,6 +87,7 @@ export const family: FamilyNode[] = [
 		known:
 			'The card says the chain-of-thought of DeepSeek-R1-0528 was distilled to post-train Qwen3-8B-Base.',
 		unknown: 'The training method, the amount of data and the prompts.',
+		roles: { weights: 'Qwen3-8B-Base', examples: 'DeepSeek-R1-0528, through its chain-of-thought' },
 		cites: [],
 		x: 86,
 		y: 48

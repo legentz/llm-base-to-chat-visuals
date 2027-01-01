@@ -68,6 +68,11 @@
 				>
 			</div>
 		</div>
+		<p class="lab-note">
+			You choose how the toy is built: whether refusal uses one direction or two, and whether
+			another skill shares part of it. The numbers show what follows from that choice, not which one
+			is true of real models.
+		</p>
 		<div class="lab-cols">
 			<div class="lab-col">
 				<p class="eyebrow">Internal activations, one point per prompt</p>

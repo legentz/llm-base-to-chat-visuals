@@ -89,7 +89,8 @@
 		<p class="lab-note">
 			The slider sets how many weights the two skills want to move in opposite directions. At 0 they
 			need different weights, but fine-tuning also nudges the other weights at random, so each model
-			can end up a little better or worse at the skill it was not trained on.
+			can end up a little better or worse at the skill it was not trained on. Try this: keep one
+			method, change the number of disputed weights, and see which skill pays.
 		</p>
 		<div class="lab-cols">
 			<div class="lab-col">

@@ -169,6 +169,10 @@
 </script>
 
 <div class="lab">
+	<p class="hint">
+		This is an experiment about the reward model: change which answers it has seen compared, then
+		see what it learns to reward and where that takes the model that answers.
+	</p>
 	<div class="card setting">
 		<p class="prompt"><span class="eyebrow">Prompt</span> <strong>{prompt}</strong></p>
 		<p class="eyebrow sub">Eight answers the SFT model might give</p>

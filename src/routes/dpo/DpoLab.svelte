@@ -211,7 +211,9 @@
 					{:else if pair.id === 'similar' && fell}
 						<strong>The loss went down and so did the chosen answer.</strong> A and B sit almost on top
 						of each other, so their difference mostly says “explain more”, not “say no”. Answers further
-						along that arrow gain, and D, which says “yes”, gains most.
+						along that arrow gain, and D, which says “yes”, gains most. How extreme this gets depends
+						on the features we invented. Now compare “A over C” at the same step: which quantity did both
+						runs optimise? Only the margin, and it is the same.
 					{:else if method === 'ipo'}
 						IPO stops pushing once the margin reaches 1/(2τ) = {(1 / (2 * beta)).toFixed(2)}.
 					{:else}

@@ -115,9 +115,10 @@
 		of its SFT mix is used, with large gains on math (GSM8K), although TruthfulQA got worse <Cite
 			id="tulu3"
 		/>. Reasoning models are SFT'd on long thinking traces at a scale LIMA never imagined: Olmo 3
-		reports about 45B training tokens for its 7B Think SFT run <Cite id="olmo3" />. A fair summary
-		is that <em>style</em> is cheap and
-		<em>skills</em> are not.
+		reports about 45B training tokens for its 7B Think SFT run <Cite id="olmo3" />. These studies
+		differ in models, data and measures, so they do not give a general price for a skill. Side by
+		side they say this: LIMA learned several response formats from a small curated set, and in Tülu
+		3 using more of the SFT mix brought further gains on some tasks, especially math.
 	</p>
 	<table>
 		<thead><tr><th>Recipe</th><th>SFT data</th><th>Notes</th></tr></thead>
@@ -179,11 +180,13 @@
 
 	<h2 id="where-sft-stops">Where SFT stops</h2>
 	<p>
-		SFT teaches the model to <em>imitate</em> demonstrations, one token at a time. It never sees a
-		bad answer and never learns <em>which of two good answers people prefer</em>. It also inherits
-		the limits of whoever wrote the demonstrations. The next stages fix this with comparisons
-		(reward models and RLHF, DPO) and with rewards a program can check (RLVR). Fine-tuning also
-		doesn't have to touch every weight: LoRA, next, trains a small low-rank update instead.
+		SFT teaches the model to <em>imitate</em> demonstrations, one token at a time. The loss rewards
+		matching the demonstrated tokens, mistakes included. A demonstration alone gives no explicit
+		ranking of two candidate answers, so nothing says <em>which one people would prefer</em>. It
+		also inherits the limits of whoever wrote the demonstrations. The next stages fix this with
+		comparisons (reward models and RLHF, DPO) and with rewards a program can check (RLVR).
+		Fine-tuning also doesn't have to touch every weight: LoRA, next, trains a small low-rank update
+		instead.
 	</p>
 </ChapterShell>
 
