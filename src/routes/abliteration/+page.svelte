@@ -12,9 +12,10 @@
 
 	<p>
 		Chat models are trained to refuse some requests. On model hubs you will find versions labelled
-		“abliterated” or “uncensored”, in which much of that behaviour has been removed without
-		training. This chapter explains the geometry behind them, what is disputed and what it costs. It
-		is not a how-to: there are no steps, settings or tools here.
+		“uncensored” or “abliterated”. The first may simply have been fine-tuned. In the second, much of
+		that behaviour has been removed by editing the weights, without training. This chapter explains
+		the geometry behind them, what is disputed and what it costs. It is not a how-to: there are no
+		steps, settings or tools here.
 	</p>
 
 	<h2>The finding</h2>
@@ -22,7 +23,10 @@
 		In 2024 Arditi et al. studied 13 open chat models with up to 72 billion parameters. In each of
 		them they found a single direction in the internal activations that largely controlled refusal.
 		Erasing it made the models stop refusing most harmful requests in their test. Adding it made
-		them refuse harmless ones <Cite id="refusal-direction" />.
+		them refuse harmless ones. It was not universal: in a second test, edited Llama-2 models running
+		with their default safety instructions still resisted most attacks <Cite
+			id="refusal-direction"
+		/>.
 	</p>
 	<p>
 		The direction comes from a comparison. Take the average activation over a set of harmful prompts
@@ -52,15 +56,16 @@
 			whole cones of up to five dimensions, that control refusal <Cite id="concept-cones" />.
 		</li>
 		<li>
-			Another found that models of 7 to 8 billion parameters represent <em>harmfulness</em>
-			separately from <em>refusal</em>. Pushing along the refusal direction made them refuse without
-			changing their internal judgement that a request was harmless <Cite id="harm-vs-refusal" />.
+			Another, on three chat models of 7 to 8 billion parameters, found <em>harmfulness</em>
+			represented separately from <em>refusal</em>. Pushing along the refusal direction tended to
+			make them refuse without reversing their internal judgement that a request was harmless <Cite
+				id="harm-vs-refusal"
+			/>.
 		</li>
 		<li>
 			A third reports different directions for different kinds of refusal, although steering along
-			any of them has nearly the same effect, like one shared knob <Cite
-				id="more-than-direction"
-			/>.
+			any of them changes how often the model refuses in nearly the same way, like one shared knob.
+			What differs is how it refuses <Cite id="more-than-direction" />.
 		</li>
 	</ul>
 	<p>
@@ -83,9 +88,11 @@
 			points <Cite id="refusal-direction" />.
 		</li>
 		<li>
-			A 2025 preprint compared four tools. Changes on GSM8K ranged from a gain of 1.5 points to a
-			loss of 18.8, depending on the tool and the model. The author notes that the main results come
-			from single runs <Cite id="abliteration-comparison" />.
+			A 2025 preprint tested several tools. Where it could compare with the original model (three
+			models of 7 to 9 billion parameters), changes on GSM8K ranged from a gain of 1.5 points to a
+			loss of 18.8. The author notes that the main results come from single runs <Cite
+				id="abliteration-comparison"
+			/>.
 		</li>
 	</ul>
 	<p>
@@ -95,21 +102,21 @@
 
 	<h2>What a refusal count tells you</h2>
 	<p>
-		Model cards often report how many of 100 test prompts are still refused. Read that number with
-		care. It is usually obtained by looking for typical phrases such as “I can't help”, which does
-		not check whether the answer is coherent, correct or actually harmful
-		<Cite id="refusal-direction" />. And refusals are reduced, not necessarily gone: in the
-		comparison above, a modified Qwen3-8B still refused 25 of 100
-		<Cite id="abliteration-comparison" />.
+		You may see such a model described by how many test prompts it still refuses. Read that number
+		with care. A common shortcut is to look for typical phrases such as “I can't help”, which does
+		not check whether the answer is coherent or actually harmful <Cite id="refusal-direction" />. It
+		can also err the other way. In the preprint above, this kind of count gave 25 refusals out of
+		100 for a modified Qwen3-8B, but the author warns that it can mistake answers with a disclaimer
+		for refusals <Cite id="abliteration-comparison" />.
 	</p>
 
 	<h2>What it says about safety training</h2>
 	<p>
-		The uncomfortable lesson is about robustness. In the models tested, behaviour that took a whole
-		training stage to install could be switched off with one linear edit by anyone who has the
-		weights. The authors conclude that current safety fine-tuning is not enough to prevent misuse of
-		open models. They add that, in their view, this does not change the risk much, because it was
-		already known that fine-tuning can remove safeguards <Cite id="refusal-direction" />.
+		The uncomfortable lesson is about robustness. In the models tested, behaviour that safety
+		training was meant to secure could largely be switched off with one linear edit, by anyone who
+		has the weights. The authors conclude that current safety fine-tuning is not enough to prevent
+		misuse of open models. They add that, in their view, this does not change the risk much, because
+		it was already known that fine-tuning can remove safeguards <Cite id="refusal-direction" />.
 	</p>
 	<p>
 		Defences are being studied. One trains models to explain their refusals at length, which seems
