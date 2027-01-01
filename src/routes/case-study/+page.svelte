@@ -19,15 +19,15 @@
 	</p>
 	<p>
 		So the tree is a set of declarations. It is very useful, and it can be incomplete or coarse.
-		Switch between the two views above: the nodes are the same, but the story changes in three
-		places.
+		Switch between the two views above to compare the Hub's labels with what the documents say.
+		Three differences are worth a closer look.
 	</p>
 
 	<h2>Three things the labels hide</h2>
 	<h3>A missing parent</h3>
 	<p>
-		DeepSeek-R1-0528-Qwen3-8B declares no parent. In the Hub's view it stands alone. Its card,
-		however, says in plain text that it was made by post-training Qwen3-8B-Base on the
+		DeepSeek-R1-0528-Qwen3-8B declares no parent. In the Hub's view it starts a family of its own.
+		Its card, however, says in plain text that it was made by post-training Qwen3-8B-Base on the
 		chain-of-thought of a much larger model <Cite id="r1-0528-qwen3-8b" />. No label means “not
 		declared”, not “made from scratch”.
 	</p>
@@ -36,8 +36,8 @@
 		Qwen3-8B, a safety classifier and an abliterated model carry the same label. The first was
 		distilled from larger models <Cite id="qwen3" />, the second trained with SFT on labelled
 		examples
-		<Cite id="qwen3guard" />, and the third, according to its card, had its weights edited without
-		any training. Three different chapters of this site, one word on the Hub.
+		<Cite id="qwen3guard" />, and the third, according to its card, had its weights edited to remove
+		a refusal direction. Three different chapters of this site, one word on the Hub.
 	</p>
 	<h3>A merge with a training run inside</h3>
 	<p>
@@ -49,8 +49,8 @@
 
 	<h2>Licences and numbers</h2>
 	<p>
-		A licence is not passed on automatically in the metadata. The Qwen models here are under Apache
-		2.0, the DeepSeek model declares MIT, and mergekit-105 declares nothing at all
+		A derived model may declare a different licence from its parents, or none. The Qwen models here
+		are under Apache 2.0, the DeepSeek model declares MIT, and mergekit-105 declares nothing at all
 		<Cite id="mergekit-105-card" />. If you plan to use a model, read the terms of its parents too.
 	</p>
 	<p>

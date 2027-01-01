@@ -17,7 +17,7 @@ export interface FamilyNode {
 	card?: string;
 	/** Relation to its parents as the Hub shows it; null = no parent declared. */
 	hub: string | null;
-	/** The operation according to the documents. */
+	/** Declared parents that are not drawn as nodes. */ hubExtra?: string; /** The operation according to the documents. */
 	docs: string;
 	color: string;
 	/** Chapter that explains the operation. */
@@ -150,7 +150,7 @@ export const family: FamilyNode[] = [
 		parents: [{ from: 'chat', in: 'both' }],
 		licence: 'Apache 2.0',
 		known:
-			'A safety classifier. The Qwen3Guard series was trained with SFT on 1.19 million prompts and responses labelled for safety.',
+			'A safety classifier. The Qwen3Guard-Gen models were trained with SFT. The dataset has 1.19 million prompts and responses labelled for safety.',
 		unknown: 'The settings used for this particular size (we did not find them).',
 		cites: ['qwen3guard'],
 		x: 50,
@@ -166,7 +166,7 @@ export const family: FamilyNode[] = [
 		parents: [{ from: 'chat', in: 'both' }],
 		licence: 'Apache 2.0',
 		known:
-			'A community model, which we do not name or link. Its card describes the weight edit of chapter 8 and calls the result experimental. The Hub nevertheless files it under “finetune”.',
+			'A community model, which we do not name or link. Its card describes a variant of the weight edit of chapter 8 and calls the result experimental. The Hub nevertheless files it under “finetune”.',
 		unknown: 'The prompts and settings used, and what the edit cost in other abilities.',
 		cites: [],
 		x: 70,
@@ -177,6 +177,7 @@ export const family: FamilyNode[] = [
 		name: 'mergekit-105',
 		card: 'mergekit-105-card',
 		hub: 'merge',
+		hubExtra: ', plus qwen3-8b-code-reasoning (not drawn here)',
 		docs: 'merge of fine-tuned models',
 		color: 'var(--c-ref)',
 		chapter: 'merging',

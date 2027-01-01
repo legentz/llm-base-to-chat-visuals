@@ -88,7 +88,7 @@
 				<dt>On the Hub</dt>
 				<dd>
 					{#if node.hub}
-						“{node.hub}” of {parentNames}
+						“{node.hub}” of {parentNames}{node.hubExtra ?? ''}
 					{:else if node.id === 'base'}
 						no parent: this is where the family starts
 					{:else}
@@ -117,8 +117,8 @@
 		</dl>
 	</div>
 	<p class="illustrative">
-		Nine real repositories, chosen to cover the chapters of this site. The family has many more.
-		Metadata and cards were read on 1 January 2027 and may have changed since.
+		Nine real repositories, chosen to illustrate several chapters of this site. The family has many
+		more. Metadata and cards were read on 1 January 2027 and may have changed since.
 	</p>
 </div>
 
