@@ -547,6 +547,7 @@ export const references: Reference[] = [
 		title:
 			'Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?',
 		url: 'https://arxiv.org/abs/2504.13837',
+		venue: 'NeurIPS 2025',
 		cite: 'Yue et al., 2025'
 	},
 	{
@@ -573,6 +574,7 @@ export const references: Reference[] = [
 		title:
 			'Reasoning or Memorization? Unreliable Results of Reinforcement Learning Due to Data Contamination',
 		url: 'https://arxiv.org/abs/2507.10532',
+		venue: 'AAAI 2026',
 		cite: 'Wu et al., 2025'
 	}
 ];

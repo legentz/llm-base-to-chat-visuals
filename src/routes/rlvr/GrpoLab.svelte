@@ -87,8 +87,9 @@
 						Every reward in this group is the same, so every advantage is 0 and this step teaches
 						nothing.
 					{:else}
-						Answers above the group average (A &gt; 0) become more likely, those below it less
-						likely. Fewer correct answers in the group mean a bigger push for each of them.
+						Answers above the group average (A &gt; 0) are pushed up, those below it down.
+						Probabilities must add up to 1, so a rewarded answer can still lose ground to another
+						that was sampled and rewarded more often.
 					{/if}
 				</p>
 				<p class="eyebrow">Probability over training</p>
