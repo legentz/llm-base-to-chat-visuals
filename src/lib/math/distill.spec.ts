@@ -54,7 +54,11 @@ describe('direction of the KL', () => {
 		p.reduce((a, x, i) => a + (GRID[i] >= lo && GRID[i] <= hi ? x : 0), 0);
 	it('forward KL matches the mean and spread and puts mass between the peaks', () => {
 		const end = fitGaussian(teacher, 'forward', 1, 300).at(-1)!;
-		expect(end.mu).toBeCloseTo(0.6 * -2.5 + 0.4 * 2.5, 1);
+		// Optimum of forward KL in an exponential family: the student's mean and variance, measured on
+		// the (finite) grid, equal the teacher's. The parameter mu itself is shifted by the truncation.
+		const onGrid = gaussianOnGrid(end.mu, end.sigma);
+		const moment = (p: number[], k: number) => p.reduce((a, v, i) => a + v * GRID[i] ** k, 0);
+		for (const k of [1, 2]) expect(moment(onGrid, k)).toBeCloseTo(moment(teacher, k), 2);
 		expect(end.sigma).toBeGreaterThan(1.8);
 		const s = gaussianOnGrid(end.mu, end.sigma);
 		expect(mass(s, -0.8, 0.8)).toBeGreaterThan(4 * mass(teacher, -0.8, 0.8));
@@ -110,9 +114,11 @@ describe('chapter 7 showcase', () => {
 	});
 	it('reverse KL picks a side depending on the start; forward KL covers both from any start', () => {
 		const t = twoPeaks(0.6);
+		const ends = [-1, 1].map((m) => fitGaussian(t, 'forward', m, 300).at(-1)!.mu);
+		expect(ends[0]).toBeCloseTo(ends[1], 2);
 		for (const mu0 of [-1, 1]) {
-			const f = fitGaussian(t, 'forward', mu0, 200).at(-1)!;
-			const r = fitGaussian(t, 'reverse', mu0, 200).at(-1)!;
+			const f = fitGaussian(t, 'forward', mu0, 300).at(-1)!;
+			const r = fitGaussian(t, 'reverse', mu0, 300).at(-1)!;
 			expect(f.sigma).toBeGreaterThan(1.8);
 			expect(r.mu).toBeCloseTo(2.5 * mu0, 1);
 		}

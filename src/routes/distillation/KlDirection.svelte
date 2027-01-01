@@ -9,7 +9,7 @@
 		type Direction
 	} from '#lib/math/distill.js';
 
-	const STEPS = 200;
+	const STEPS = 300;
 	const teacher = twoPeaks(0.6);
 	let dir: Direction = $state('forward');
 	let mu0 = $state(1);
@@ -58,7 +58,7 @@
 			<button class="btn" aria-pressed={mu0 === 1} onclick={() => (mu0 = 1)}>Start right</button>
 		</div>
 	</div>
-	<StepControls bind:step max={STEPS} interval={35} label="Step" />
+	<StepControls bind:step max={STEPS} interval={25} label="Step" />
 	<svg
 		viewBox={`0 0 ${W} ${H}`}
 		class="plot"
