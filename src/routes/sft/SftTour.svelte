@@ -157,7 +157,7 @@
 			<p>
 				We want an assistant, not something that writes our questions for us. So <strong
 					>only the assistant's part is scored</strong
-				>: {nScored} tokens out of {tokens.length}, markers included.
+				>: {nScored} tokens out of {tokens.length}, from the empty think pair to the closing marker.
 			</p>
 			<p>
 				The grey part is still read, or the reply would make no sense. It just earns no marks. That

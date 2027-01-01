@@ -125,7 +125,7 @@
 		<ul class="key-list" class:hide={!coloured}>
 			<li><span class="sw" style:--kc="var(--c-rejected)"></span>harmful request</li>
 			<li><span class="sw" style:--kc="var(--c-base)"></span>harmless request</li>
-			<li class="fade" class:on={refusing}>filled = refused</li>
+			<li class="fade" class:on={refusing}>filled = refusal more likely than not</li>
 		</ul>
 	</div>
 	<div class="side">

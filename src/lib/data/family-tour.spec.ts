@@ -23,6 +23,18 @@ describe('guided tour of the case study: what the text says is what the data say
 		expect(n.parents.map((p) => p.from)).toEqual(['base', 'chat']);
 		expect(n.known).toContain('784 million tokens');
 	});
+	it('each derived model belongs to the chapter the text names', () => {
+		const chapter = Object.fromEntries(family.map((n) => [n.id, n.chapter]));
+		expect(chapter).toMatchObject({
+			lora: 'lora',
+			guard: 'sft',
+			abliterated: 'abliteration',
+			cantonese: 'merging',
+			mergekit: 'merging',
+			deepseek: 'distillation'
+		});
+		expect(nodeById.get('gguf')!.hub).toBe('quantized');
+	});
 	it('nine models, and every id in focus exists', () => {
 		expect(family).toHaveLength(9);
 		for (const ids of Object.values(focus))

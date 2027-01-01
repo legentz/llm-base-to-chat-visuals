@@ -17,7 +17,7 @@
 		{ id: 'sum', title: 'Or add both changes' },
 		{ id: 'clash', title: 'When they disagree' },
 		{ id: 'ties', title: 'Pick a winner' },
-		{ id: 'loop', title: 'Free to make, not to trust' }
+		{ id: 'loop', title: 'Easy to make, so measure' }
 	] as const;
 	type Id = (typeof steps)[number]['id'];
 
@@ -172,14 +172,15 @@
 			{@render replay()}
 		{:else}
 			<p>
-				Merging is <strong>arithmetic on weights</strong>: no data, no training run. It needs models
-				with the same shape and, in practice, the same ancestor.
+				Merging is <strong>arithmetic on weights</strong>, with no training run. How strongly to add
+				each change is usually chosen on examples kept aside <Cite id="task-arithmetic" />. The
+				models need the same shape and, in practice, the same ancestor.
 			</p>
 			<p>
-				What comes out is not guaranteed. In the TIES paper that method usually beat averaging; in
-				this toy it sacrifices a skill. So <strong>measure every merge</strong>.
+				TIES usually beat averaging in its paper <Cite id="ties" at="Table 1" />; in this toy it
+				sacrifices a skill. <strong>Measure every merge.</strong>
 			</p>
-			<p>In the lab, try more disputed weights and a fourth method.</p>
+			<p>The lab has more disputes and a fourth method.</p>
 			<div class="actions"><button class="btn nudge" onclick={onlab}>Open the lab</button></div>
 		{/if}
 	{/snippet}
@@ -189,7 +190,9 @@
 		<WeightRows {rows} clash={index >= 4} />
 		<ul class="key-list">
 			<li>bar up = weight raised, bar down = lowered</li>
-			<li>0% = no better than the base, below 0% = worse</li>
+			<li>
+				100% = all of the base model's error on that skill is gone, 0% = as the base, below = worse
+			</li>
 			<li class="shade" class:on={index >= 4}>
 				<span class="sw" style:--kc="color-mix(in srgb, var(--c-rejected) 30%, transparent)"
 				></span>disputed weights
@@ -197,7 +200,7 @@
 		</ul>
 		<p class="illustrative">
 			An invented toy: two skills and {N} weights, computed live. Real models have billions of weights,
-			and nobody knows in advance which ones a skill needs.
+			and it is hard to tell which ones a skill needs.
 		</p>
 	{/snippet}
 </GuidedTour>

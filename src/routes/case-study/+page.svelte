@@ -52,9 +52,9 @@
 	<h3 id="a-merge-with-a-training-run-inside">A merge with a training run inside</h3>
 	<p>
 		The Cantonese model is filed as a merge of Qwen3-8B-Base and Qwen3-8B. Averaging those two would
-		not teach anyone Cantonese. The important step came before: the base was pretrained further on
-		784 million tokens of Cantonese and Hong Kong text, and that intermediate model is not among the
-		declared parents <Cite id="cantonese-chat-vector" />.
+		add nothing new about Cantonese or Hong Kong. The important step came before: the base was
+		pretrained further on 784 million tokens of Cantonese and Hong Kong text, and that intermediate
+		model is not among the declared parents <Cite id="cantonese-chat-vector" />.
 	</p>
 
 	<h2 id="licences-and-numbers">Licences and numbers</h2>

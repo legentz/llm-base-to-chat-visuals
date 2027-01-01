@@ -3,6 +3,7 @@
 	import ChapterShell from '#lib/components/ChapterShell.svelte';
 	import Cite from '#lib/components/Cite.svelte';
 	import Fold from '#lib/components/Fold.svelte';
+	import LabFold from '#lib/components/LabFold.svelte';
 	import PairLoss from '#lib/components/PairLoss.svelte';
 	import Tex from '#lib/components/Tex.svelte';
 	import ClipDemo from './ClipDemo.svelte';
@@ -10,26 +11,18 @@
 	import RlhfLab from './RlhfLab.svelte';
 	import RlhfTour from './RlhfTour.svelte';
 
-	let lab: HTMLDetailsElement;
-	function openLab() {
-		lab.open = true;
-		lab.scrollIntoView({ block: 'start' });
-		lab.querySelector('summary')?.focus({ preventScroll: true });
-	}
+	let lab: LabFold;
 </script>
 
 <ChapterShell slug="rlhf">
 	{#snippet hero()}
-		<RlhfTour onlab={openLab} />
-		<details class="lab-fold card" id="lab" bind:this={lab}>
-			<summary>
-				<strong>The lab</strong>
-				<span
-					>Change what the judge has seen, tighten the leash, and run the training yourself.</span
-				>
-			</summary>
+		<RlhfTour onlab={() => lab.open()} />
+		<LabFold
+			bind:this={lab}
+			hint="Change what the judge has seen, tighten the leash, and run the training yourself."
+		>
 			<RlhfLab />
-		</details>
+		</LabFold>
 	{/snippet}
 
 	<h2 id="why-learn-from-comparisons">Why learn from comparisons?</h2>
@@ -393,24 +386,6 @@
 </ChapterShell>
 
 <style>
-	.lab-fold {
-		margin-top: 18px;
-		scroll-margin-top: 72px;
-	}
-	.lab-fold > summary {
-		padding: 14px 18px;
-		cursor: pointer;
-	}
-	.lab-fold > summary span {
-		margin-left: 6px;
-		color: var(--ink-2);
-	}
-	.lab-fold[open] {
-		padding: 0 14px 14px;
-	}
-	.lab-fold[open] > summary {
-		padding: 14px 4px;
-	}
 	table {
 		width: 100%;
 		border-collapse: collapse;

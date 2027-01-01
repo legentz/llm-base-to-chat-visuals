@@ -13,7 +13,7 @@
 		{ id: 'chat', title: 'Its chat sibling' },
 		{ id: 'crowd', title: 'Then everyone joins in' },
 		{ id: 'label', title: 'One word, three stories' },
-		{ id: 'missing', title: 'A parent nobody declared' },
+		{ id: 'missing', title: 'A parent missing from the label' },
 		{ id: 'merge', title: 'Training hidden in a merge' },
 		{ id: 'loop', title: 'Now you can read the label' }
 	] as const;
@@ -62,9 +62,8 @@
 			<p>That is distillation, chapter 7: first the teacher's texts, then its probabilities.</p>
 		{:else if step === 'crowd'}
 			<p>
-				The weights are public, so others build on them. Here are nine models out of many more, and <strong
-					>you have met almost every operation</strong
-				>.
+				The weights are public, so anyone can build on them. Its makers did too. Here are nine
+				models out of many more, and <strong>you have met almost every operation</strong>.
 			</p>
 			<p>
 				An adapter (chapter 3), a safety classifier (2), an abliterated version (8), two merges (9),
@@ -77,14 +76,17 @@
 				>. Watch what their documents say instead.
 			</p>
 			<p>
-				One learned from larger models, one was trained on labelled examples, one had its weights
-				edited. Three chapters, one word.
+				One learned from larger models <Cite id="qwen3" />, one was trained on labelled examples <Cite
+					id="qwen3guard"
+				/>. The third, by its own card, had its weights edited. Three chapters, one word.
 			</p>
 			{@render views()}
 		{:else if step === 'missing'}
 			<p>
-				This model shows no parent, as if it came from nowhere. Its own card says that it was made
-				from Qwen3-8B-Base, with text by a much larger model <Cite id="r1-0528-qwen3-8b" />.
+				DeepSeek-R1-0528-Qwen3-8B shows no parent, as if it came from nowhere. Its own card says
+				that it was made from Qwen3-8B-Base, with text by a much larger model <Cite
+					id="r1-0528-qwen3-8b"
+				/>.
 			</p>
 			<p>
 				The tree is made of declarations. <strong>No label means “not declared”</strong>, not “made
@@ -93,12 +95,12 @@
 			{@render views()}
 		{:else if step === 'merge'}
 			<p>
-				Filed as a merge of two models, neither of them specialised in Cantonese. So where did its
-				Cantonese come from?
+				This model for Cantonese is filed as a merge of two others. That sounds like a simple mix.
 			</p>
 			<p>
-				From a step the label leaves out: <strong>the base was first trained further</strong> on 784
-				million tokens of Cantonese and Hong Kong text <Cite id="cantonese-chat-vector" />.
+				The label leaves out a step: <strong>the base was first trained further</strong>, on 784
+				million tokens of Cantonese and Hong Kong text <Cite id="cantonese-chat-vector" />. By the
+				authors' own test, the gain was mostly in knowledge of the culture.
 			</p>
 			{@render views()}
 		{:else}

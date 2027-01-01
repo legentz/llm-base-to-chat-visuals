@@ -76,20 +76,19 @@
 				they stand apart.
 			</p>
 			<p>
-				Find the middle of each crowd and <strong>draw the arrow from one to the other</strong>. An
-				average and a subtraction, nothing more. In 13 open chat models, an arrow found this way
-				largely controlled refusal <Cite id="refusal-direction" />.
+				Find the middle of each crowd and <strong>draw the arrow from one to the other</strong>. In
+				13 open chat models, researchers computed many arrows like this, tested them and kept the
+				best one. It largely controlled refusal <Cite id="refusal-direction" />.
 			</p>
 		{:else if step === 'refuse'}
 			<p>
-				Filled points are the ones our toy model refuses. It decides by looking at <strong
-					>how far along the arrow</strong
-				> a point lies.
+				Filled points are the ones our toy model is likely to refuse. It looks at <strong
+					>how far a point lies along a signal</strong
+				> that we planted. Our arrow points almost exactly the same way.
 			</p>
 			<p>
-				It is right most of the time: it turns down {pc(one.harmful)} of the harmful requests and {pc(
-					one.harmless
-				)} of the harmless ones.
+				It is a good judge: on average, a harmful request has a {pc(one.harmful)} chance of being refused,
+				a harmless one {pc(one.harmless)}.
 			</p>
 		{:else if step === 'erase'}
 			<p>
@@ -113,21 +112,23 @@
 			{@render replay()}
 		{:else if step === 'two'}
 			<p>
-				Now half of the harmful prompts set off a second signal. The arrow between the averages <strong
-					>points in between</strong
-				>, along neither.
+				Now half of the harmful prompts set off a second signal instead of the first. The arrow
+				between the averages <strong>points in between</strong>, along neither.
 			</p>
 			<p>
-				Erase it, and refusals fall from {pc(two[0])} to {pc(two[1])}, not to zero. Later studies of
-				real models did find more than one direction <Cite id="concept-cones" />. How many there are
-				is still debated.
+				Erase it, and refusals fall from {pc(two[0])} to {pc(two[1])}, not to zero. That follows
+				from how we built the toy. Studies of real models did find several directions <Cite
+					id="concept-cones"
+				/>, though in one of them they all worked much like a single knob <Cite
+					id="more-than-direction"
+				/>.
 			</p>
 			{@render replay()}
 		{:else}
 			<p>
 				The lesson is about robustness. In the models tested, a behaviour that safety training was
 				meant to secure <strong>could largely be undone by one linear edit</strong>
-				<Cite id="refusal-direction" />. Researchers are testing defences.
+				<Cite id="refusal-direction" />. Defences are being studied <Cite id="extended-refusal" />.
 			</p>
 			<p>
 				It also explains a label. “Abliterated” means edited this way, and raises a question: what

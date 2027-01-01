@@ -213,8 +213,8 @@
 		{:else}
 			<p>
 				Here the base model had the knowledge. What it lacked was the behaviour: see a question as a
-				question, answer it, stop. How far this holds in general is debated <Cite id="urial" />;
-				chapter 2 returns to it.
+				question, answer it, stop. One study found much the same more widely <Cite id="urial" />,
+				later recipes complicate the picture <Cite id="tulu3" />; chapter 2 returns to it.
 			</p>
 			<p>
 				Later chapters add the rest: which of two good answers people prefer, and how to get better

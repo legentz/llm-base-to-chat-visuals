@@ -42,7 +42,8 @@
 	<p>
 		The direction comes from a comparison. Take the average activation over a set of harmful prompts
 		and over a set of harmless ones, subtract, and scale to length one. What is left is a pure
-		direction: an arrow that points from “harmless” to “harmful”.
+		direction: an arrow that points from “harmless” to “harmful”. The authors computed many such
+		directions and kept the one that worked best in a test <Cite id="refusal-direction" />.
 	</p>
 	<Fold>
 		<Tex

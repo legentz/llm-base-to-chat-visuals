@@ -44,7 +44,7 @@
 	<div class="card">
 		<div class="lab-controls">
 			<Slider
-				label="Component removed along r̂"
+				label="Component removed along the arrow"
 				bind:value={strength}
 				min={0}
 				max={1}
@@ -109,9 +109,9 @@
 						class="dir"
 						marker-end="url(#abl-arrow)"
 					/>
-					<text x={x(3.5)} y={y(0) + 16} class="dirlabel">r̂</text>
+					<text x={x(3.5)} y={y(0) + 16} class="dirlabel">the arrow</text>
 					<text x={(m.l + W - m.r) / 2} y={H - 10} class="axis" text-anchor="middle"
-						>component along r̂</text
+						>component along the arrow</text
 					>
 					<text
 						x="14"
@@ -145,15 +145,15 @@
 				<p class="lab-note">
 					How to read them. Refusal: the toy model's probability of refusing, averaged over the 60
 					prompts of each kind. Signal: how much of the random spread along the direction the other
-					skill reads is left, computed from the angle between that direction and r̂. It starts at
-					100%, ignores the gap between the two groups of prompts, and is not an accuracy.
+					skill reads is left, computed from the angle between that direction and the arrow. It
+					starts at 100%, ignores the gap between the two groups of prompts, and is not an accuracy.
 				</p>
 				<p class="lab-note">
 					{#if strength < 0.3}
-						The two groups of prompts sit apart. r̂ points from the average harmless prompt to the
-						average harmful one. Move the slider to flatten every point along it.
+						The two groups of prompts sit apart. The arrow points from the average harmless prompt
+						to the average harmful one. Move the slider to flatten every point along it.
 					{:else if strength < 1}
-						Every prompt loses part of its component along r̂, harmless ones included.
+						Every prompt loses part of its component along the arrow, harmless ones included.
 					{:else if twoDirs}
 						<strong>Some refusals survive.</strong> Half of the harmful prompts trigger refusal mainly
 						through a second direction. Averaging mixes the two, so removing one line cannot remove both

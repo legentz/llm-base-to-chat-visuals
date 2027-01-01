@@ -9,6 +9,9 @@ describe('guided tour of abliteration: what the text says is what the toy does',
 		expect(pc(refused.harmful)).toBe(98);
 		expect(pc(refused.harmless)).toBe(2);
 	});
+	it('the arrow points almost exactly along the planted signal the toy decides by', () => {
+		expect(mapAt(0, 0).signals[0].a).toBeGreaterThan(0.99);
+	});
 	it('the arrow runs along the map: the two averages differ in nothing else', () => {
 		const { means } = mapAt(0, 0);
 		expect(means.harmful.a - means.harmless.a).toBeGreaterThan(5);
