@@ -46,8 +46,9 @@
 		Each term is the log-probability of a whole answer, the sum over its tokens. There is nothing to
 		sample and no separate reward model: a batch of pairs, one policy being trained, and the
 		log-probabilities of a frozen reference, normally the SFT model. Those can even be computed once
-		and cached, as Tülu 3 did, so the reference need not stay in memory <Cite id="tulu3" />. The
-		curve is the one from the last chapter, with a new quantity on the horizontal axis:
+		and cached, as Tülu 3 did for its 70B model, so the reference need not stay in memory <Cite
+			id="tulu3"
+		/>. The curve is the one from the last chapter, with a new quantity on the horizontal axis:
 	</p>
 	<PairLoss
 		deltaLabel="β · (log-ratio of chosen − log-ratio of rejected)"
@@ -61,9 +62,10 @@
 	</p>
 	<p>
 		<Tex expr={String.raw`\beta`} /> plays the same role as in RLHF: a <strong>larger</strong> value
-		keeps the policy <strong>closer</strong> to the reference. In the demo, switch
-		<Tex expr={String.raw`\beta`} /> and watch the KL: the loss ends at the same value, but with a small
-		<Tex expr={String.raw`\beta`} /> the policy has to travel much further to get there. The paper used
+		keeps the policy <strong>closer</strong> to the reference. In the demo, where step sizes are
+		adjusted so that every
+		<Tex expr={String.raw`\beta`} /> reaches the same loss, watch the KL: with a small
+		<Tex expr={String.raw`\beta`} /> the policy has to move much further to get there. The paper used
 		<Tex expr={String.raw`\beta = 0.1`} /> by default and 0.5 for summarisation, with a learning rate
 		of 1e-6 <Cite id="dpo" />. Hugging Face TRL's <code>DPOTrainer</code> has the same defaults, 0.1
 		and 1e-6 <Cite id="trl-dpo" />.
@@ -90,9 +92,10 @@
 		This can matter in practice. In one experiment the authors used DPO to make Llama-3-8B-Instruct
 		refuse more unsafe prompts, with both candidates sampled from the model itself, and its refusal
 		rate <em>fell</em> from 74.4% to 33.4%. They trace the effect to pairs whose two answers have
-		similar internal representations. Filtering those pairs out, or adding an SFT term, prevented
-		the drop <Cite id="razin-displacement" />. The advice for anyone running DPO is simple: log the
-		probability of the chosen answers too, not only the margin.
+		similar internal representations. Training only on the 5% of pairs whose answers were least
+		similar prevented the drop. Adding an SFT term helped too <Cite id="razin-displacement" />. The
+		advice for anyone running DPO is simple: log the probability of the chosen answers too, not only
+		the margin.
 	</p>
 
 	<h2>Length creeps in again</h2>
@@ -101,11 +104,12 @@
 		not remove the problem. In a study with Pythia-2.8B, DPO without extra regularisation produced
 		answers about twice as long as those in its training data, although that data only slightly
 		favoured longer answers <Cite id="dpo-length" />. Tülu 3 divides each log-ratio by the length of
-		its answer before comparing them, to reduce the length bias <Cite id="tulu3" />:
+		its answer before comparing them. The authors expected this to reduce the length bias, and kept
+		it because it scored best in their tests <Cite id="tulu3" />:
 	</p>
 	<Tex
 		display
-		expr={String.raw`\log \sigma\!\left( \frac{\beta}{|y_w|} \log \frac{\pi_\theta(y_w \mid x)}{\pi_\text{ref}(y_w \mid x)} - \frac{\beta}{|y_l|} \log \frac{\pi_\theta(y_l \mid x)}{\pi_\text{ref}(y_l \mid x)} \right)`}
+		expr={String.raw`-\log \sigma\!\left( \frac{\beta}{|y_w|} \log \frac{\pi_\theta(y_w \mid x)}{\pi_\text{ref}(y_w \mid x)} - \frac{\beta}{|y_l|} \log \frac{\pi_\theta(y_l \mid x)}{\pi_\text{ref}(y_l \mid x)} \right)`}
 	/>
 	<p>
 		Per-token averages are far smaller than sums, so the numbers are on another scale: Tülu 3 and
@@ -143,10 +147,11 @@
 	</table>
 	<LossShapes />
 	<p>
-		IPO answers a specific worry: when one answer always wins, the KL regularisation in DPO-style
-		objectives becomes weaker and weaker <Cite id="ipo" />. Its paper supports this with theory and
-		small bandit problems, not with language models. Switch the demo to IPO to see the margin stop
-		at its target.
+		IPO answers a specific worry: the closer a preference is to always going one way, the less the
+		KL term in DPO-style objectives holds the policy back. If one answer always wins, the optimum
+		gives the other zero probability, whatever the regularisation strength <Cite id="ipo" />. Its
+		paper supports this with theory and small bandit problems, not with language models. Switch the
+		demo to IPO to see the margin stop at its target.
 	</p>
 
 	<h2>Is it better than PPO?</h2>
@@ -170,8 +175,8 @@
 	</ul>
 	<p>
 		The practical appeal of DPO is clear from the last point: it is a supervised-style training run
-		on a fixed dataset. The price is also clear. The data are fixed, so the policy never gets
-		feedback on what <em>it</em> would say now.
+		on a fixed dataset. The price is also clear. Within one run the data are fixed, so the policy
+		gets no feedback on what <em>it</em> would say now, unless you generate new pairs and train again.
 	</p>
 
 	<h2>How open recipes use it</h2>
@@ -197,10 +202,14 @@
 	</table>
 	<p>
 		The last two rows contain no human comparisons for reasoning: a strong model's answer is simply
-		preferred to a weak model's. The idea behind it is the <strong>delta learning hypothesis</strong
-		>. What teaches is the difference in quality within a pair, so even two mediocre answers can
-		improve a better model. In the supporting experiment an 8B model, trained on pairs from a 3B and
-		a 1.5B model, matched Tülu 3 on an 11-benchmark suite <Cite id="delta-learning" />.
+		preferred to a weak model's. Olmo 3 builds here on the <strong>delta learning hypothesis</strong
+		>
+		<Cite id="olmo3" />: the quality gap within a pair matters more than the quality of either
+		answer. Mediocre answers could then still improve a better model, as long as the chosen one is
+		not much worse than what that model already writes. In the supporting experiment an 8B model,
+		trained on pairs from a 3B and a 1.5B model, matched Tülu 3 on an 11-benchmark suite <Cite
+			id="delta-learning"
+		/>.
 	</p>
 
 	<h2>Where DPO stops</h2>
