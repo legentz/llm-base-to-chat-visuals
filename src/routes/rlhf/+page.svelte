@@ -86,8 +86,9 @@
 			expr={String.raw`\begin{aligned} P(y_w \succ y_l \mid x) &= \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \\[4pt] \mathcal{L}_\text{RM}(\phi) &= -\,\mathbb{E}_{(x,\,y_w,\,y_l)}\Big[\log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big)\Big] \end{aligned}`}
 		/>
 		<p>
-			Here r is the reward model's score, y<sub>w</sub> the preferred answer and y<sub>l</sub> the other
-			one. σ turns any number into a probability between 0 and 1.
+			Here x is the prompt, r the reward model's score, y<sub>w</sub> the preferred answer and y<sub
+				>l</sub
+			> the other one. σ turns any number into a probability between 0 and 1.
 		</p>
 	</Fold>
 	<p>
@@ -130,9 +131,8 @@
 		The model in training, called the <strong>policy</strong>, now generates responses, the reward
 		model scores them, and RL raises the probability of high-scoring responses. Left alone, that
 		would drift far from sensible text, so the objective pays a price for moving away from the SFT
-		model: reward, minus a penalty for drifting. InstructGPT's objective (its PPO-ptx variant) is <Cite
-			id="instructgpt"
-		/>:
+		model: reward, minus a penalty for drifting. The formula is InstructGPT's objective, in its
+		PPO-ptx variant <Cite id="instructgpt" />.
 	</p>
 	<Fold>
 		<Tex
@@ -141,12 +141,14 @@
 		/>
 		<p>
 			Here π<sub>θ</sub> is the policy in training, π<sub>ref</sub> the frozen SFT model, r the reward
-			model's score, β the strength of the leash and γ the weight of the pretraining part.
+			model's score, β the strength of the leash and γ the weight of the pretraining part. x is a prompt,
+			or a pretraining text in the last term. Averaged over the policy's answers, the log-ratio is the
+			KL divergence.
 		</p>
 	</Fold>
 	<p>
 		The penalty is the leash. Its strength is a number called β (beta), and the distance it measures
-		is the KL divergence between the model and its starting point. InstructGPT also mixes in some
+		is the KL divergence between the model and its starting point. InstructGPT also mixes in
 		ordinary pretraining, to limit regressions on public NLP benchmarks. It used a leash of 0.02 and
 		a pretraining weight of 27.8 <Cite id="instructgpt" />. These numbers only mean something
 		relative to the scale of the reward model's scores, which is why the toy's leashes look so
@@ -155,9 +157,11 @@
 
 	<h3 id="what-the-leash-allows">What the leash allows</h3>
 	<p>
-		Without the pretraining term, the best possible policy is known exactly: take the chances the
-		starting model gave to each answer, and multiply each one by a factor that grows with its
-		reward. The DPO paper writes it out <Cite id="dpo" />:
+		Without the pretraining term, the policy that scores best on this objective is known exactly:
+		take the chances the starting model gave to each answer, multiply each one by a factor that
+		grows with its reward, then rescale them so that they add up to 1. The DPO paper writes it out <Cite
+			id="dpo"
+		/>:
 	</p>
 	<Fold>
 		<Tex
@@ -195,6 +199,7 @@
 			counts only at the final position, T.
 		</p>
 	</Fold>
+	<p>In the strip, π is the model in training and π<sub>ref</sub> the frozen SFT model.</p>
 	<RewardStrip />
 	<p>
 		Computing the rewards takes a forward pass through the policy, one through the frozen reference
@@ -244,12 +249,12 @@
 		near 430, so it extrapolates the trend. Its favourite is H, the 430-token padded answer.
 	</p>
 	<p>
-		Now press play in step 3 with a loose leash (a small β). At first everything improves:
-		probability moves from the wrong answers to the correct ones. Then the policy finds H. The
-		reward model's score keeps rising, the labelers' utility peaks and falls well below where SFT
-		started, and mean length climbs from 68 tokens to around 400. The policy has moved to a region
-		where the reward model has no data and is wrong, and nothing in the training signal can tell.
-		This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law
+		Now press play in step 3 with a very loose leash (β = 0.1 or less). At first everything
+		improves: probability moves from the wrong answers to the correct ones. Then the policy finds H.
+		The reward model's score keeps rising, the labelers' utility peaks and falls well below where
+		SFT started, and mean length climbs from 68 tokens to around 400. The policy has moved to a
+		region where the reward model has no data and is wrong, and nothing in the training signal can
+		tell. This is <strong>reward model overoptimisation</strong>, an instance of Goodhart's law
 		<Cite id="rm-overoptimization" />. Raise β to around 0.5 to 0.75 and training settles near the
 		peak instead.
 	</p>
@@ -324,9 +329,10 @@
 	<h2 id="where-ppo-based-rlhf-stands-now">Where PPO-based RLHF stands now</h2>
 	<p>
 		The ideas of this chapter are everywhere in post-training, and learned reward models are still
-		used to score open-ended answers: the general RL stage of Qwen3 combines rule-based checks, an
-		LLM judge and a reward model trained on human preference data <Cite id="qwen3" />. What has been
-		losing ground in open recipes is the optimiser, PPO with a critic:
+		used to score open-ended answers: the general RL stage of Qwen3 combines rule-based checks, a
+		language model asked to grade answers, and a reward model trained on human preference data <Cite
+			id="qwen3"
+		/>. What has been losing ground in open recipes is the optimiser, PPO with a critic:
 	</p>
 	<ul>
 		<li>

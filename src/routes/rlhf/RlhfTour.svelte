@@ -6,6 +6,7 @@
 	import Fold from '#lib/components/Fold.svelte';
 	import GuidedTour from '#lib/components/GuidedTour.svelte';
 	import Slider from '#lib/components/Slider.svelte';
+	import { pct } from '#lib/format.js';
 	import { candidates, prompt } from '#lib/data/rlhf.js';
 	import {
 		COMPARISONS,
@@ -221,8 +222,10 @@
 				writes.
 			</p>
 			<p>
-				It starts by scoring everything the same. Round after round, it scores the winners above the
-				losers. Its real name is <strong>reward model</strong>
+				It starts by scoring everything the same. Round after round, it learns to score winners
+				above losers, as far as people's noisy choices allow. Its real name is <strong
+					>reward model</strong
+				>
 				<Cite id="instructgpt" />.
 			</p>
 			<p class="small">Training round {Math.round(round.current)} of {JUDGE_ROUNDS}</p>
@@ -259,7 +262,7 @@
 		{:else if step === 'push'}
 			<p>
 				The model answers, the judge scores, and <strong
-					>answers that score above average become more likely</strong
+					>answers that beat the model's current average become more likely</strong
 				>. Then again, and again. This is the reinforcement learning part.
 			</p>
 			<p>Watch the ribbons: the wrong answers dry up. The judge is happier, and so are people.</p>
@@ -291,8 +294,10 @@
 			</p>
 			{@render replay()}
 			<p class="small">
-				Language models show the same rise and fall when a larger reward model plays the part of the
-				people <Cite id="rm-overoptimization" />.
+				In one study, language models showed a similar rise and fall, with a larger reward model
+				playing the part of the people. Most still ended above their start <Cite
+					id="rm-overoptimization"
+				/>.
 			</p>
 			<Fold label="Show the calculation">
 				<p class="calc">
@@ -322,10 +327,10 @@
 				<p class="small">What answer H is really worth to the model now:</p>
 				<p class="calc">
 					{@render term('score', finalScores[H].toFixed(2))} −
-					{@render term('leash', String(leash.beta))} × log({@render term('now', pc(pi[H]))} / {@render term(
+					{@render term('leash', String(leash.beta))} × log({@render term('now', pct(pi[H]))} / {@render term(
 						'start',
-						pc(ref[H])
-					)}) =
+						pct(ref[H])
+					)}) ≈
 					<b>{sg(finalScores[H] - leash.beta * Math.log(pi[H] / ref[H]))}</b>
 				</p>
 			</Fold>
