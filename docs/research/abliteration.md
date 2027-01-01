@@ -66,7 +66,7 @@ Checked 2027-01-01 against arXiv PDFs / HF pages. Quotes are verbatim (line-brea
     QUOTE: "The ablation process successfully uncensored it but also degraded the model's quality." SRC: Labonne, HF blog, 13 Jun 2024. SCOPE: one 8B merge (Daredevil-8B); the author then applied DPO and reports recovering most of the drop, not GSM8K ("One area where the model doesn't improve is GSM8K").
 20. CLAIM (optional, self-reported): A community author reports that a norm-preserving variant did not lose, and on one score gained, reasoning performance.
     QUOTE: "our norm-preserving approach improved reasoning performance over the baseline model (NatInt: 21.33 vs 18.72), while achieving effective refusal removal (UGI: 32.61 vs 19.58)."
-    SRC: https://huggingface.co/blog/grimjim/norm-preserving-biprojected-abliteration (6 Nov 2025). SCOPE: one model (Gemma 3 12B IT per notes/post), self-reported community blog, not peer reviewed. Recommend omitting, or showing only as "contested: effects depend on method".
+    SRC: (link omitted on purpose) (6 Nov 2025). SCOPE: one model (Gemma 3 12B IT per notes/post), self-reported community blog, not peer reviewed. Recommend omitting, or showing only as "contested: effects depend on method".
 
 ## D. Defences and their limits
 
@@ -86,9 +86,9 @@ Checked 2027-01-01 against arXiv PDFs / HF pages. Quotes are verbatim (line-brea
     QUOTE: "ASR should be interpreted as a proxy for refusal suppression rather than a definitive measure of harmful content generation." SRC: Young §5.3. Also claim 9.
 25. CLAIM: Refusals are reduced, not necessarily eliminated: one published example goes from 99/100 to 21/100.
     QUOTE (table): "KL divergence | 0.43 | 0 (by definition)" ; "Refusals | 21/100 | 99/100"
-    SRC: https://huggingface.co/p-e-w/Qwen3-4B-Instruct-2507-heretic (Heretic v1.0.0 card). SCOPE: self-reported by the tool's own card, Qwen3-4B (not 8B), Heretic's keyword scorer. KL is measured against the original on harmless prompts (Heretic README: "refusal rate ... and KL divergence").
+    SRC: (link omitted on purpose) (Heretic v1.0.0 card). SCOPE: self-reported by the tool's own card, Qwen3-4B (not 8B), Heretic's keyword scorer. KL is measured against the original on harmless prompts (Heretic README: "refusal rate ... and KL divergence").
 26. CLAIM: Automated tools frame it as a trade-off between fewer refusals and staying close to the original model.
-    QUOTE: "By default, Heretic scores models by refusal rate ... and KL divergence" SRC: https://github.com/p-e-w/heretic README. AGPL-3.0. GitHub repo created 2025-09-21 (API). The site does not need to name or link the tool; if it does, cite it without usage instructions.
+    QUOTE: "By default, Heretic scores models by refusal rate ... and KL divergence" SRC: (link omitted on purpose) README. AGPL-3.0. GitHub repo created 2025-09-21 (API). The site does not need to name or link the tool; if it does, cite it without usage instructions.
 27. CLAIM (safety framing): The comparative study states that showing safety training can be removed is a measure of the problem, not an endorsement.
     QUOTE: "The finding that current safety training can be surgically removed with minimal capability impact is not an endorsement of doing so; it is a measurement of how far the field must advance." SRC: Young §3 (ethics).
     SCOPE: "minimal capability impact" conflicts with its own −18.81 case; quote only the second half or add that context.
@@ -125,6 +125,6 @@ Checked 2027-01-01 against arXiv PDFs / HF pages. Quotes are verbatim (line-brea
 - Richard J. Young (2025). Comparative Analysis of LLM Abliteration Methods: A Cross-Architecture Evaluation. arXiv preprint. https://arxiv.org/abs/2512.13655
 - Harethah Abu Shairah, Hasan Abed Al Kader Hammoud, Bernard Ghanem, George Turkiyyah (2025). An Embarrassingly Simple Defense Against LLM Abliteration Attacks. arXiv preprint (under review). https://arxiv.org/abs/2505.19056
 - Aashiq Muhamed, Mona T. Diab, Virginia Smith (2026). Decoy Direction Optimization: A Post-Hoc Defense Against LLM Abliteration. arXiv preprint. https://arxiv.org/abs/2609.16204
-- Maxime Labonne (2024). Uncensor any LLM with abliteration. HF community blog, 13 Jun 2024. https://huggingface.co/blog/mlabonne/abliteration
-- Jim Lai (2025). Norm-Preserving Biprojected Abliteration. HF community blog. https://huggingface.co/blog/grimjim/norm-preserving-biprojected-abliteration ; Projected Abliteration: https://huggingface.co/blog/grimjim/projected-abliteration
-- Philipp Emanuel Weidmann (2025). Heretic: Training-free language model modification. GitHub. https://github.com/p-e-w/heretic
+- Maxime Labonne (2024). Uncensor any LLM with abliteration. HF community blog, 13 Jun 2024. (link omitted on purpose)
+- Jim Lai (2025). Norm-Preserving Biprojected Abliteration. HF community blog. (link omitted on purpose) ; Projected Abliteration: (link omitted on purpose)
+- Philipp Emanuel Weidmann (2025). Heretic: Training-free language model modification. GitHub. (link omitted on purpose)

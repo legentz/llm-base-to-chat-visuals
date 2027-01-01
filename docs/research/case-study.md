@@ -42,11 +42,11 @@ Format: fields are exact API/card values.
 5. Qwen/Qwen3Guard-Gen-8B — DOMAIN/TASK FINE-TUNE (safety classifier). base_model [Qwen/Qwen3-8B]; relation finetune; apache-2.0; created 2025-09-23; dl 22,763.
    QUOTE: "built upon Qwen3 and trained on a dataset of 1.19 million prompts and responses labeled for safety" (card). "Generative Qwen3Guard is built upon the instruction-tuned Qwen3 foundation models (Yang et al., 2025a) and further trained through Supervised Fine-Tuning (SFT)" (arXiv 2510.14276 §3).
    Documented: SFT; label-distillation step with Qwen3-32B as teacher to clean annotations (§3.3). Unknown: weights of training data not verified as released; per-size hyperparameters not checked. The 1.19M is for the series.
-6. mlabonne/Qwen3-8B-abliterated — ABLITERATED (the only one to show). base_model [Qwen/Qwen3-8B]; API relation **finetune**; tag abliterated; apache-2.0; created 2025-04-29; dl 2,926.
+6. (name omitted on purpose) — ABLITERATED (the only one to show). base_model [Qwen/Qwen3-8B]; API relation **finetune**; tag abliterated; apache-2.0; created 2025-04-29; dl 2,926.
    QUOTE: "This is a research project to understand how refusals and latent fine-tuning work in LLMs." / "Note that this is fairly experimental, so it might not turn out as well as expected."
    Documented: direction from harmful vs harmless residual streams, weight orthogonalisation (general description on card). Unknown: datasets, layers, weight factors, measured acceptance rate, capability benchmarks (the card states a >90% goal, not a result). Teaching point: labelled "finetune" although the card describes a weight edit.
-7. bartowski/mlabonne_Qwen3-8B-abliterated-GGUF — QUANT OF AN EDIT (edges compose). base_model mlabonne/Qwen3-8B-abliterated; base_model_relation quantized (explicit); apache-2.0; created 2025-04-29; dl 102,002.
-   QUOTE: "Llamacpp imatrix Quantizations of Qwen3-8B-abliterated by mlabonne". Unknown: quality per quant for this model.
+7. (name omitted on purpose), a GGUF copy of no. 6 — QUANT OF AN EDIT (edges compose). base_model (name omitted on purpose); base_model_relation quantized (explicit); apache-2.0; created 2025-04-29; dl 102,002.
+   QUOTE: "Llamacpp imatrix Quantizations of […]". Unknown: quality per quant for this model.
    7b (optional, could be omitted to avoid listing a second abliterated-derived repo).
 8. hon9kon9ize/CantoneseLLM-v2.0-8B-Thinking-Chat-Vector-Merged — MERGE (+ continued pre-training; domain/language). base_model [Qwen/Qwen3-8B-Base, Qwen/Qwen3-8B]; base_model_relation merge (explicit); apache-2.0; created 2026-06-26; dl 50.
    QUOTE: "built from Qwen3-8B-Base by continual pre-training on 784M tokens of Cantonese and Hong Kong text, then adding the chat vector taken from Qwen3-8B" ; "Δ_chat = θ_instruct − θ_base # Qwen3-8B − Qwen3-8B-Base" ; "This is an intermediate checkpoint, released as a baseline."
@@ -63,14 +63,14 @@ Tree: Base → Qwen3-8B → {GGUF, LoRA, Guard, abliterated → GGUF}; Base + Qw
 
 - Qwen3-8B-FP8 (quantized; config fp8 e4m3; dl 50,806), -AWQ (671,596), unsloth GGUF (413,384), unsloth bnb-4bit (19,452; NF4 double quant per config): all base_model Qwen/Qwen3-8B, relation quantized.
 - huihui-ai/Huihui-Qwen3-8B-abliterated-v2: finetune of Qwen3-8B, tags abliterated/uncensored, card "crude, proof-of-concept implementation"; dl 18,965. Omit. mradermacher GGUF of it dl 148,183.
-- mradermacher/Qwen3-8B-abliterated-GGUF (33,467), warshanks AWQ (516; recipe.yaml AWQModifier W4A16): quantized of mlabonne.
-- braginpawel/qwen-3-8b-grpo: finetune of mlabonne; card only says Unsloth + TRL. Algorithm UNVERIFIABLE; repo name is not evidence. Omit.
+- Two more quantized copies of no. 6, GGUF (33,467) and AWQ (516; recipe.yaml AWQModifier W4A16): names omitted on purpose.
+- braginpawel/qwen-3-8b-grpo: finetune of no. 6; card only says Unsloth + TRL. Algorithm UNVERIFIABLE; repo name is not evidence. Omit.
 - don0ox1/Qwen3-8B-Roleplay-CN-v7: adapter, QLoRA, r16/alpha32, layers 0–15, 2,034 synthetic+own dialogues; created 2026-11-03, dl 48,527, card cross-promotes an "abliterated" 27B role-play model. Omit.
 - p-e-w/Qwen3-4B-Instruct-2507-heretic: no base_model (card prose names parent). Qwen/Qwen3-4B-Instruct-2507: no base_model tag either. Not in the 8B tree.
 
 ## E. Download counts — recommendation: DO NOT show them
 
-Snapshot 2027-01-01 (old note 2026-11-09): Qwen3-8B 4.19M (was 6.84M); AWQ 0.67M (1.62M); official GGUF 1.53M (0.83M); mlabonne 2.9k (1.5k); Huihui 19.0k (20k). Swings of about 2x in two months, and they count file requests (claim 3). The note's "usage drops away from the root" is false: mradermacher's GGUF of Huihui (148k) has far more than its parent (19k); bartowski's GGUF (102k) far more than mlabonne (2.9k). If shown, date-stamp and label "file requests, last month".
+Snapshot 2027-01-01 (old note 2026-11-09): Qwen3-8B 4.19M (was 6.84M); AWQ 0.67M (1.62M); official GGUF 1.53M (0.83M); no. 6 2.9k (1.5k); Huihui 19.0k (20k). Swings of about 2x in two months, and they count file requests (claim 3). The note's "usage drops away from the root" is false: mradermacher's GGUF of Huihui (148k) has far more than its parent (19k); bartowski's GGUF (102k) far more than no. 6 (2.9k). If shown, date-stamp and label "file requests, last month".
 
 ## Corrections to docs/research/case-study.md
 
