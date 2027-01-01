@@ -59,7 +59,7 @@
 	</p>
 
 	<h2>How to read a model card</h2>
-	<p>After ten chapters you have the questions to ask. Most cards answer only some of them.</p>
+	<p>After ten chapters you have the questions to ask. Many cards answer only some of them.</p>
 	<ol>
 		<li>
 			Is it a <a href={chapterHref('base-vs-instruct')}>base or a chat model</a>? Look for the chat
