@@ -71,18 +71,19 @@
 		Practice has moved in several directions since. DAPO averages the loss over all tokens, drops
 		the KL term, and allows larger upward changes of the probability ratio than downward ones
 		<Cite id="dapo" />. Olmo 3 also drops the KL term and the standard deviation
-		<Cite id="olmo3" />. Hugging Face TRL's <code>GRPOTrainer</code> currently defaults to the DAPO
-		loss with no KL, but still divides by the standard deviation <Cite id="trl-grpo" />. “GRPO” in a
-		model card can therefore mean several different objectives.
+		<Cite id="olmo3" />. Hugging Face TRL's <code>GRPOTrainer</code> currently defaults to DAPO's
+		averaging over all tokens and no KL, but keeps symmetric clipping and still divides by the
+		standard deviation <Cite id="trl-grpo" />. “GRPO” in a model card can therefore mean several
+		different objectives.
 	</p>
 
 	<h2>R1-Zero: RL straight on a base model</h2>
 	<p>
 		DeepSeek-R1-Zero applied this idea to a base model, DeepSeek-V3-Base, with no supervised
 		fine-tuning first. The reward had two rule-based parts of equal weight: is the answer correct,
-		and is the format respected. During training its AIME 2024 score rose from 15.6% to 77.9% <Cite
-			id="deepseek-r1"
-		/>. Two cautions when you read that number:
+		and is the format respected. During training its AIME 2024 score rose from 15.6% to 77.9% in the
+		version published in Nature; the first preprint had reported 71.0% <Cite id="deepseek-r1" />.
+		Two cautions when you read that number:
 	</p>
 	<ul>
 		<li>
@@ -100,9 +101,8 @@
 	<p>
 		R1-Zero was also hard to read and mixed languages. The released DeepSeek-R1 is a longer recipe:
 		SFT on a small set of curated reasoning examples, RL, a second round of SFT on filtered samples,
-		and a final RL stage that uses reward models for helpfulness and safety <Cite
-			id="deepseek-r1"
-		/>.
+		and a final RL stage that keeps rule-based checks for reasoning and adds reward models for
+		helpfulness and safety <Cite id="deepseek-r1" />.
 	</p>
 
 	<h2>A checker can be gamed too</h2>
@@ -117,10 +117,9 @@
 			raising an exception that skips them <Cite id="openai-cot-monitoring" />.
 		</li>
 		<li>
-			Xiaomi's MiMo team found that the official images of SWE-Bench, a software-engineering
-			benchmark, still contained future commits with the solution, which an agent could read <Cite
-				id="mimo-v2-flash"
-			/>.
+			Xiaomi's MiMo team, like others before them, found that official images of SWE-Bench, a
+			software-engineering benchmark, still contained future commits with the solution, which an
+			agent could read <Cite id="mimo-v2-flash" />.
 		</li>
 	</ul>
 	<p>
@@ -139,17 +138,18 @@
 			<Cite id="yue-rlvr" />.
 		</li>
 		<li>
-			ProRL reports the opposite for a 1.5B-parameter model trained much longer: gains at every
-			number of attempts they tested, including on problems the base model never solved <Cite
-				id="prorl"
-			/>.
+			ProRL trained a 1.5B-parameter model, already distilled from DeepSeek-R1, for much longer. On
+			many tasks the gains hold even at many attempts, including on problems the starting model
+			never solved. Where that model was already strong, often in math, success at many attempts
+			stayed flat or fell <Cite id="prorl" />.
 		</li>
 		<li>
 			Another study gave Qwen2.5-Math-7B <em>random</em> rewards and still measured a gain of 21.4
 			points on MATH-500, against 29.1 with correct rewards. The effect often disappeared on other
 			model families
-			<Cite id="spurious-rewards" />. A follow-up traced such results to benchmark problems already
-			present in Qwen2.5's training data. On newly generated arithmetic, only correct rewards helped
+			<Cite id="spurious-rewards" />. A follow-up argues that such results come mainly from
+			benchmark problems leaked into Qwen2.5's training data, because the model can often complete
+			them from their first part. On newly generated arithmetic, only correct rewards helped
 			steadily <Cite id="rl-memorization" />.
 		</li>
 	</ul>
