@@ -155,6 +155,6 @@
 	<p>
 		You now have the main operations behind the models on a hub: pretraining, SFT, adapters,
 		preference and reinforcement learning, distillation, abliteration and merging. The last chapter
-		puts them on the map of one real family.
+		shows how such operations appear, and how they are labelled, in one real family.
 	</p>
 </ChapterShell>

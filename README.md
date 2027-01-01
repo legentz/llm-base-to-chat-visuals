@@ -7,9 +7,7 @@ model, and how community variants on Hugging Face (LoRA fine-tunes, abliterated 
 distilled models) are produced. It's inspired by
 [Transformer Explainer](https://poloclub.github.io/transformer-explainer/).
 
-Nothing is trained live. Every visual is driven by curated, illustrative data plus small pieces of
-real math computed in the browser (losses, advantages, projections). Claims are cited to primary
-sources on the References page.
+No language model runs in the page. The visuals combine hand-written, illustrative data with small toy problems whose math is real and computed in the browser (losses, gradient steps, advantages, projections). Each page says what is illustrative. Claims are cited to primary sources, collected on the References page.
 
 ## Chapters
 
@@ -34,4 +32,4 @@ npm run build      # static site in ./build
 ```
 
 Contributor notes (architecture, conventions, invariants) are in [CLAUDE.md](CLAUDE.md).
-Research notes with sources for each chapter are in [`docs/research/`](docs/research/).
+Claim ledgers, with verbatim quotes from the sources, are in [`docs/research/`](docs/research/).

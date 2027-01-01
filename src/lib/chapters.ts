@@ -118,7 +118,7 @@ export const chapters: Chapter[] = [
 		short: 'Case study',
 		blurb: 'Follow one real model family from base checkpoint to community variants.',
 		stage: 'synthesis',
-		ready: false
+		ready: true
 	}
 ];
 
