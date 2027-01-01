@@ -26,7 +26,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - `src/lib/math/`: pure, unit-tested functions (`*.spec.ts` next to them). All the numbers the visuals show come from here.
 - `src/lib/data/`: curated illustrative data + `references.ts` (single bibliography).
 - `docs/research/<chapter>.md`: claims ledger written before the chapter is built: each claim with a verbatim quote,
-  source + section, and scope; plus a "Do not say" list. Anything UNVERIFIED must not be presented as fact on the site.
+  source + section, and scope; plus a "Do not say" list. Anything UNVERIFIED must not be presented as fact on the site. Ch.1–4 notes predate this format: their quotes are in `audit-ch1-4.md`.
 
 ## Domain invariants (if these break you get plausible-looking but false numbers, with no error)
 

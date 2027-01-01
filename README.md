@@ -32,4 +32,4 @@ npm run build      # static site in ./build
 ```
 
 Contributor notes (architecture, conventions, invariants) are in [CLAUDE.md](CLAUDE.md).
-Claim ledgers, with a verbatim quote and the scope for each claim, are in [`docs/research/`](docs/research/).
+Claim ledgers, with verbatim quotes from the sources, are in [`docs/research/`](docs/research/).
