@@ -109,7 +109,7 @@ export const chapters: Chapter[] = [
 		short: 'Merge',
 		blurb: 'Add, interpolate and prune task vectors without any training.',
 		stage: 'derivation',
-		ready: false
+		ready: true
 	},
 	{
 		slug: 'case-study',
