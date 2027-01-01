@@ -32,8 +32,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 
 - Data is **illustrative**, not recorded model output. The UI must say so (`.illustrative` class) wherever we show
   "model outputs" or training curves.
-- SFT loss averages cross-entropy over **assistant tokens only** (mask = 0 on system/user/template tokens).
-- RLHF: reward model = Bradley–Terry, loss −log σ(r_win − r_lose), so only reward _differences_ are identified.
+- SFT is defined by the data (demonstrations); _which_ tokens count in the loss is a choice. The demo's default averages cross-entropy over assistant tokens only; TRL's default for conversational data is the whole sequence.
+- RLHF: reward model = Bradley–Terry, loss −log σ(r_win − r_lose), so only reward _differences_ are identified: the zero point is arbitrary per prompt, the size of the gaps is not.
   RL objective E[r] − β·KL(πθ‖πref); per token: −β·(log πθ − log πref) on every token, RM score on the last
   token only. Optimum π\* ∝ πref·exp(r/β) (larger β = closer to the reference). Symbols on the site: r_φ reward
   model, πθ policy (the InstructGPT paper uses them the other way round).
@@ -46,7 +46,7 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - DPO toy (`math/dpo.ts`, `data/dpo.ts`): policy ∝ πref·exp(φ·θ), one pair, real gradient. Likelihood displacement must
   _emerge_ from the features (near-twins A/B), never be scripted; step size is rescaled per pair and by β², and the
   caption says so. Length-normalised DPO (Tülu 3, Olmo 3) uses β = 5: not comparable with β = 0.1 of plain DPO.
-- GRPO advantage = (r_i − mean(r)) / std(r) **within a group** of samples of the same prompt (Dr. GRPO drops the std).
+- GRPO advantage = (r_i − mean(r)) / std(r) **within a group** of samples of the same prompt (Dr. GRPO drops the std), and 0 when all rewards are equal (the ratio would be 0/0): always state that case with the formula.
 - RLVR is where the reward comes from, GRPO how to learn from it: Tülu 3 ran RLVR with PPO, GRPO was introduced with a
   learned reward model. Toy (`math/grpo.ts`, `data/rlvr.ts`): checkers are real functions on the text; all 8 seeds of the
   lax checker end with pass > 95% and solved well below it (`grpo.spec.ts`). Population std here, sample std in TRL.
@@ -67,11 +67,16 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
 - Merging: τ = θ_ft − θ_base, all models share the base. mergekit `slerp` acts on full weights (≈ linear when nearly
   parallel), `nuslerp` on task vectors; its DARE rescales by L1 norm, not 1/(1−p). Toy (`math/merging.ts`): quadratic
   skills, seed 4; the captions per method/conflict are pinned in `merging.spec.ts`. DARE is not in the lab on purpose.
+- Home map: the top row is Tülu 3's recipe, so its preference edge is DPO → `/dpo/`; RLHF is linked from the caption.
 - Case study (`data/family.ts`): `hub` = Hub metadata, `docs` = what card/paper says; facts read on 2027-01-01, re-read
   the cards before changing them. Lineage is self-declared; no download counts; the abliterated node has no name or link
   (pinned in `family.spec.ts`). The report does not say which teacher Qwen3-8B had.
 
 ## Conventions
+
+- Numbers from a paper: add the place, `<Cite id="…" at="Table 21" />`, after checking that the number is there. Docs, source files and model cards carry a `snapshot` (tagged version or commit) in `references.ts`: when a claim is re-checked against a newer version, update both.
+- Every `h2`/`h3` of a chapter has an explicit, stable `id` (`headings.spec.ts`); the “On this page” index is built from them.
+- Sliders go through `Slider`/`StepControls`: accessible name + `aria-valuetext` with the displayed value, not the internal index. Probabilities are printed with `pct()` from `format.ts`, which never shows a positive value as 0.
 
 - Site text, code, comments and commits in **English**. Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - One branch per major change (`feat/<chapter>`, `chore/…`, `docs/…`), merged into `main` via PR once CI is green.
@@ -100,6 +105,8 @@ D3 v7, KaTeX (rendered at prerender time), Vitest. SvelteKit config lives in `vi
   click buttons, force light theme with `documentElement.dataset.theme = 'light'`. Delete the wrappers afterwards.
 
 ## Traps already hit
+
+- `<output>` is a labelable element: inside a wrapping `<label>` it takes the label and the `<input>` after it has no accessible name. Use `for`/`id`.
 
 - Content errors that passed a "sounds right" review: one paper's finding written as a general rule; a lab's hypothesis
   written as a result; library behaviour that had changed since (TRL docs move fast: re-read them); Qwen3-8B shown as

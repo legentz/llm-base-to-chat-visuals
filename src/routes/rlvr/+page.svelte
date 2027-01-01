@@ -39,20 +39,20 @@
 		<strong>baseline</strong>. PPO trains a second network, the critic, to predict it. Group
 		Relative Policy Optimization (GRPO) needs no critic: it samples several answers to the same
 		prompt and uses their average reward <Cite id="deepseekmath" />. Every token of answer
-		<Tex expr="i" /> gets the same advantage:
+		<Tex expr="i" /> gets the same advantage, where <Tex expr={String.raw`\bar{r}`} /> is the mean and
+		<Tex expr="s" /> the standard deviation of the group's rewards:
 	</p>
 	<Tex
 		display
-		expr={String.raw`\hat{A}_i = \begin{cases} \dfrac{r_i - \mathrm{mean}(r_1, \dots, r_G)}{\mathrm{std}(r_1, \dots, r_G)} & \text{if the rewards differ} \\[10pt] 0 & \text{if they are all equal} \end{cases}`}
+		expr={String.raw`\hat{A}_i = \begin{cases} \dfrac{r_i - \bar{r}}{s} & \text{if } s > 0 \\[10pt] 0 & \text{if } s = 0 \end{cases}`}
 	/>
 	<p>
-		The second line matters. When all eight samples pass, or all eight fail, the fraction would be
-		0/0. TRL, for example, gets the same result by adding a small constant to the denominator <Cite
-			id="trl-grpo-source"
-		/>. Such a group teaches nothing, although a separate KL term, where there is one, can still
-		move the policy. Step through the demo to see it: eight samples, eight rewards, eight
-		advantages. The full method adds PPO's clipping of the probability ratio, and puts the KL
-		penalty in the loss instead of in the reward <Cite id="deepseekmath" />.
+		The second line matters. When all samples pass, or all fail, every reward is the same and the
+		fraction would be 0/0. TRL, for example, gets the same result by adding a small constant to the
+		denominator <Cite id="trl-grpo-source" />. Such a group teaches nothing, although a separate KL
+		term, where there is one, can still move the policy. Step through the demo to see it: eight
+		samples, eight rewards, eight advantages. The full method adds PPO's clipping of the probability
+		ratio, and puts the KL penalty in the loss instead of in the reward <Cite id="deepseekmath" />.
 	</p>
 	<p>
 		RLVR and GRPO are often mentioned together, but they are answers to different questions. RLVR
